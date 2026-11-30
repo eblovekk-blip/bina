@@ -1196,21 +1196,23 @@
     return { map: map, hasHeader: hasHeader };
   }
 
-  /* 시트 행과 이 기기 기록을 항목별로 맞춘다(지운 시각·되돌린 시각 중 나중 것을 따름) */
-  function gsMerge(rows) {
-    var parsed = gsParseRows(rows);
-    var sheetMap = parsed.map;
-    var keys = {}, changes = [], localChanged = false;
+  /* 시트 행과 이 기기 기록을 항목별로 맞춘다(지운 시각·되돌린 시각 중 나중 것을 따름)
+     순수 함수라서 단위 확인(selftest)에 그대로 쓸 수 있다. */
+  function coreReconcile(localD, localR, sheetMap) {
+    localD = localD || {};
+    localR = localR || {};
+    sheetMap = sheetMap || {};
+    var keys = {}, changes = [], nextD = {}, nextR = {}, localChanged = false;
 
-    Object.keys(DISMISSED).forEach(function (k) { keys[k] = 1; });
-    Object.keys(RESTORED).forEach(function (k) { keys[k] = 1; });
+    Object.keys(localD).forEach(function (k) { keys[k] = 1; });
+    Object.keys(localR).forEach(function (k) { keys[k] = 1; });
     Object.keys(sheetMap).forEach(function (k) { keys[k] = 1; });
 
     Object.keys(keys).forEach(function (sig) {
-      var rec = DISMISSED[sig];
-      var s = sheetMap[sig];
+      var rec = localD[sig] || null;
+      var s = sheetMap[sig] || null;
       var Ld = rec && Number(rec.ts) > 0 ? Number(rec.ts) : 0;
-      var Lr = Number(RESTORED[sig]) || 0;
+      var Lr = Number(localR[sig]) || 0;
       var Sd = s ? s.d : 0;
       var Sr = s ? s.r : 0;
       var Md = Math.max(Ld, Sd);
@@ -1220,17 +1222,14 @@
       var id = (s && s.id) || String(sig).split("|")[0];
 
       if (keep) {
-        if (!rec || Number(rec.ts) !== Md) {
-          DISMISSED[sig] = {
-            ts: Md, title: title,
-            cat: (rec && rec.cat) || "", date: (rec && rec.date) || "", status: (rec && rec.status) || ""
-          };
-          localChanged = true;
-        }
-        if (RESTORED[sig]) { delete RESTORED[sig]; localChanged = true; }
-      } else {
-        if (rec) { delete DISMISSED[sig]; localChanged = true; }
-        if (Mr > 0 && (Number(RESTORED[sig]) || 0) !== Mr) { RESTORED[sig] = Mr; localChanged = true; }
+        nextD[sig] = {
+          ts: Md, title: title,
+          cat: (rec && rec.cat) || "", date: (rec && rec.date) || "", status: (rec && rec.status) || ""
+        };
+        if (!rec || Number(rec.ts) !== Md || rec.title !== title) localChanged = true;
+      } else if (Mr > 0) {
+        nextR[sig] = Mr;
+        if (Lr !== Mr || rec) localChanged = true;
       }
 
       if (keep) {
@@ -1242,7 +1241,17 @@
       }
     });
 
-    return { changes: changes, localChanged: localChanged, hasHeader: parsed.hasHeader };
+    return { dismissed: nextD, restored: nextR, changes: changes, localChanged: localChanged };
+  }
+
+  function gsMerge(rows) {
+    var parsed = gsParseRows(rows);
+    var res = coreReconcile(DISMISSED, RESTORED, parsed.map);
+    if (res.localChanged) {
+      DISMISSED = res.dismissed;
+      RESTORED = res.restored;
+    }
+    return { changes: res.changes, localChanged: res.localChanged, hasHeader: parsed.hasHeader };
   }
 
   function gsIso(ts) { return ts > 0 ? new Date(ts).toISOString() : ""; }
@@ -1440,6 +1449,15 @@
     else gsEnsureToken().then(function (ok) { if (ok) gsSync({ silent: true }); });
   });
   gsBoot();
+
+  // 확인용 (페이지 동작에는 영향 없음) — 병합 규칙을 그대로 불러 볼 수 있게 둔다
+  window.__pitjaOffice = {
+    reconcile: coreReconcile,
+    parseRows: gsParseRows,
+    sigOf: sigOf,
+    dismissed: function () { return DISMISSED; },
+    restored: function () { return RESTORED; }
+  };
 })();
 </script>
 </body>
