@@ -662,7 +662,7 @@
     var actions = "";
     if (item.links && item.links.length) {
       actions += '<a class="go" href="' + item.links[0].url + '" target="_blank" rel="noopener" aria-label="' +
-        item.links[0].label.replace(/[↗\s]/g, "") + ' 열기">↗</a>';
+        item.links[0].label.replace('↗', '').trim() + ' 열기">↗</a>';
     }
     actions += '<span class="chev" aria-hidden="true">⌄</span>';
 
@@ -680,6 +680,7 @@
     var detail = document.createElement("div");
     detail.className = "item-detail";
     detail.id = item.id + "-detail";
+    detail.setAttribute("aria-hidden", "true");
 
     var inner = '<div class="detail-inner">';
     item.detail.forEach(function (line) { inner += "<p>" + line + "</p>"; });
@@ -716,6 +717,8 @@
     el.classList.toggle("open", open);
     var head = $(".item-head", el);
     head.setAttribute("aria-expanded", String(open));
+    var body = $(".item-detail", el);
+    if (body) body.setAttribute("aria-hidden", String(!open));
     if (open) {
       // 다른 열린 항목은 접어서 한 번에 하나만
       document.querySelectorAll(".item.open").forEach(function (other) {
@@ -723,6 +726,8 @@
         other.classList.remove("open");
         var oh = $(".item-head", other);
         if (oh) oh.setAttribute("aria-expanded", "false");
+        var ob = $(".item-detail", other);
+        if (ob) ob.setAttribute("aria-hidden", "true");
       });
     }
   }
