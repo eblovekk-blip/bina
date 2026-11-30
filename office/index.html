@@ -166,9 +166,9 @@
     flex:1 0 auto;
     display:inline-flex;align-items:center;justify-content:center;gap:4px;
     white-space:nowrap;
-    padding:9px 6px;
+    padding:9px 5px;
     border-radius:999px;
-    font-size:11.2px;font-weight:700;color:#71857A;letter-spacing:-.045em;
+    font-size:11.2px;font-weight:700;color:#71857A;letter-spacing:-.02em;
     transition:background .18s ease,color .18s ease,box-shadow .18s ease;
   }
   .tab .cnt{font-size:9.8px;font-weight:700;color:#9BAEA3;margin-left:2px}
@@ -250,7 +250,7 @@
     font-size:10.5px;font-weight:750;
     padding:4px 8px;border-radius:999px;
   }
-  .s-today{background:#E9F9EE;color:#16803D}
+  .s-today{background:#fff;color:#16803D;box-shadow:inset 0 0 0 1px #B7E6C6}
   .s-urgent{background:#FFEDE3;color:#C2410C}
   .s-plan{background:#F0F3F6;color:#4B5D69}
   .s-progress{background:#EAF1FF;color:#1D4ED8}
@@ -401,7 +401,7 @@
 
   var ITEMS = [
     {
-      id: "kb-evening", cat: "schedule", date: "오늘 18:05", status: "오늘", tone: "today",
+      id: "kb-evening", cat: "schedule", date: "18:05", status: "오늘", tone: "today",
       title: "KB 모닝코멘트 저녁 재확인",
       detail: [
         "오전 8:10 기준 KB 리서치 모닝코멘트가 아직 발행 전이라, 오늘 아침은 매일경제 핵심 2건으로 대신 전달했어요.",
@@ -410,7 +410,7 @@
       ]
     },
     {
-      id: "scarf", cat: "schedule", date: "오늘 19:30", status: "오늘", tone: "today",
+      id: "scarf", cat: "schedule", date: "19:30", status: "오늘", tone: "today",
       title: "목도리 자르기 알람",
       detail: [
         "아침에 요청하신 대로 오늘 저녁 7시 30분 알림을 맞춰뒀어요.",
@@ -464,7 +464,7 @@
       ]
     },
     {
-      id: "wallet-setup", cat: "todo", date: "오늘 시작", status: "진행 중", tone: "progress",
+      id: "wallet-setup", cat: "todo", date: "오늘", status: "진행 중", tone: "progress",
       title: "삼성월렛머니 통장 세팅 마무리",
       detail: [
         "개설과 첫 충전(5,000P)은 오늘 끝났어요. ‘연결된 계좌’에서 새 통장이 주 계좌로 체크돼 있는지만 보면 돼요 — 주 계좌면 결제할 때 자동충전이 기본으로 걸려요.",
