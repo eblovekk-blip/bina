@@ -236,6 +236,16 @@
   }
   .item.open .chev{transform:rotate(180deg);color:#16803D;background:#F1FAF4}
 
+  .del{
+    display:grid;place-items:center;
+    width:32px;height:32px;border-radius:10px;
+    background:#F4F8F5;color:#93A79B;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .del svg{display:block}
+  .del:hover{background:#E9F9EE;color:#16803D}
+  .del:active{transform:scale(.93)}
+
   .item-detail{
     max-height:0;
     overflow:hidden;
@@ -280,6 +290,50 @@
     box-shadow:0 2px 8px rgba(20,58,36,.05);
   }
   .foot-note{font-size:10.8px;line-height:1.7;color:#A3B2A9;font-weight:600}
+
+  .restore{margin-top:14px}
+  .restore-btn{
+    font-size:10.8px;font-weight:700;color:#A3B2A9;
+    padding:6px 11px;border-radius:999px;
+  }
+  .restore-btn:hover{color:#5C7166;background:#EDF4EF}
+  .restore-list{
+    display:none;margin-top:8px;text-align:left;
+    background:var(--surface);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .restore-list.on{display:block}
+  .r-row{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px}
+  .r-row + .r-row{border-top:1px solid var(--line)}
+  .r-title{
+    flex:1;min-width:0;font-size:12px;font-weight:650;color:#3C4E44;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .r-back{
+    flex:0 0 auto;font-size:11px;font-weight:800;color:#16803D;
+    background:#E9F9EE;border-radius:8px;padding:6px 9px;
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:10px;
+    max-width:calc(100vw - 30px);
+    background:#17392A;color:#fff;
+    border-radius:14px;padding:11px 10px 11px 15px;
+    box-shadow:0 10px 26px rgba(16,44,30,.24);
+    font-size:12.3px;font-weight:650;letter-spacing:-.02em;
+    opacity:0;pointer-events:none;
+    transform:translate(-50%,14px);
+    transition:opacity .2s ease,transform .2s ease;
+    z-index:60;
+  }
+  .toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .toast .t-msg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toast .t-undo{
+    flex:0 0 auto;color:#8CF0B4;font-weight:800;font-size:12px;
+    padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.1);
+  }
 
   @media (max-width:360px){
     .app{padding-left:13px;padding-right:13px}
@@ -330,9 +384,12 @@
       <a href="https://apply.gh.or.kr/sb/sr/sr7155/selectPbancDetailView.do?pbancNo=855" target="_blank" rel="noopener">🏠 GH 매입임대 공고</a>
     </div>
     <p class="foot-note">핏자 비서실 · 2026년 11월 30일 기준<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
+    <div class="restore" id="restore"></div>
   </footer>
 
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -515,8 +572,50 @@
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
 
+  /* ---------- 사용자가 직접 지운(완료한) 항목 ---------- */
+  // 항목 id + 제목·날짜·상태를 묶은 지문으로 저장한다.
+  // 아침에 새 HTML이 배포되어도 같은 지문이면 다시 뜨지 않고,
+  // 내용이 새로 바뀐 항목은 새 항목으로 보고 다시 보여 준다.
+  var DISMISS_KEY = "pitja.office.dismissed.v1";
+
+  function sigOf(item) {
+    return item.id + "|" + item.title + "|" + item.date + "|" + item.status;
+  }
+
+  function loadDismissed() {
+    try {
+      var raw = localStorage.getItem(DISMISS_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveDismissed() {
+    try { localStorage.setItem(DISMISS_KEY, JSON.stringify(DISMISSED)); } catch (e) {}
+  }
+
+  var DISMISSED = loadDismissed();
+  var restoreOpen = false;
+
+  function isDismissed(item) {
+    return Object.prototype.hasOwnProperty.call(DISMISSED, sigOf(item));
+  }
+
+  function visibleItems(cat) {
+    return ITEMS.filter(function (i) {
+      return (cat ? i.cat === cat : true) && !isDismissed(i);
+    });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
   function countOf(cat) {
-    return ITEMS.filter(function (i) { return i.cat === cat; }).length;
+    return visibleItems(cat).length;
   }
 
   /* ---------- stats ---------- */
@@ -549,7 +648,7 @@
     var host = $("#tabs");
     host.innerHTML = "";
     FILTERS.forEach(function (f) {
-      var n = f.key === "all" ? ITEMS.length : countOf(f.key);
+      var n = f.key === "all" ? visibleItems().length : countOf(f.key);
       var b = document.createElement("button");
       b.className = "tab";
       b.type = "button";
@@ -568,7 +667,7 @@
     host.innerHTML = "";
 
     GROUPS.forEach(function (g) {
-      var list = ITEMS.filter(function (i) { return i.cat === g.key; });
+      var list = visibleItems(g.key);
       var group = document.createElement("section");
       group.className = "group";
       group.setAttribute("data-group", g.key);
@@ -598,6 +697,7 @@
     var wrap = document.createElement("article");
     wrap.className = "item";
     wrap.id = item.id;
+    wrap.setAttribute("data-item-id", item.id);
     wrap.setAttribute("data-cat", item.cat);
 
     var head = document.createElement("div");
@@ -607,7 +707,10 @@
     head.setAttribute("aria-expanded", "false");
     head.setAttribute("aria-controls", item.id + "-detail");
 
-    var actions = "";
+    var actions =
+      '<button class="del" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 12.6l4.6 4.6L19.2 7.4"></path></svg>' +
+      "</button>";
     if (item.links && item.links.length) {
       actions += '<a class="go" href="' + item.links[0].url + '" target="_blank" rel="noopener" aria-label="' +
         item.links[0].label.replace('↗', '').trim() + ' 열기">↗</a>';
@@ -643,15 +746,25 @@
     detail.innerHTML = inner;
 
     head.addEventListener("click", function (e) {
-      if (e.target.closest("a")) return; // 링크는 그대로 열기
+      if (e.target.closest("a") || e.target.closest(".del")) return; // 링크·지우기 버튼은 그대로
       toggle(item.id);
     });
     head.addEventListener("keydown", function (e) {
+      if (e.target.closest(".del")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggle(item.id);
       }
     });
+
+    var delBtn = $(".del", head);
+    if (delBtn) {
+      delBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss(item);
+      });
+    }
 
     wrap.appendChild(head);
     wrap.appendChild(detail);
@@ -695,7 +808,7 @@
     document.querySelectorAll(".group").forEach(function (groupEl) {
       var cat = groupEl.getAttribute("data-group");
       var visible = 0;
-      var list = ITEMS.filter(function (i) { return i.cat === cat; });
+      var list = ITEMS.filter(function (i) { return i.cat === cat && !isDismissed(i); });
 
       list.forEach(function (item) {
         var el = document.getElementById(item.id);
@@ -715,11 +828,17 @@
     });
 
     var any = Array.prototype.some.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; });
-    $("#empty").classList.toggle("on", !any);
+    var emptyEl = $("#empty");
+    emptyEl.classList.toggle("on", !any);
+    if (!any) {
+      $("p", emptyEl).textContent = q
+        ? "찾는 항목이 없어요. 다른 낱말로 검색해 보세요."
+        : "여긴 다 정리됐어요. 새 항목은 내일 아침 브리핑에 올라와요.";
+    }
 
     var note = $("#searchNote");
     if (q) {
-      var n = ITEMS.filter(function (i) { return !document.getElementById(i.id).hidden; }).length;
+      var n = Array.prototype.filter.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; }).length;
       note.textContent = "‘" + state.query.trim() + "’ 검색 결과 " + n + "건";
       note.classList.add("on");
     } else {
@@ -727,10 +846,107 @@
     }
   }
 
+  /* ---------- 지우기 · 되돌리기 ---------- */
+  var toastTimer = null;
+
+  function hideToast() {
+    var el = $("#toast");
+    if (el) el.classList.remove("on");
+    clearTimeout(toastTimer);
+  }
+
+  function showToast(msg, onUndo) {
+    var el = $("#toast");
+    if (!el) return;
+    el.innerHTML = "";
+    var span = document.createElement("span");
+    span.className = "t-msg";
+    span.textContent = msg;
+    el.appendChild(span);
+    if (onUndo) {
+      var b = document.createElement("button");
+      b.className = "t-undo";
+      b.type = "button";
+      b.textContent = "되돌리기";
+      b.addEventListener("click", function () { hideToast(); onUndo(); });
+      el.appendChild(b);
+    }
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5200);
+  }
+
+  function refreshAll() {
+    renderStats();
+    renderTabs();
+    renderSections();
+    applyView();
+    renderRestore();
+  }
+
+  function dismiss(item) {
+    var sig = sigOf(item);
+    DISMISSED[sig] = {
+      ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status
+    };
+    saveDismissed();
+    refreshAll();
+    showToast("완료 처리했어요 · " + item.title, function () {
+      delete DISMISSED[sig];
+      saveDismissed();
+      refreshAll();
+      showToast("다시 올렸어요");
+    });
+  }
+
+  function renderRestore() {
+    var host = $("#restore");
+    if (!host) return;
+    var recs = Object.keys(DISMISSED).map(function (k) {
+      return { sig: k, rec: DISMISSED[k] || {} };
+    }).sort(function (a, b) { return (b.rec.ts || 0) - (a.rec.ts || 0); });
+
+    if (!recs.length) {
+      restoreOpen = false;
+      host.innerHTML = "";
+      return;
+    }
+
+    var html = '<button class="restore-btn" type="button" aria-expanded="' + restoreOpen + '">' +
+      "완료·삭제한 항목 " + recs.length + '개</button>' +
+      '<div class="restore-list' + (restoreOpen ? " on" : "") + '">';
+    recs.forEach(function (r, i) {
+      html += '<div class="r-row"><span class="r-title">' + esc(r.rec.title || "(제목 없음)") + "</span>" +
+        '<button class="r-back" type="button" data-restore="' + i + '">되돌리기</button></div>';
+    });
+    html += "</div>";
+    host.innerHTML = html;
+
+    var toggleBtn = $(".restore-btn", host);
+    toggleBtn.addEventListener("click", function () {
+      restoreOpen = !restoreOpen;
+      $(".restore-list", host).classList.toggle("on", restoreOpen);
+      toggleBtn.setAttribute("aria-expanded", String(restoreOpen));
+    });
+
+    Array.prototype.forEach.call(host.querySelectorAll("[data-restore]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var r = recs[Number(btn.getAttribute("data-restore"))];
+        if (!r) return;
+        delete DISMISSED[r.sig];
+        saveDismissed();
+        restoreOpen = true;
+        refreshAll();
+        showToast("다시 올렸어요 · " + (r.rec.title || ""));
+      });
+    });
+  }
+
   /* ---------- init ---------- */
   renderStats();
   renderTabs();
   renderSections();
+  renderRestore();
 
   var input = $("#q");
   var box = $("#searchBox");
