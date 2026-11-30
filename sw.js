@@ -39,6 +39,9 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;  // 외부 요청은 건드리지 않음
 
+  // 비서실 대시보드(/office/)는 가계부 캐시와 섞이지 않도록 이 서비스워커가 관여하지 않는다
+  if (url.pathname.indexOf('/office/') !== -1) return;
+
   // 페이지 이동: 새 버전을 먼저 시도하고, 실패하면 캐시로 연다
   if (req.mode === 'navigate') {
     event.respondWith(

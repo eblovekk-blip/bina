@@ -272,3 +272,12 @@ GitHub Pages로 배포됩니다: <https://eblovekk-blip.github.io/bina/>
 5. **시트 스키마는 머리글 이름 기준**: 열 순서를 바꿔도 앱은 머리글로 찾습니다. 다만 이름(`id`, `date`, `kind` …)은 바꾸지 마세요. `entries`·`budgets` 탭은 기존 사용자 기록이므로 함부로 지우지 않습니다.
 6. **검증 뒤 배포**: `git push origin HEAD:main` → GitHub Actions의 Pages 빌드가 `built`가 되는지 확인(`gh api repos/eblovekk-blip/bina/pages/builds/latest`)한 뒤 라이브에서 확인합니다.
 7. **검증용 테스트 데이터는 실제 시트에 넣지 않기**: 브라우저 `localStorage`에만 넣고, 확인 후 지웁니다.
+
+---
+
+## 8. (참고) `office/` — 핏자 비서실 대시보드
+
+- 같은 Pages 사이트의 **`/office/`** 서브폴더에 개인 비서 대시보드(정적 HTML 한 장)가 있습니다. 가계부 앱과 코드·데이터를 공유하지 않습니다.
+- 가계부 본체 파일(`index.html`, `manifest.webmanifest`, 아이콘 등)은 이 대시보드와 무관하며, **`office/` 작업만으로는 건드리지 않습니다.**
+- `sw.js`는 `/office/` 경로 요청을 가로채지 않도록 예외 처리되어 있습니다(가계부 오프라인 캐시와 캐시 충돌 방지). 이 예외를 지우면 대시보드가 가계부 캐시를 받을 수 있습니다.
+- 대시보드의 내용은 공개 페이지이므로 계좌·연락처·상세주소 같은 민감정보를 넣지 않습니다.
