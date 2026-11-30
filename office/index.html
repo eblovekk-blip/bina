@@ -10,6 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
     --bg:#F5F8F6;
@@ -68,6 +69,25 @@
     box-shadow:0 3px 10px rgba(20,58,36,.06);
     white-space:nowrap;
   }
+
+  /* ---------- 시트 동기화 상태 칩 ---------- */
+  .syncrow{display:flex;justify-content:flex-end;align-items:center;margin:-7px 2px 8px;min-height:22px}
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--surface);border-radius:999px;
+    padding:5px 10px 5px 9px;
+    font-size:10.6px;font-weight:750;color:#6B7F73;letter-spacing:-.01em;
+    box-shadow:0 2px 8px rgba(20,58,36,.05);
+  }
+  .sync-chip .sc-dot{width:6px;height:6px;border-radius:50%;background:#C9D6CE;flex:0 0 auto;transition:background .2s ease}
+  .sync-chip.on{color:#16803D;background:var(--green-soft)}
+  .sync-chip.on .sc-dot{background:#34C759;box-shadow:0 0 0 2.5px rgba(52,199,89,.16)}
+  .sync-chip.act{color:#16803D;background:var(--green-soft);box-shadow:0 3px 10px rgba(20,58,36,.08)}
+  .sync-chip.act .sc-dot{background:#34C759}
+  .sync-chip.warn{color:#A86412;background:#FFF6E6}
+  .sync-chip.warn .sc-dot{background:#EBA33C}
+  .sync-chip.busy .sc-dot{background:#34C759;animation:scPulse 1s ease-in-out infinite}
+  @keyframes scPulse{0%,100%{opacity:1}50%{opacity:.32}}
 
   /* ---------- tabs & search ---------- */
   .tabs-wrap{
@@ -328,6 +348,12 @@
     <span class="date-pill">11월 30일 월요일</span>
   </header>
 
+  <div class="syncrow">
+    <button class="sync-chip" id="syncChip" type="button">
+      <span class="sc-dot" aria-hidden="true"></span><span class="sc-tx">시트 확인 중…</span>
+    </button>
+  </div>
+
   <div class="tabs-wrap">
     <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리 필터"></nav>
   </div>
@@ -539,6 +565,8 @@
   // 아침에 새 HTML이 배포되어도 같은 지문이면 다시 뜨지 않고,
   // 내용이 새로 바뀐 항목은 새 항목으로 보고 다시 보여 준다.
   var DISMISS_KEY = "pitja.office.dismissed.v1";
+  // 되돌린 항목의 시각. 시트와 맞출 때 "지웠다"와 "되돌렸다" 중 나중 것을 따른다.
+  var RESTORE_KEY = "pitja.office.restored.v1";
 
   function sigOf(item) {
     return item.id + "|" + item.title + "|" + item.date + "|" + item.status;
@@ -557,7 +585,21 @@
     try { localStorage.setItem(DISMISS_KEY, JSON.stringify(DISMISSED)); } catch (e) {}
   }
 
+  function loadRestored() {
+    try {
+      var raw = localStorage.getItem(RESTORE_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveRestored() {
+    try { localStorage.setItem(RESTORE_KEY, JSON.stringify(RESTORED)); } catch (e) {}
+  }
+
   var DISMISSED = loadDismissed();
+  var RESTORED = loadRestored();
   var restoreOpen = false;
 
   function isDismissed(item) {
@@ -826,14 +868,25 @@
     DISMISSED[sig] = {
       ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status
     };
+    delete RESTORED[sig];
     saveDismissed();
+    saveRestored();
     refreshAll();
+    gsQueueSync();
     showToast("완료 처리했어요 · " + item.title, function () {
-      delete DISMISSED[sig];
-      saveDismissed();
+      restoreSig(sig);
       refreshAll();
       showToast("다시 올렸어요");
     });
+  }
+
+  /* 되돌리기: 이 기기에서 지운 표시를 지우고, 되돌린 시각을 남겨 시트에도 같이 반영한다 */
+  function restoreSig(sig) {
+    delete DISMISSED[sig];
+    RESTORED[sig] = Date.now();
+    saveDismissed();
+    saveRestored();
+    gsQueueSync();
   }
 
   function renderRestore() {
@@ -870,8 +923,7 @@
       btn.addEventListener("click", function () {
         var r = recs[Number(btn.getAttribute("data-restore"))];
         if (!r) return;
-        delete DISMISSED[r.sig];
-        saveDismissed();
+        restoreSig(r.sig);
         restoreOpen = true;
         refreshAll();
         showToast("다시 올렸어요 · " + (r.rec.title || ""));
@@ -879,11 +931,486 @@
     });
   }
 
+  /* =========================================================
+     Google 시트 동기화 — 가계부 bina와 같은 OAuth·같은 스프레드시트
+       · 로그인 전이나 오프라인일 때도 이 기기의 localStorage로 그대로 동작한다
+       · 로그인되면 office_dismissed 탭과 양방향으로 병합한다:
+         항목마다 지운 시각(dismissed_at)과 되돌린 시각(restored_at)을 남겨,
+         어느 기기·브라우저에서 지우거나 되돌려도 같은 결과가 모든 곳에 적용된다
+  ========================================================= */
+  var DEFAULT_GOOGLE_CLIENT_ID = "77594730795-59gjsnevseiubedp1pecppfn6tegeufl.apps.googleusercontent.com";
+  var DEFAULT_SHEET_ID = "18IFbYx1RO857pWrbkCj55bzyf2vREPz4QOuO_QN84og";
+  var OAUTH_CLIENT_KEY = "household_book_oauth_client_id_v1";
+  var SHEET_ID_KEY = "household_book_sheet_id_v1";
+  var OAUTH_TOKEN_KEY = "household_book_oauth_token_v1";
+  var EVER_CONNECTED_KEY = "household_book_ever_connected_v1";
+  var LOGIN_HINT_KEY = "household_book_oauth_email_v1";
+  var DEFAULT_LOGIN_HINT = "eblovekk@gmail.com";
+  var SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+  var SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
+  var SYNC_TAB = "office_dismissed";
+  var SYNC_HEADER = ["sig", "id", "title", "dismissed_at", "restored_at"];
+  var AUTH_LOCK_MS = 180000;
+  var SILENT_TIMEOUT = 4000;
+
+  var gs = {
+    clientId: "", sheetId: "", token: "", tokenExpiresAt: 0,
+    everConnected: false, loginHint: "",
+    authPendingAt: 0, busy: false, queued: false, online: true,
+    lastError: "", lastSync: 0,
+    tokenClient: null, tokenClientId: "",
+    silentClient: null, silentClientId: "", silentPromise: null, silentLastAt: 0
+  };
+
+  function gsTrim(v) { return String(v == null ? "" : v).trim(); }
+
+  function gsLoadPrefs() {
+    try { gs.clientId = gsTrim(localStorage.getItem(OAUTH_CLIENT_KEY)) || DEFAULT_GOOGLE_CLIENT_ID; }
+    catch (e) { gs.clientId = DEFAULT_GOOGLE_CLIENT_ID; }
+    try { gs.sheetId = gsTrim(localStorage.getItem(SHEET_ID_KEY)) || DEFAULT_SHEET_ID; }
+    catch (e) { gs.sheetId = DEFAULT_SHEET_ID; }
+    try { gs.loginHint = gsTrim(localStorage.getItem(LOGIN_HINT_KEY)) || DEFAULT_LOGIN_HINT; }
+    catch (e) { gs.loginHint = DEFAULT_LOGIN_HINT; }
+    try { gs.everConnected = localStorage.getItem(EVER_CONNECTED_KEY) === "1"; }
+    catch (e) { gs.everConnected = false; }
+    try {
+      var raw = localStorage.getItem(OAUTH_TOKEN_KEY);
+      var tok = raw ? JSON.parse(raw) : null;
+      if (tok && tok.access_token && Number(tok.expiresAt) > Date.now()) {
+        gs.token = String(tok.access_token);
+        gs.tokenExpiresAt = Number(tok.expiresAt);
+        gs.everConnected = true;
+      }
+    } catch (e) { gs.token = ""; gs.tokenExpiresAt = 0; }
+    try { gs.online = !(typeof navigator !== "undefined" && navigator && navigator.onLine === false); }
+    catch (e) { gs.online = true; }
+  }
+
+  function gsHasToken() { return !!(gs.token && gs.tokenExpiresAt > Date.now() + 20000); }
+
+  function gsSaveToken(resp) {
+    gs.token = String(resp.access_token || "");
+    var ttl = Number(resp.expires_in) || 3600;
+    gs.tokenExpiresAt = Date.now() + ttl * 1000;
+    gs.everConnected = true;
+    try { localStorage.setItem(EVER_CONNECTED_KEY, "1"); } catch (e) {}
+    try {
+      localStorage.setItem(OAUTH_TOKEN_KEY, JSON.stringify({
+        access_token: gs.token, expiresAt: gs.tokenExpiresAt, savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function gsClearToken() {
+    gs.token = "";
+    gs.tokenExpiresAt = 0;
+    try { localStorage.removeItem(OAUTH_TOKEN_KEY); } catch (e) {}
+  }
+
+  function gsRequestOpts(extra) {
+    var o = {};
+    if (gs.loginHint) o.login_hint = gs.loginHint;
+    if (extra) for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; }
+    return o;
+  }
+
+  function gsAuthBusy() { return !!(gs.authPendingAt && (Date.now() - gs.authPendingAt) < AUTH_LOCK_MS); }
+  function gsAuthLock(on) { gs.authPendingAt = on ? Date.now() : 0; }
+
+  /* 만료된 토큰을 팝업 없이 한 번 조용히 갱신한다(가계부와 같은 방식) */
+  function gsEnsureToken() {
+    if (gsHasToken()) return Promise.resolve(true);
+    if (!gs.clientId || !gs.sheetId) return Promise.resolve(false);
+    if (gsAuthBusy()) return Promise.resolve(false);
+    if (!gs.everConnected) return Promise.resolve(false);
+    if (gs.silentPromise) return gs.silentPromise;
+    if (gs.silentLastAt && Date.now() - gs.silentLastAt < 15000) return Promise.resolve(false);
+    var g = window.google;
+    if (!(g && g.accounts && g.accounts.oauth2 && g.accounts.oauth2.initTokenClient)) return Promise.resolve(false);
+    gs.silentPromise = new Promise(function (resolve) {
+      var done = false, timer = null;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        gs.silentPromise = null;
+        gs.silentLastAt = Date.now();
+        resolve(!!ok);
+      }
+      timer = setTimeout(function () { finish(false); }, SILENT_TIMEOUT);
+      try {
+        if (!gs.silentClient || gs.silentClientId !== gs.clientId) {
+          gs.silentClient = g.accounts.oauth2.initTokenClient({
+            client_id: gs.clientId,
+            scope: SHEETS_SCOPE,
+            ux_mode: "popup",
+            callback: function (resp) {
+              if (!resp || resp.error || !resp.access_token) { finish(false); return; }
+              gsSaveToken(resp);
+              gs.lastError = "";
+              gsRender();
+              finish(true);
+            },
+            error_callback: function () { finish(false); }
+          });
+          gs.silentClientId = gs.clientId;
+        }
+        gs.silentClient.requestAccessToken(gsRequestOpts({ prompt: "none" }));
+      } catch (e) { finish(false); }
+    });
+    return gs.silentPromise;
+  }
+
+  /* 로그인 버튼: 이 한 번만 누르면 계정 선택 창이 뜨고, 그 뒤로는 조용히 갱신된다 */
+  function gsLogin() {
+    if (!(window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.initTokenClient)) {
+      showToast("구글 로그인을 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요");
+      return false;
+    }
+    if (gsAuthBusy()) { showToast("로그인 창이 이미 열려 있어요 · 그 창에서 계속해 주세요"); return false; }
+    try {
+      if (!gs.tokenClient || gs.tokenClientId !== gs.clientId) {
+        gs.tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: gs.clientId,
+          scope: SHEETS_SCOPE,
+          ux_mode: "popup",
+          callback: gsOnToken,
+          error_callback: gsOnTokenError
+        });
+        gs.tokenClientId = gs.clientId;
+      }
+      gsAuthLock(true);
+      gs.tokenClient.requestAccessToken(gsRequestOpts());
+      return true;
+    } catch (e) {
+      gsAuthLock(false);
+      showToast("구글 로그인 창을 열지 못했어요 · 팝업 차단을 확인해 주세요");
+      return false;
+    }
+  }
+
+  function gsOnToken(resp) {
+    gsAuthLock(false);
+    if (!resp || resp.error || !resp.access_token) { gsOnTokenError(resp); return; }
+    gsSaveToken(resp);
+    gs.lastError = "";
+    gsRender();
+    showToast("구글 계정에 연결했어요 · 시트와 맞추는 중");
+    gsSync({ silent: true }).then(function (ok) {
+      if (ok) showToast("구글 연결됨 · 시트와 맞췄어요");
+    });
+  }
+
+  function gsOnTokenError(resp) {
+    gsAuthLock(false);
+    var code = String((resp && (resp.error || resp.type || resp.message)) || "");
+    var msg = /access_denied/.test(code) ? "권한 승인이 취소됐어요"
+      : /popup_closed/.test(code) ? "로그인 창이 닫혔어요"
+      : /invalid_client/.test(code) ? "클라이언트 ID가 올바르지 않아요"
+      : (code || "로그인하지 못했어요");
+    if (!/취소|닫혔|popup_closed|access_denied/.test(msg + code)) gs.lastError = msg;
+    gsRender();
+    showToast("구글 로그인에 실패했어요 · " + msg);
+  }
+
+  /* ---- Google Sheets API v4 ---- */
+  function gsApiUrl(path) { return SHEETS_API + encodeURIComponent(gs.sheetId) + path; }
+  function gsRange(r) { return encodeURIComponent(r).replace(/%3A/gi, ":").replace(/%21/gi, "!"); }
+
+  function gsApiFetch(url, opts) {
+    opts = opts || {};
+    var headers = { Authorization: "Bearer " + gs.token };
+    if (opts.body) headers["Content-Type"] = "application/json;charset=utf-8";
+    opts.headers = headers;
+    opts.cache = "no-store";
+    return fetch(url, opts).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        if (text) { try { data = JSON.parse(text); } catch (e) {} }
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? String(data.error.message) : ("HTTP " + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function gsErrText(err) {
+    var m = String((err && err.message) ? err.message : err);
+    if (err && err.status === 429) return "잠깐 요청이 많았어요 · 잠시 뒤 다시";
+    if (/Failed to fetch|NetworkError|Load failed|Network error|aborted/i.test(m)) return "시트에 연결하지 못했어요";
+    if (err && err.status === 403) return "이 시트를 쓸 권한이 없어요";
+    if (err && err.status === 404) return "시트를 찾지 못했어요";
+    return m || "알 수 없는 오류";
+  }
+
+  function gsIsMissingTab(err) {
+    var m = String((err && err.message) ? err.message : "");
+    return !!err && (err.status === 400 || err.status === 404) && /Unable to parse range|not found|찾을 수 없/i.test(m);
+  }
+
+  function gsCreateTab() {
+    return gsApiFetch(gsApiUrl(":batchUpdate"), {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: SYNC_TAB, gridProperties: { frozenRowCount: 1 } } } }] })
+    }).catch(function (err) {
+      if (/already exists/i.test(String(err && err.message))) return null;
+      throw err;
+    });
+  }
+
+  function gsReadRows(retried) {
+    var url = gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E") +
+      "?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE");
+    return gsApiFetch(url, { method: "GET" }).then(function (data) {
+      return (data && data.values) || [];
+    }).catch(function (err) {
+      if (gsIsMissingTab(err) && !retried) {
+        return gsCreateTab().then(function () { return gsReadRows(true); });
+      }
+      throw err;
+    });
+  }
+
+  function gsTs(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    if (typeof v === "number") return v > 1e11 ? Math.round(v) : 0;
+    var t = Date.parse(String(v));
+    return isFinite(t) ? t : 0;
+  }
+  function gsText(v) { return v === null || v === undefined ? "" : String(v).trim(); }
+
+  function gsParseRows(rows) {
+    var map = {}, hasHeader = false;
+    (rows || []).forEach(function (row, i) {
+      if (!row || !row.length) return;
+      var first = gsText(row[0]);
+      if (!first) return;
+      if (i === 0 && first.toLowerCase() === "sig") { hasHeader = true; return; }
+      map[first] = { sig: first, id: gsText(row[1]), title: gsText(row[2]), d: gsTs(row[3]), r: gsTs(row[4]), row: i + 1 };
+    });
+    return { map: map, hasHeader: hasHeader };
+  }
+
+  /* 시트 행과 이 기기 기록을 항목별로 맞춘다(지운 시각·되돌린 시각 중 나중 것을 따름) */
+  function gsMerge(rows) {
+    var parsed = gsParseRows(rows);
+    var sheetMap = parsed.map;
+    var keys = {}, changes = [], localChanged = false;
+
+    Object.keys(DISMISSED).forEach(function (k) { keys[k] = 1; });
+    Object.keys(RESTORED).forEach(function (k) { keys[k] = 1; });
+    Object.keys(sheetMap).forEach(function (k) { keys[k] = 1; });
+
+    Object.keys(keys).forEach(function (sig) {
+      var rec = DISMISSED[sig];
+      var s = sheetMap[sig];
+      var Ld = rec && Number(rec.ts) > 0 ? Number(rec.ts) : 0;
+      var Lr = Number(RESTORED[sig]) || 0;
+      var Sd = s ? s.d : 0;
+      var Sr = s ? s.r : 0;
+      var Md = Math.max(Ld, Sd);
+      var Mr = Math.max(Lr, Sr);
+      var keep = Md > Mr && Md > 0;
+      var title = (rec && rec.title) || (s && s.title) || "";
+      var id = (s && s.id) || String(sig).split("|")[0];
+
+      if (keep) {
+        if (!rec || Number(rec.ts) !== Md) {
+          DISMISSED[sig] = {
+            ts: Md, title: title,
+            cat: (rec && rec.cat) || "", date: (rec && rec.date) || "", status: (rec && rec.status) || ""
+          };
+          localChanged = true;
+        }
+        if (RESTORED[sig]) { delete RESTORED[sig]; localChanged = true; }
+      } else {
+        if (rec) { delete DISMISSED[sig]; localChanged = true; }
+        if (Mr > 0 && (Number(RESTORED[sig]) || 0) !== Mr) { RESTORED[sig] = Mr; localChanged = true; }
+      }
+
+      if (keep) {
+        if (!s || Sd !== Md || Sr !== Mr || s.title !== title) {
+          changes.push({ sig: sig, id: id, title: title, d: Md, r: Mr, row: s ? s.row : 0 });
+        }
+      } else if (Mr > 0 && s && (Sd !== Md || Sr !== Mr)) {
+        changes.push({ sig: sig, id: id, title: title, d: Md, r: Mr, row: s.row });
+      }
+    });
+
+    return { changes: changes, localChanged: localChanged, hasHeader: parsed.hasHeader };
+  }
+
+  function gsIso(ts) { return ts > 0 ? new Date(ts).toISOString() : ""; }
+  function gsRowValues(c) { return [c.sig, c.id, c.title, gsIso(c.d), gsIso(c.r)]; }
+
+  function gsWriteChanges(res) {
+    var changes = res.changes || [];
+    var chain = Promise.resolve();
+    if (!res.hasHeader) {
+      chain = chain.then(function () {
+        return gsApiFetch(gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E1") + "?valueInputOption=RAW"), {
+          method: "PUT",
+          body: JSON.stringify({ values: [SYNC_HEADER] })
+        });
+      });
+    }
+    if (!changes.length) return chain;
+
+    var upd = changes.filter(function (c) { return c.row > 0; });
+    var add = changes.filter(function (c) { return !c.row; });
+
+    if (upd.length) {
+      chain = chain.then(function () {
+        var data = upd.map(function (c) {
+          return { range: SYNC_TAB + "!A" + c.row + ":E" + c.row, values: [gsRowValues(c)] };
+        });
+        return gsApiFetch(gsApiUrl("/values:batchUpdate"), {
+          method: "POST",
+          body: JSON.stringify({ valueInputOption: "RAW", data: data })
+        });
+      });
+    }
+    if (add.length) {
+      chain = chain.then(function () {
+        return gsApiFetch(gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1") +
+          ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS"), {
+          method: "POST",
+          body: JSON.stringify({ values: add.map(gsRowValues) })
+        });
+      });
+    }
+    return chain;
+  }
+
+  function gsRunSync(attempt) {
+    return gsEnsureToken().then(function (ok) {
+      if (!ok) return { ok: false, needLogin: true };
+      return gsReadRows(false).then(function (rows) {
+        var res = gsMerge(rows);
+        if (res.localChanged) { saveDismissed(); saveRestored(); refreshAll(); }
+        return gsWriteChanges(res).then(function () { return { ok: true }; });
+      }).catch(function (err) {
+        if (err && err.status === 401 && attempt < 1) {
+          gsClearToken();
+          return gsRunSync(attempt + 1);
+        }
+        gs.lastError = gsErrText(err);
+        return { ok: false, error: gs.lastError };
+      });
+    });
+  }
+
+  function gsSync(opts) {
+    opts = opts || {};
+    if (!gs.clientId || !gs.sheetId) return Promise.resolve(false);
+    if (gs.busy) { gs.queued = true; return Promise.resolve(false); }
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      gs.online = false;
+      gsRender();
+      return Promise.resolve(false);
+    }
+    gs.online = true;
+    gs.busy = true;
+    gs.lastError = "";
+    gsRender();
+    return gsRunSync(0).then(function (res) {
+      gs.busy = false;
+      if (res.ok) { gs.lastSync = Date.now(); gs.lastError = ""; }
+      gsRender();
+      if (gs.queued) { gs.queued = false; gsQueueSync(1500); }
+      if (!opts.silent) {
+        if (res.ok) showToast("시트와 맞췄어요");
+        else if (res.needLogin) { gsLogin(); }
+        else showToast("시트 연결 실패 · " + (gs.lastError || "잠시 뒤 다시"));
+      }
+      return !!res.ok;
+    });
+  }
+
+  var syncTimer = null;
+  function gsQueueSync(delay) {
+    if (!gs.clientId || !gs.sheetId) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { gsSync({ silent: true }); }, typeof delay === "number" ? delay : 900);
+  }
+
+  /* ---- 상태 칩 ---- */
+  function gsStateName() {
+    if (gs.busy) return "busy";
+    if (gs.online === false) return "offline";
+    if (gs.lastError) return "error";
+    if (!gsHasToken()) return gs.everConnected ? "expired" : "connect";
+    return "saved";
+  }
+
+  function gsClock(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function gsRender() {
+    var chip = $("#syncChip");
+    if (!chip) return;
+    var st = gsStateName();
+    var cls = "sync-chip", tx = "";
+
+    if (st === "busy") { cls += " busy"; tx = "시트 맞추는 중…"; }
+    else if (st === "saved") { cls += " on"; tx = "시트 동기화됨"; }
+    else if (st === "connect") { cls += " act"; tx = "구글 연결"; }
+    else if (st === "expired") { cls += " act"; tx = "구글 연결"; }
+    else if (st === "offline") { cls += " warn"; tx = "오프라인 · 이 기기에만"; }
+    else { cls += " warn"; tx = "시트 연결 실패 · 다시"; }
+
+    chip.className = cls;
+    var t = $(".sc-tx", chip);
+    if (t && t.textContent !== tx) t.textContent = tx;
+
+    var tip;
+    if (st === "saved") tip = "Google 시트와 동기화됨" + (gs.lastSync ? " · " + gsClock(gs.lastSync) : "") + " · 누르면 다시 맞춰요";
+    else if (st === "connect") tip = "눌러서 Google 계정 연결 · 지운 항목이 모든 기기에서 같이 지워져요";
+    else if (st === "expired") tip = "연결이 만료됐어요 · 눌러서 다시 연결";
+    else if (st === "offline") tip = "인터넷이 없어 이 기기에만 저장 중이에요";
+    else if (st === "error") tip = "연결 문제 · " + (gs.lastError || "눌러서 다시 시도");
+    else tip = "시트와 맞추는 중";
+    chip.setAttribute("title", tip);
+    chip.setAttribute("aria-label", tx + " — " + tip);
+  }
+
+  function gsChipClick() {
+    if (!gsHasToken()) { gsLogin(); return; }
+    gsSync({ silent: false });
+  }
+
+  function gsBoot() {
+    gsLoadPrefs();
+    gsRender();
+    // 앱을 열 때 토큰이 있으면 그대로, 만료됐으면 팝업 없이 조용히 한 번 갱신한다
+    setTimeout(function () {
+      if (gsHasToken()) { gsSync({ silent: true }); return; }
+      gsEnsureToken().then(function (ok) {
+        if (ok) { gsSync({ silent: true }); return; }
+        gsRender();
+        // 구글 로그인 스크립트가 늦게 도착했을 수 있어 한 번 더
+        setTimeout(function () {
+          if (gsHasToken()) return;
+          gsEnsureToken().then(function (ok2) {
+            if (ok2) gsSync({ silent: true }); else gsRender();
+          });
+        }, 2500);
+      });
+    }, 700);
+  }
+
   /* ---------- init ---------- */
   renderTabs();
   renderSections();
   renderRestore();
-
   var input = $("#q");
   var box = $("#searchBox");
   input.addEventListener("input", function () {
@@ -900,6 +1427,19 @@
   });
 
   applyView();
+
+  /* ---------- 시트 동기화 시작 ---------- */
+  var chip = $("#syncChip");
+  if (chip) chip.addEventListener("click", gsChipClick);
+  window.addEventListener("online", function () { gs.online = true; gsRender(); gsSync({ silent: true }); });
+  window.addEventListener("offline", function () { gs.online = false; gsRender(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    if (gs.lastSync && Date.now() - gs.lastSync < 30000) return;
+    if (gsHasToken()) gsSync({ silent: true });
+    else gsEnsureToken().then(function (ok) { if (ok) gsSync({ silent: true }); });
+  });
+  gsBoot();
 })();
 </script>
 </body>
