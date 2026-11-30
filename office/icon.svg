@@ -6,14 +6,14 @@
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <ellipse cx="32" cy="29.4" rx="8.9" ry="12.4" fill="#7FE9A0"/>
+  <ellipse cx="32" cy="29.5" rx="9" ry="12.7" fill="#7FE9A0"/>
   <g fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
     <path d="M14 14H50"/>
     <path d="M14 50H50"/>
     <path d="M19.5 14V50"/>
     <path d="M44.5 14V50"/>
   </g>
-  <circle cx="27.4" cy="27.6" r="3.3" fill="#14231A"/>
-  <circle cx="36.6" cy="27.6" r="3.3" fill="#14231A"/>
-  <path d="M28.2 37.2Q32 41.6 35.8 37.2" fill="none" stroke="#14231A" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="27.4" cy="27.6" r="3.5" fill="#14231A"/>
+  <circle cx="36.6" cy="27.6" r="3.5" fill="#14231A"/>
+  <path d="M28 37.3Q32 42 36 37.3" fill="none" stroke="#14231A" stroke-width="2.7" stroke-linecap="round"/>
 </svg>
