@@ -69,78 +69,44 @@
     white-space:nowrap;
   }
 
-  /* ---------- stat cards (compact 3-up row) ---------- */
-  .stats{
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;
-  }
-  .stat{
-    display:flex;flex-direction:column;gap:4px;
-    min-width:0;
-    background:var(--surface);
-    border-radius:16px;
-    padding:10px 10px 11px;
-    box-shadow:var(--shadow);
-    text-align:left;
-    width:100%;
-    transition:transform .16s ease;
-  }
-  .stat:active{transform:scale(.985)}
-  .stat-top{display:flex;align-items:center;gap:5px;min-width:0}
-  .stat-icon{
-    flex:0 0 auto;width:21px;height:21px;border-radius:7px;
-    display:grid;place-items:center;font-size:12px;line-height:1;
-  }
-  .stat-icon.tone-green{background:#E9F9EE}
-  .stat-icon.tone-peach{background:#FFF2E6}
-  .stat-icon.tone-blue{background:#EAF1FF}
-  .stat-label{
-    min-width:0;
-    font-size:10.8px;font-weight:700;color:#5C7166;letter-spacing:-.01em;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .stat-num{display:flex;align-items:baseline;gap:1px}
-  .stat-num b{font-size:20.5px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
-  .stat-num span{font-size:11.5px;font-weight:700;color:#5C7166}
-
   /* ---------- tabs & search ---------- */
   .tabs-wrap{
     position:sticky;top:0;z-index:20;
-    padding:10px 0 8px;
+    padding:2px 0 8px;
     margin-top:0;
     background:var(--bg);
   }
   .tabs{
-    display:flex;align-items:center;gap:0;
-    background:#EAEFEB;
+    display:flex;align-items:center;gap:2px;
+    background:var(--surface);
     border-radius:999px;
     padding:4px;
+    box-shadow:var(--shadow);
     overflow-x:auto;
     scrollbar-width:none;
   }
   .tabs::-webkit-scrollbar{display:none}
   .tab{
     flex:1 0 auto;
-    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
     white-space:nowrap;
-    padding:9px 5px;
+    padding:9px 8px;
     border-radius:999px;
-    font-size:11.2px;font-weight:700;color:#71857A;letter-spacing:-.02em;
+    font-size:11.6px;font-weight:700;color:#7A8D82;letter-spacing:-.02em;
     transition:background .18s ease,color .18s ease,box-shadow .18s ease;
   }
-  .tab .cnt{font-size:9.8px;font-weight:700;color:#9BAEA3;margin-left:2px}
+  .tab .cnt{font-size:10.4px;font-weight:800;color:#A2B2A8}
   .tab[aria-selected="true"]{
-    background:#17392A;color:#fff;
-    box-shadow:0 4px 12px rgba(23,57,42,.22);
+    background:#12281D;color:#fff;
+    box-shadow:0 5px 14px rgba(16,36,25,.22);
   }
-  .tab[aria-selected="true"] .cnt{color:#A9E7C1}
+  .tab[aria-selected="true"] .cnt{color:#9BE7B9}
 
   .search{
     display:flex;align-items:center;gap:9px;
     background:var(--surface);
-    border-radius:16px;
-    padding:11px 14px;
+    border-radius:999px;
+    padding:12px 16px;
     box-shadow:var(--shadow);
   }
   .search svg{flex:0 0 auto;color:#A8B8AE}
@@ -165,96 +131,99 @@
   .search-note.on{display:block}
 
   /* ---------- sections ---------- */
-  .sections{margin-top:12px}
-  .group{margin-bottom:16px}
+  .sections{margin-top:14px}
+  .group{margin-bottom:18px}
   .group[hidden]{display:none}
-  .group-head{display:flex;align-items:center;gap:8px;margin:0 4px 8px}
+  .group-head{display:flex;align-items:center;gap:7px;margin:0 4px 7px}
   .group-emoji{font-size:15px;line-height:1}
-  .group-name{font-size:15px;font-weight:800;letter-spacing:-.02em}
-  .group-sub{font-size:11.5px;font-weight:600;color:#9EAEA5;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .group-name{font-size:15.5px;font-weight:800;letter-spacing:-.03em}
   .group-count{
     margin-left:auto;flex:0 0 auto;
     background:#fff;border-radius:999px;
-    padding:5px 10px;
-    font-size:10.5px;font-weight:700;color:#7C8F84;
-    box-shadow:0 2px 6px rgba(20,58,36,.05);
+    padding:5px 11px;
+    font-size:10.5px;font-weight:700;color:#84978C;
+    box-shadow:0 2px 7px rgba(20,58,36,.05);
+    white-space:nowrap;
   }
 
-  .list{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
-  .item + .item{border-top:1px solid var(--line)}
+  .list{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .item + .item{border-top:1px solid #F2F6F3}
   .item[hidden]{display:none}
   .item-head{
-    display:flex;align-items:center;gap:10px;
+    display:flex;align-items:center;gap:6px;
     width:100%;
-    padding:13px 14px 13px 16px;
+    padding:10px 8px 10px 8px;
     cursor:pointer;
     text-align:left;
+    transition:background .15s ease;
   }
-  .item-head:hover{background:#FBFDFB}
-  .item-main{flex:1;min-width:0}
+  .item-head:hover{background:#FCFEFC}
+  .item-main{flex:1;min-width:0;padding-right:2px}
   .item-title{
-    font-size:14.6px;font-weight:750;letter-spacing:-.025em;line-height:1.4;
-    color:#1A2A21;
+    display:flex;align-items:flex-start;gap:6px;
+    font-size:14.6px;font-weight:750;letter-spacing:-.035em;line-height:1.36;
+    color:#17251C;
+  }
+  .item-title .em{flex:0 0 auto;font-size:14px;line-height:1.42}
+  .item-title .tx{
+    min-width:0;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
     overflow-wrap:anywhere;
   }
-  .item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .cat-pill{
-    font-size:10px;font-weight:800;letter-spacing:.02em;
-    padding:4px 7px;border-radius:6px;
+  .item-meta{display:flex;align-items:center;gap:7px;margin-top:6px;min-width:0}
+  .item-date{
+    min-width:0;
+    font-size:11.6px;font-weight:600;color:#8FA096;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .cat-schedule{background:#E9F9EE;color:#16803D}
-  .cat-todo{background:#FFF2E6;color:#B4560B}
-  .cat-record{background:#EAF1FF;color:#2A5BC7}
-  .item-date{font-size:11.5px;font-weight:600;color:#93A49A}
   .status-pill{
-    font-size:10.5px;font-weight:750;
-    padding:4px 8px;border-radius:999px;
+    flex:0 0 auto;
+    font-size:10.4px;font-weight:750;letter-spacing:-.01em;
+    padding:3.5px 8px;border-radius:999px;
   }
-  .s-today{background:#fff;color:#16803D;box-shadow:inset 0 0 0 1px #B7E6C6}
-  .s-urgent{background:#FFEDE3;color:#C2410C}
-  .s-plan{background:#F0F3F6;color:#4B5D69}
-  .s-progress{background:#EAF1FF;color:#1D4ED8}
-  .s-wait{background:#F4EEFF;color:#6734C7}
-  .s-check{background:#FFF6D9;color:#8A6000}
+  .s-today{background:#E7F0FF;color:#2158C9}
+  .s-urgent{background:#FFEEDF;color:#BB4A0B}
+  .s-plan{background:#F0F2F5;color:#556774}
+  .s-progress{background:#E7F0FF;color:#2158C9}
+  .s-wait{background:#F1ECFF;color:#6534C7}
+  .s-check{background:#FFF3D6;color:#8A6000}
   .s-done{background:#F0F4F1;color:#5B7264}
   .s-link{background:#E9F9EE;color:#16803D}
 
-  .item-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .go{
+  .tick{
+    flex:0 0 auto;
+    width:40px;height:40px;
     display:grid;place-items:center;
-    width:28px;height:28px;border-radius:9px;
-    background:#F4F8F5;color:#83968C;
-    font-size:12px;
-    transition:background .15s ease,color .15s ease;
+    border-radius:50%;
   }
-  .go:hover{background:#E9F9EE;color:#16803D}
-  .chev{
-    display:grid;place-items:center;
-    width:28px;height:28px;border-radius:9px;
-    color:#B2C1B8;font-size:13px;
-    transition:transform .22s ease,color .22s ease,background .15s ease;
+  .tick .ring{
+    width:25px;height:25px;border-radius:50%;
+    box-shadow:inset 0 0 0 1.7px #D7DFDA;
+    transition:box-shadow .16s ease,background .16s ease,transform .12s ease;
   }
-  .item.open .chev{transform:rotate(180deg);color:#16803D;background:#F1FAF4}
+  .tick:hover .ring{box-shadow:inset 0 0 0 1.7px #9AD8AF;background:#F1FBF4}
+  .tick:active .ring{transform:scale(.9);box-shadow:inset 0 0 0 1.7px #34C759;background:#E9F9EE}
 
-  .del{
+  .chev{
+    flex:0 0 auto;
     display:grid;place-items:center;
-    width:32px;height:32px;border-radius:10px;
-    background:#F4F8F5;color:#93A79B;
-    transition:background .15s ease,color .15s ease,transform .12s ease;
+    width:26px;height:26px;
+    color:#C4CFC8;font-size:12.5px;
+    transition:transform .22s ease,color .22s ease;
   }
-  .del svg{display:block}
-  .del:hover{background:#E9F9EE;color:#16803D}
-  .del:active{transform:scale(.93)}
+  .item.open .chev{transform:rotate(180deg);color:#16803D}
 
   .item-detail{
     max-height:0;
     overflow:hidden;
     transition:max-height .3s cubic-bezier(.4,0,.2,1);
   }
-  .item.open .item-detail{max-height:640px}
   .detail-inner{
-    padding:2px 16px 17px;
-    font-size:12.35px;line-height:1.72;color:#5A6E63;
+    padding:1px 18px 16px 48px;
+    font-size:12.3px;line-height:1.72;color:#5A6E63;
   }
   .detail-inner p{margin:0 0 6px;padding-left:11px;position:relative}
   .detail-inner p:last-child{margin-bottom:0}
@@ -337,10 +306,11 @@
 
   @media (max-width:360px){
     .app{padding-left:13px;padding-right:13px}
-    .brand-name{font-size:17px}
-    .stats{gap:7px}
-    .stat{padding:10px 9px 11px}
-    .stat-label{font-size:10.4px}
+    .brand-name{font-size:17.5px}
+    .date-pill{padding:7px 11px;font-size:11.4px}
+    .tab{padding:9px 6px;font-size:11.2px}
+    .item-title{font-size:14.2px}
+    .detail-inner{padding-left:44px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important}
@@ -357,8 +327,6 @@
     </div>
     <span class="date-pill">11월 30일 월요일</span>
   </header>
-
-  <section class="stats" id="stats" aria-label="요약"></section>
 
   <div class="tabs-wrap">
     <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리 필터"></nav>
@@ -396,16 +364,16 @@
   "use strict";
 
   var GROUPS = [
-    { key: "schedule", emoji: "🗓", name: "일정·알림", sub: "11/30 – 12/11", other: "다가오는 일정" },
-    { key: "todo",     emoji: "✅", name: "확인·대기", sub: "정하면 끝나요", other: "확인·결정 대기" },
-    { key: "record",   emoji: "📈", name: "경제·기록", sub: "읽고 남긴 것", other: "경제공부·기록" }
+    { key: "schedule", emoji: "⏰", name: "일정·알림", badge: "남은 알림" },
+    { key: "todo",     emoji: "✅", name: "확인·대기", badge: "확인 대기" },
+    { key: "record",   emoji: "📈", name: "경제·기록", badge: "남긴 기록" }
   ];
 
   var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
 
   var ITEMS = [
     {
-      id: "kb-evening", cat: "schedule", date: "18:05", status: "오늘", tone: "today",
+      id: "kb-evening", cat: "schedule", emoji: "📊", date: "18:05", status: "오늘", tone: "today",
       title: "KB 모닝코멘트 저녁 재확인",
       detail: [
         "오전 8:10 기준 KB 리서치 모닝코멘트가 아직 발행 전이라, 오늘 아침은 매일경제 핵심 2건으로 대신 전달했어요.",
@@ -414,7 +382,7 @@
       ]
     },
     {
-      id: "scarf", cat: "schedule", date: "19:30", status: "오늘", tone: "today",
+      id: "scarf", cat: "schedule", emoji: "🧣", date: "19:30", status: "오늘", tone: "today",
       title: "목도리 자르기 알람",
       detail: [
         "아침에 요청하신 대로 오늘 저녁 7시 30분 알림을 맞춰뒀어요.",
@@ -422,7 +390,7 @@
       ]
     },
     {
-      id: "award", cat: "schedule", date: "12/2 (수) 11:00", status: "예정", tone: "plan",
+      id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", status: "예정", tone: "plan",
       title: "친절공무원 표창장 수여",
       detail: [
         "11:00까지 도착 → 11:20 표창장 수여예요. 장소는 본관 3층 총무과 서고.",
@@ -431,7 +399,7 @@
       ]
     },
     {
-      id: "wallet-point", cat: "schedule", date: "12/2 (수) 18:00", status: "진행 중", tone: "progress",
+      id: "wallet-point", cat: "schedule", emoji: "🪙", date: "12/2 (수) 18:00", status: "진행 중", tone: "progress",
       title: "삼성월렛머니 15,000P 지급 확인",
       detail: [
         "오늘 통장을 새로 만들고 첫 충전 5,000P까지 받았어요. 이벤트 페이지의 ‘히든 포인트 받기’ 15,000P가 12/2에 들어와요.",
@@ -439,7 +407,7 @@
       ]
     },
     {
-      id: "birthday", cat: "schedule", date: "12/3 (목) 19:30", status: "예정", tone: "plan",
+      id: "birthday", cat: "schedule", emoji: "🎂", date: "12/3 (목) 19:30", status: "예정", tone: "plan",
       title: "오빠·남자친구 생일 & 스시이찌 잠실점 디너",
       detail: [
         "12/3은 오빠와 남자친구 생일이 겹치는 날이에요.",
@@ -449,7 +417,7 @@
       ]
     },
     {
-      id: "gh-housing", cat: "schedule", date: "12/10 10:00 – 12/11 17:00", status: "예정", tone: "plan",
+      id: "gh-housing", cat: "schedule", emoji: "🏠", date: "12/10 10:00 – 12/11 17:00", status: "예정", tone: "plan",
       title: "GH 26년 2차 청년 매입임대 신청",
       detail: [
         "경기주택도시공사 공고 제2026-0587호, 예비입주자 모집이에요. 접수는 GH청약센터에서 PC로만 되고 모바일은 안 돼요.",
@@ -460,7 +428,7 @@
     },
 
     {
-      id: "wallet-setup", cat: "todo", date: "오늘", status: "진행 중", tone: "progress",
+      id: "wallet-setup", cat: "todo", emoji: "💳", date: "오늘", status: "진행 중", tone: "progress",
       title: "삼성월렛머니 통장 세팅 마무리",
       detail: [
         "개설과 첫 충전(5,000P)은 오늘 끝났어요. ‘연결된 계좌’에서 새 통장이 주 계좌로 체크돼 있는지만 보면 돼요 — 주 계좌면 결제할 때 자동충전이 기본으로 걸려요.",
@@ -469,7 +437,7 @@
       ]
     },
     {
-      id: "gmail", cat: "todo", date: "용량 2% 남음", status: "확인 필요", tone: "check",
+      id: "gmail", cat: "todo", emoji: "📮", date: "용량 2% 남음", status: "확인 필요", tone: "check",
       title: "Gmail 휴지통 비우기",
       detail: [
         "휴지통으로 옮겨둔 4,465통은 앱에서 ‘지금 휴지통 비우기’를 눌러야 실제로 회수돼요.",
@@ -478,7 +446,7 @@
       ]
     },
     {
-      id: "letter", cat: "todo", date: "11/29 도착", status: "확인 필요", tone: "check",
+      id: "letter", cat: "todo", emoji: "💌", date: "11/29 도착", status: "확인 필요", tone: "check",
       title: "요즘레터 구독 확인 버튼",
       detail: [
         "11/29 18:39에 온 ‘요즘레터 구독을 신청하셨습니다’ 메일은 본문 버튼을 눌러야 완료되는 더블 옵트인이에요.",
@@ -486,7 +454,7 @@
       ]
     },
     {
-      id: "hanbok", cat: "todo", date: "12월 중", status: "결정 대기", tone: "wait",
+      id: "hanbok", cat: "todo", emoji: "👘", date: "12월 중", status: "결정 대기", tone: "wait",
       title: "혼주한복 실크루트 — 12월 예약 vs 내년",
       detail: [
         "12월까지 제휴 예약하면 평일 10%·주말 5% 할인이 붙어요.",
@@ -495,7 +463,7 @@
       ]
     },
     {
-      id: "kyobo", cat: "todo", date: "결과 대기", status: "답변 대기", tone: "wait",
+      id: "kyobo", cat: "todo", emoji: "🩺", date: "결과 대기", status: "답변 대기", tone: "wait",
       title: "교보생명 티눈 환수·추가 청구 결과",
       detail: [
         "9/3 지급분 15,600원은 티눈 면책·착오지급으로 환수 통보가 왔어요.",
@@ -504,7 +472,7 @@
       ]
     },
     {
-      id: "sushi-decision", cat: "todo", date: "11/30 완료", status: "이동 완료", tone: "done",
+      id: "sushi-decision", cat: "todo", emoji: "🍣", date: "11/30 완료", status: "이동 완료", tone: "done",
       title: "12/3 스시이찌 → 잠실점으로 이동 완료",
       detail: [
         "광화문점 예약을 잠실점으로 옮기셨어요. 구글 캘린더(12/3 19:30–21:30, 2인)와 이 대시보드도 잠실점 기준으로 맞춰 뒀어요.",
@@ -514,7 +482,7 @@
     },
 
     {
-      id: "briefing", cat: "record", date: "11/30", status: "오늘", tone: "today",
+      id: "briefing", cat: "record", emoji: "📰", date: "11/30", status: "오늘", tone: "today",
       title: "매일경제 브리핑 — 금리 역전 & 2027 상고하저",
       detail: [
         "① 중기대출보다 비싼 주담대: 주담대 4.98% vs 중기대출 4.65%, 역전폭 0.33%p로 역대 최대. 연체율은 주담대가 0.30%로 더 낮은데도 총량 규제로 가산금리가 올라간 결과예요.",
@@ -527,7 +495,7 @@
       ]
     },
     {
-      id: "us-market", cat: "record", date: "11/29", status: "정리 완료", tone: "done",
+      id: "us-market", cat: "record", emoji: "🌐", date: "11/29", status: "정리 완료", tone: "done",
       title: "미국 증시 주간전망 · 엔비디아 이슈",
       detail: [
         "한국시간 12/4 0시, 젠슨 황 엔비디아 CEO가 미 상원 은행위원회 청문회(‘수출통제 감독’)에 나와요. 제3국 우회 수출이 핵심 쟁점이에요.",
@@ -536,7 +504,7 @@
       ]
     },
     {
-      id: "denim", cat: "record", date: "11/30", status: "정리 완료", tone: "done",
+      id: "denim", cat: "record", emoji: "👖", date: "11/30", status: "정리 완료", tone: "done",
       title: "로우라이즈 생지 데님 3종 비교",
       detail: [
         "① 애즈핏 스티치 플레어 생지 28,530원 · 리뷰 390 / ② 어텀 [made]마틴딥로우 30,000원 · 리뷰 43 / ③ 어텀 [made]로우딥 37,800원 · 리뷰 159",
@@ -545,7 +513,7 @@
       ]
     },
     {
-      id: "bina", cat: "record", date: "상시", status: "바로가기", tone: "link",
+      id: "bina", cat: "record", emoji: "🧾", date: "상시", status: "바로가기", tone: "link",
       title: "가계부 bina — 이번 달 실적·고정비",
       detail: [
         "구글 시트와 실시간으로 연동되는 가계부예요. 카드별 실적 게이지와 고정비 68,045원이 세팅돼 있어요.",
@@ -553,12 +521,6 @@
       ],
       links: [{ label: "가계부 열기 ↗", url: "https://eblovekk-blip.github.io/bina/" }]
     }
-  ];
-
-  var STATS = [
-    { cat: "schedule", emoji: "🗓", tone: "green", label: "일정·알림", caption: "다가오는 일정·알림 — 오늘 19:30 목도리 · 12/2 표창장" },
-    { cat: "todo",     emoji: "✅", tone: "peach", label: "확인·대기", caption: "확인·결정 대기 — 삼성월렛 세팅 · Gmail 정리 · 교보 답변" },
-    { cat: "record",   emoji: "📈", tone: "blue",  label: "경제·기록", caption: "경제공부·기록 — 매경 브리핑 · 데님 3종 비교" }
   ];
 
   var FILTERS = [
@@ -618,31 +580,6 @@
     return visibleItems(cat).length;
   }
 
-  /* ---------- stats ---------- */
-  function renderStats() {
-    var host = $("#stats");
-    host.innerHTML = "";
-    STATS.forEach(function (s) {
-      var n = countOf(s.cat);
-      var btn = document.createElement("button");
-      btn.className = "stat";
-      btn.type = "button";
-      btn.setAttribute("data-cat", s.cat);
-      btn.setAttribute("title", s.caption);
-      btn.setAttribute("aria-label", s.label + " " + n + "건 보기");
-      btn.innerHTML =
-        '<span class="stat-top">' +
-          '<span class="stat-icon tone-' + s.tone + '" aria-hidden="true">' + s.emoji + "</span>" +
-          '<span class="stat-label">' + s.label + "</span>" +
-        "</span>" +
-        '<span class="stat-num"><b>' + n + "</b><span>건</span></span>";
-      btn.addEventListener("click", function () {
-        setFilter(s.cat);
-      });
-      host.appendChild(btn);
-    });
-  }
-
   /* ---------- tabs ---------- */
   function renderTabs() {
     var host = $("#tabs");
@@ -671,14 +608,14 @@
       var group = document.createElement("section");
       group.className = "group";
       group.setAttribute("data-group", g.key);
+      group.setAttribute("data-badge", g.badge);
 
       var head = document.createElement("div");
       head.className = "group-head";
       head.innerHTML =
         '<span class="group-emoji" aria-hidden="true">' + g.emoji + "</span>" +
         '<span class="group-name">' + g.name + "</span>" +
-        '<span class="group-sub">' + g.sub + "</span>" +
-        '<span class="group-count">' + list.length + "건</span>";
+        '<span class="group-count">' + g.badge + " " + list.length + "건</span>";
       group.appendChild(head);
 
       var listEl = document.createElement("div");
@@ -707,26 +644,21 @@
     head.setAttribute("aria-expanded", "false");
     head.setAttribute("aria-controls", item.id + "-detail");
 
-    var actions =
-      '<button class="del" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 12.6l4.6 4.6L19.2 7.4"></path></svg>' +
-      "</button>";
-    if (item.links && item.links.length) {
-      actions += '<a class="go" href="' + item.links[0].url + '" target="_blank" rel="noopener" aria-label="' +
-        item.links[0].label.replace('↗', '').trim() + ' 열기">↗</a>';
-    }
-    actions += '<span class="chev" aria-hidden="true">⌄</span>';
-
     head.innerHTML =
+      '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
+        '<span class="ring" aria-hidden="true"></span>' +
+      "</button>" +
       '<div class="item-main">' +
-        '<div class="item-title">' + item.title + "</div>" +
+        '<div class="item-title">' +
+          '<span class="em" aria-hidden="true">' + (item.emoji || "•") + "</span>" +
+          '<span class="tx">' + item.title + "</span>" +
+        "</div>" +
         '<div class="item-meta">' +
-          '<span class="cat-pill cat-' + item.cat + '">' + CAT_LABEL[item.cat] + "</span>" +
-          '<span class="item-date">' + item.date + "</span>" +
           '<span class="status-pill s-' + item.tone + '">' + item.status + "</span>" +
+          '<span class="item-date">' + item.date + "</span>" +
         "</div>" +
       "</div>" +
-      '<div class="item-actions">' + actions + "</div>";
+      '<span class="chev" aria-hidden="true">⌄</span>';
 
     var detail = document.createElement("div");
     detail.className = "item-detail";
@@ -746,20 +678,20 @@
     detail.innerHTML = inner;
 
     head.addEventListener("click", function (e) {
-      if (e.target.closest("a") || e.target.closest(".del")) return; // 링크·지우기 버튼은 그대로
+      if (e.target.closest("a") || e.target.closest(".tick")) return; // 링크·체크 버튼은 그대로
       toggle(item.id);
     });
     head.addEventListener("keydown", function (e) {
-      if (e.target.closest(".del")) return;
+      if (e.target.closest(".tick")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggle(item.id);
       }
     });
 
-    var delBtn = $(".del", head);
-    if (delBtn) {
-      delBtn.addEventListener("click", function (e) {
+    var tickBtn = $(".tick", head);
+    if (tickBtn) {
+      tickBtn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         dismiss(item);
@@ -779,7 +711,10 @@
     var head = $(".item-head", el);
     head.setAttribute("aria-expanded", String(open));
     var body = $(".item-detail", el);
-    if (body) body.setAttribute("aria-hidden", String(!open));
+    if (body) {
+      body.setAttribute("aria-hidden", String(!open));
+      body.style.maxHeight = open ? body.scrollHeight + "px" : "";
+    }
     if (open) {
       // 다른 열린 항목은 접어서 한 번에 하나만
       document.querySelectorAll(".item.open").forEach(function (other) {
@@ -788,7 +723,10 @@
         var oh = $(".item-head", other);
         if (oh) oh.setAttribute("aria-expanded", "false");
         var ob = $(".item-detail", other);
-        if (ob) ob.setAttribute("aria-hidden", "true");
+        if (ob) {
+          ob.setAttribute("aria-hidden", "true");
+          ob.style.maxHeight = "";
+        }
       });
     }
   }
@@ -824,7 +762,7 @@
 
       groupEl.hidden = visible === 0;
       var counter = $(".group-count", groupEl);
-      if (counter) counter.textContent = visible + "건";
+      if (counter) counter.textContent = (groupEl.getAttribute("data-badge") || "") + " " + visible + "건";
     });
 
     var any = Array.prototype.some.call(document.querySelectorAll(".item"), function (el) { return !el.hidden; });
@@ -877,7 +815,6 @@
   }
 
   function refreshAll() {
-    renderStats();
     renderTabs();
     renderSections();
     applyView();
@@ -943,7 +880,6 @@
   }
 
   /* ---------- init ---------- */
-  renderStats();
   renderTabs();
   renderSections();
   renderRestore();
