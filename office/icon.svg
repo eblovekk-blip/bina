@@ -1,9 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="핏자">
-  <rect width="64" height="64" rx="16" fill="#34C759"/>
-  <g fill="#FFFFFF">
-    <rect x="17" y="17" width="30" height="6.5" rx="3.25"/>
-    <rect x="20.5" y="17" width="6.5" height="30" rx="3.25"/>
-    <rect x="37" y="17" width="6.5" height="30" rx="3.25"/>
-    <rect x="17" y="40.5" width="30" height="6.5" rx="3.25"/>
+  <defs>
+    <linearGradient id="bg" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#3FD77A"/>
+      <stop offset="1" stop-color="#1CAF51"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <ellipse cx="32" cy="29.4" rx="8.9" ry="12.4" fill="#7FE9A0"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 14H50"/>
+    <path d="M14 50H50"/>
+    <path d="M19.5 14V50"/>
+    <path d="M44.5 14V50"/>
   </g>
+  <circle cx="27.4" cy="27.6" r="3.3" fill="#14231A"/>
+  <circle cx="36.6" cy="27.6" r="3.3" fill="#14231A"/>
+  <path d="M28.2 37.2Q32 41.6 35.8 37.2" fill="none" stroke="#14231A" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
