@@ -14,9 +14,10 @@
 </head>
 <body>
 <div id="diag">진단: 대기 중…</div>
-<div id="wrap"><iframe id="fr" src="./?demo=1" scrolling="no"></iframe></div>
+<div id="wrap"><iframe id="fr" scrolling="no"></iframe></div>
 <script>
 var fr = document.getElementById('fr');
+fr.src = './?demo=1&cb=' + Date.now();
 function report() {
   var out = [];
   try {
