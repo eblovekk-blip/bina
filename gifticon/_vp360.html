@@ -9,7 +9,7 @@ fr.src = './index.html?demo=1&cb=' + Date.now();
 fr.addEventListener('load', function () {
   var d = this.contentDocument;
   var s = d.createElement('style');
-  s.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0}';
+  s.textContent = 'html{scrollbar-width:none}*::-webkit-scrollbar{width:0;height:0}';
   d.head.appendChild(s);
 });
 </script>
