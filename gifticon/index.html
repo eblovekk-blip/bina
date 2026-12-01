@@ -1205,8 +1205,7 @@ function cardHTML(it) {
   var actions;
   if (used) {
     actions = '<div class="card-actions">' +
-      '<span class="used-note">' + (it.used_by ? esc(it.used_by) + ' 사용 완료' : '사용 완료') +
-        (hasAmount ? ' · ' + num(it.amount).toLocaleString('ko-KR') + '원권' : '') + '</span>' +
+      '<span class="used-note">' + (it.used_by ? esc(it.used_by) + ' 사용 완료' : '사용 완료') + '</span>' +
       '<button class="act act-undo" data-toggle="' + esc(it.id) + '">되돌리기</button>' +
       '</div>';
   } else {
