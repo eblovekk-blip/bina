@@ -191,7 +191,7 @@
   .dday.urgent{background:var(--tint);color:#1B3A52;box-shadow:inset 0 0 0 1px var(--accent)}
   .dday.over{background:var(--warn-soft);color:var(--warn)}
   .dday.done{background:var(--soft);color:#8B9AA8}
-  .amount{font-size:14.5px;font-weight:400;color:var(--ink-2);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .amount{font-size:13.5px;font-weight:400;color:var(--ink-2);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .amount b{color:var(--ink);font-weight:600}
 
   .empty{text-align:center;padding:52px 20px 40px;color:var(--muted)}
@@ -1315,8 +1315,8 @@ function cardHTML(it) {
   } else if (!used) {
     meta += '<span class="exp none">기한 없음</span>';
   }
-  if (!used && lb.days !== null && lb.days <= 7) {
-    meta += '<span class="dday ' + lb.cls + '">' + esc(lb.days < 0 ? '기한 지남' : lb.text) + '</span>';
+  if (!used && lb.days !== null && lb.days < 0) {
+    meta += '<span class="dday over">기한 지남</span>';
   }
   var amt = amountText(it);
   if (amt) meta += '<span class="amount">' + esc(amt) + '</span>';
