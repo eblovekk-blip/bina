@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>브랜드 로고 배지 확인</title>
+<style>
+  body{margin:0;padding:18px;background:#FAF7F4;font-family:"Pretendard","Apple SD Gothic Neo",sans-serif;color:#1F2937}
+  h2{font-size:16px;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-bottom:26px}
+  .cell{text-align:center;font-size:11px;font-weight:700;color:#6B7280}
+  .cell .b{width:56px;height:56px;margin:0 auto 5px;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(74,52,38,.12)}
+  .cell .b svg{width:100%;height:100%;display:block}
+  .row{display:flex;gap:18px;align-items:flex-end;margin-bottom:24px}
+  .big .b{width:88px;height:88px;border-radius:26px;box-shadow:0 8px 20px rgba(74,52,38,.16)}
+  .card{background:#fff;border:1.5px solid #ECE5DE;border-radius:18px;padding:12px;display:flex;gap:11px;align-items:center;width:300px;box-shadow:0 2px 6px rgba(74,52,38,.055)}
+  .card .b{width:56px;height:56px;border-radius:16px;overflow:hidden;flex:0 0 auto}
+  .card .b svg{width:100%;height:100%;display:block}
+  .card .t{font-size:15.5px;font-weight:800;color:#9A3D0E}
+  .card .n{font-size:19.5px;font-weight:800;margin-top:2px}
+</style></head><body>
+<h2>주요 브랜드 배지 (56px)</h2>
+<div class="grid" id="g1"></div>
+<h2>업종 기본 배지</h2>
+<div class="grid" id="g2"></div>
+<h2>카드 안에서</h2>
+<div class="row" id="g3"></div>
+<script>
+// index.html 의 로고 정의를 그대로 가져다 쓴다
+fetch('./index.html?x=' + Date.now()).then(function(r){ return r.text(); }).then(function(txt){
+  var m = txt.match(/var LOGO_GLYPHS[\s\S]*?function thumbHTML\(item\) \{/);
+  if (!m) { document.body.insertAdjacentHTML('beforeend','<p>로고 정의를 찾지 못함</p>'); return; }
+  var code = m[0].replace(/function thumbHTML\(item\) \{[\s\S]*$/,'');
+  var fn = new Function(code + '; return {brandBadge:brandBadge, LOGO_BRANDS:LOGO_BRANDS, LOGO_CATEGORIES:LOGO_CATEGORIES};');
+  var api = fn();
+  var g1 = document.getElementById('g1'), g2 = document.getElementById('g2'), g3 = document.getElementById('g3');
+  api.LOGO_BRANDS.forEach(function(b){
+    g1.insertAdjacentHTML('beforeend','<div class="cell"><div class="b">' + api.brandBadge(b.k[0]) + '</div>' + b.k[0] + '</div>');
+  });
+  ['카페','베이커리','치킨','피자','버거','편의점','영화','기타브랜드'].forEach(function(name){
+    g2.insertAdjacentHTML('beforeend','<div class="cell"><div class="b">' + api.brandBadge(name === '기타브랜드' ? 'ㅁㄴㅇ상회' : name) + '</div>' + name + '</div>');
+  });
+  ['스타벅스','메가커피','교촌치킨','맥도날드','CU','올리브영','CGV'].forEach(function(name){
+    g3.insertAdjacentHTML('beforeend','<div class="card"><div class="b">' + api.brandBadge(name) + '</div><div><div class="t">' + name + '</div><div class="n">아메리카노 Tall</div></div></div>');
+  });
+  var row = document.createElement('div'); row.className='row big';
+  row.innerHTML = '<div class="cell"><div class="b">' + api.brandBadge('스타벅스',18) + '</div>스타벅스</div>' +
+                  '<div class="cell"><div class="b">' + api.brandBadge('배스킨라빈스',18) + '</div>배스킨</div>' +
+                  '<div class="cell"><div class="b">' + api.brandBadge('뚜레쥬르',18) + '</div>뚜레쥬르</div>';
+  document.getElementById('g3').after(row);
+});
+</script>
+</body></html>

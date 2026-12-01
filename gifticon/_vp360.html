@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360x780 미리보기</title>
+<style>
+  html,body{margin:0;padding:0;background:#EEEAE6;font-family:system-ui,sans-serif;overflow:hidden}
+  .stage{display:flex;align-items:flex-start;gap:14px;padding:10px}
+  iframe{display:block;width:360px;height:780px;border:0;background:#fff;border-radius:2px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+  .tools{display:flex;flex-direction:column;gap:6px;width:150px}
+  .tools button{font-size:12px;padding:7px 8px;border-radius:8px;border:1px solid #ccc;background:#fff;text-align:left;cursor:pointer}
+</style>
+</head><body>
+<div class="stage">
+  <iframe id="vp" src="./index.html?demo=1"></iframe>
+  <div class="tools">
+    <button onclick="act('enterDemo')">1 메인(데모)</button>
+    <button onclick="act('openForm',null)">2 등록 화면</button>
+    <button onclick="act('openDetail',firstId())">3 상세(1번)</button>
+    <button onclick="act('onCheckTap',firstId())">4 누가 사용</button>
+    <button onclick="scrollTop()">5 맨 위로</button>
+    <button onclick="scrollApp(240)">6 아래로</button>
+  </div>
+</div>
+<script>
+var fr = document.getElementById('vp');
+function w(){ return fr.contentWindow; }
+function firstId(){
+  try { var it = w().state.items.filter(function(x){return x.status!=='used';})[0]; return it ? it.id : ''; } catch(e){ return ''; }
+}
+function act(fn, arg){
+  try {
+    if (fn === 'enterDemo') { w().enterDemo(); }
+    else if (arg !== undefined) { w()[fn](arg); }
+    else { w()[fn](); }
+  } catch(e) { console.error('act fail', fn, e); }
+}
+function scrollTop(){ try { w().scrollTo(0,0); } catch(e){} }
+function scrollApp(y){ try { w().scrollTo(0,y); } catch(e){} }
+fr.addEventListener('load', function () {
+  var d = w().document;
+  var s = d.createElement('style');
+  s.textContent = 'html{scrollbar-width:none}*::-webkit-scrollbar{width:0;height:0}';
+  d.head.appendChild(s);
+});
+</script>
+</body></html>
