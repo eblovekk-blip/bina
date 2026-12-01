@@ -14,7 +14,6 @@
 </head>
 <body>
 <div id="wrap"><iframe id="fr"></iframe></div>
-<script src="./_demo-photo.js"></script>
 <script>
 var errs = window.__errs = [];
 var fr = document.getElementById('fr');
@@ -30,13 +29,6 @@ fr.addEventListener('load', function () {
       st.textContent = '*{cursor:none !important}';
       w.document.head.appendChild(st);
     } catch (e) { errs.push('cursor: ' + e.message); }
-    // 검증용: 스타벅스 항목에 쿠폰 사진을 붙여 상세 화면을 확인한다
-    setTimeout(function () {
-      try {
-        var it = w.state.items.filter(function (x) { return x.id === 'demo-1'; })[0];
-        if (it && !it.image_data) { it.image_data = window.__GIFT_CARD_PHOTO__; w.render(); }
-      } catch (e) { errs.push('inject: ' + e.message); }
-    }, 150);
   } catch (e) { errs.push('hook: ' + e.message); }
 });
 
