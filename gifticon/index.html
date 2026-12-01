@@ -467,7 +467,7 @@
         <button class="btn btn-ghost" id="btn-demo">미리보기(데모)</button>
         <button class="btn btn-line" id="btn-conn-lock">연결 설정</button>
       </div>
-      <p class="lock-note">미리보기는 가짜 샘플이에요 · 실제 사용은 연결 후에</p>
+      <p class="lock-note">미리보기는 실제 보관함과 따로 놀아요 · 실제 사용은 연결 후에</p>
     </div>
   </div>
 </div>
@@ -731,9 +731,9 @@
 
     <div class="set-block">
       <h3>미리보기 데이터</h3>
-      <p>데모 모드의 가짜 샘플을 처음 상태로 되돌려요. 실제 시트에는 아무 영향이 없어요.</p>
+      <p>미리보기에서 이 브라우저에만 저장된 기록을 지워요. 실제 시트에는 아무 영향이 없어요.</p>
       <div class="set-actions">
-        <button class="btn btn-line" id="btn-demo-reset">데모 초기화</button>
+        <button class="btn btn-line" id="btn-demo-reset">미리보기 비우기</button>
         <button class="btn btn-line" id="btn-demo-go">미리보기 열기</button>
       </div>
     </div>
@@ -762,22 +762,19 @@
    가족 공용 기프티콘 — 화면 스크립트
    · 읽기: Apps Script 웹앱을 JSONP(script 태그)로 호출
    · 쓰기: 같은 웹앱에 POST(JSON 본문)로 전송 → 목록을 다시 읽어 확인
-   · 미리보기(데모): 브라우저에만 가짜 샘플을 저장
+   · 미리보기(데모): 브라우저에만 저장 (샘플 데이터 없음)
    ══════════════════════════════════════════════════════════ */
 
 var LS = {
   api:   'gifticon.api.v1',
   pin:   'gifticon.pin.v1',
   cache: 'gifticon.cache.v1',
-  demo:  'gifticon.demo.v1'
+  demo:  'gifticon.demo.v2'
 };
 var MAX_IMAGE_CHARS = 49000;
 var MAX_IMAGE_URL = 46000;           // 시트 50,000자 제한 여유
 var FAMILY = ['엄마', '아빠', '은빈'];   // 사용 체크는 이 셋만
 var BRANDS = ['스타벅스', '배스킨라빈스', '이디야커피', '투썸플레이스', 'CU', 'GS25', '파리바게뜨', '도미노피자', '메가커피', '버거킹'];
-
-/* 미리보기(데모) 샘플용 쿠폰 그림 — 사진이 붙은 기프티콘이 어떻게 보이는지 한 장은 보여 준다 */
-var DEMO_PHOTO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgNTIwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjUyMCI+CjxkZWZzPjxwYXR0ZXJuIGlkPSJiYyIgd2lkdGg9IjEzIiBoZWlnaHQ9Ijk2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iOTYiIGZpbGw9IiMxMTEiLz48cmVjdCB4PSI0IiB5PSIwIiB3aWR0aD0iMy41IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjMTExIi8+PHJlY3QgeD0iOS41IiB5PSIwIiB3aWR0aD0iMS41IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjMTExIi8+CjwvcGF0dGVybj48L2RlZnM+CjxyZWN0IHdpZHRoPSIzNjAiIGhlaWdodD0iNTIwIiBmaWxsPSIjZmZmZmZmIi8+CjxyZWN0IHg9IjE0IiB5PSIxNiIgd2lkdGg9IjMzMiIgaGVpZ2h0PSI1NCIgcng9IjEwIiBmaWxsPSIjMDA2MjQxIi8+Cjx0ZXh0IHg9IjMwIiB5PSI1MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPuuqqOuwlOydvCDqtZDtmZjqtow8L3RleHQ+Cjx0ZXh0IHg9IjMzMCIgeT0iNTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBsZXR0ZXItc3BhY2luZz0iMSIgZmlsbD0iI2NmZTNkOSI+R0lGVElDT048L3RleHQ+Cjx0ZXh0IHg9IjMwIiB5PSIxMTYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMDA2MjQxIj7siqTtg4DrsoXsiqQ8L3RleHQ+Cjx0ZXh0IHg9IjMwIiB5PSIxNTIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTExMTExIj7slYTrqZTrpqzsubTrhbggVGFsbDwvdGV4dD4KPHRleHQgeD0iMzAiIHk9IjE5NiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTExMTEiPjQsNTAw7JuQPC90ZXh0Pgo8dGV4dCB4PSIzMCIgeT0iMjI2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzRiNTU2MyI+7Jyg7Zqo6riw6rCEIDIwMjYuMTIuMTAg6rmM7KeAPC90ZXh0Pgo8bGluZSB4MT0iMzAiIHkxPSIyNDgiIHgyPSIzMzAiIHkyPSIyNDgiIHN0cm9rZT0iI2RmZTZlNiIvPgo8cmVjdCB4PSIzMCIgeT0iMjY4IiB3aWR0aD0iMzAwIiBoZWlnaHQ9Ijk2IiBmaWxsPSJ1cmwoI2JjKSIvPgo8dGV4dCB4PSIxODAiIHk9IjM5MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiIGZpbGw9IiMxMTExMTEiPjc2MjAgMTE4OCA0NTIxIDkwMzQ8L3RleHQ+CjxsaW5lIHgxPSIzMCIgeTE9IjQyMCIgeDI9IjMzMCIgeTI9IjQyMCIgc3Ryb2tlPSIjZWVmMmYyIi8+Cjx0ZXh0IHg9IjMwIiB5PSI0NTAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZpbGw9IiM2YjcyODAiPuq1kO2ZmOyymCDsoITqta0g7Iqk7YOA67KF7IqkIOunpOyepSjsnoTrjIAg66ek7J6lIOygnOyZuCk8L3RleHQ+Cjx0ZXh0IHg9IjMwIiB5PSI0NzAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZpbGw9IiM2YjcyODAiPuyCrOyaqeyViOuCtCDqtZDtmZgg7ZuEIOy3qOyGjCDrsI8g7ZmY67aIIOu2iOqwgDwvdGV4dD4KPHRleHQgeD0iMzAiIHk9IjQ5NiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM5YWE1YWQiPuuvuOumrOuztOq4sOyaqSDsg5jtlIwg7J2066+47KeA7J6F64uI64ukPC90ZXh0Pgo8L3N2Zz4=';
 
 var state = {
   api: '',
@@ -938,37 +935,6 @@ function apiWrite(action, payload) {
 }
 
 function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-/* ── 데모 샘플 ────────────────────────────────────────── */
-function demoSeed() {
-  var now = new Date().toISOString();
-  return [
-    { id: 'demo-1', brand: '스타벅스', title: '아메리카노 Tall', amount: 4500, balance: 0,
-      expiry: todayStr(9), barcode: '7620 1188 4521 9034', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: DEMO_PHOTO, created_at: now },
-    { id: 'demo-2', brand: '배스킨라빈스', title: '모바일 금액권 10,000원', amount: 10000, balance: 10000,
-      expiry: todayStr(3), barcode: '4011 5522 8890', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-3', brand: 'CU', title: '모바일 상품권 5,000원', amount: 5000, balance: 3200,
-      expiry: todayStr(26), barcode: '2200 7741 0033', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-4', brand: '이디야커피', title: '아메리카노', amount: 3000, balance: 0,
-      expiry: todayStr(-2), barcode: '8830 1122 4455', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-5', brand: '투썸플레이스', title: '케이크 조각', amount: 6500, balance: 0,
-      expiry: todayStr(18), barcode: '5510 0099 2211', owner: '', status: 'used',
-      used_by: '아빠', used_at: now, memo: '', image_data: '', created_at: now },
-    { id: 'demo-6', brand: '파리바게뜨', title: '생일 케이크 교환권', amount: 32000, balance: 0,
-      expiry: todayStr(40), barcode: '1902 4477 6655', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-7', brand: '메가커피', title: '아메리카노 2잔', amount: 4000, balance: 0,
-      expiry: todayStr(21), barcode: '5512 8830 1147', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-8', brand: '뚜레쥬르', title: '초콜릿 케이크', amount: 25000, balance: 0,
-      expiry: todayStr(15), barcode: '3307 1192 5540', owner: '', status: 'available',
-      used_by: '', used_at: '', memo: '', image_data: '', created_at: now }
-  ];
-}
 
 /* ── 토스트 ───────────────────────────────────────────── */
 var toastTimer = null;
@@ -2109,8 +2075,9 @@ $('#btn-relock').addEventListener('click', function () {
 });
 $('#btn-demo-reset').addEventListener('click', function () {
   lsDel(LS.demo);
-  if (state.mode === 'demo') { state.items = demoSeed(); render(); }
-  toast('미리보기 샘플을 처음 상태로 되돌렸어요');
+  lsDel('gifticon.demo.v1');   // 예전에 남아 있던 샘플 기록도 함께 지운다
+  if (state.mode === 'demo') { state.items = []; render(); }
+  toast('미리보기 데이터를 비웠어요');
 });
 $('#btn-demo-go').addEventListener('click', function () {
   closeAllSheets();
@@ -2561,8 +2528,9 @@ function recognizePhoto(file) {
 function enterDemo() {
   state.mode = 'demo';
   state.pin = '';
+  lsDel('gifticon.demo.v1');   // 예전에 브라우저에 저장된 예시 데이터는 쓰지 않는다
   var saved = loadJSON(LS.demo, null);
-  state.items = Array.isArray(saved) && saved.length ? normalizeItems(saved) : demoSeed();
+  state.items = Array.isArray(saved) ? normalizeItems(saved) : [];
   state.filter = 'available';
   enterMain();
   toast('미리보기 모드예요. 마음껏 눌러 보세요');
