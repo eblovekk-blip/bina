@@ -1,0 +1,36 @@
+{
+  "name": "우리 가족 기프티콘",
+  "short_name": "기프티콘",
+  "description": "가족끼리 함께 쓰는 기프티콘 보관함 — 링크와 PIN만 있으면 바로 보고 사용 체크할 수 있어요",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/bina/gifticon/",
+  "scope": "/bina/gifticon/",
+  "id": "/bina/gifticon/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#F4F7FC",
+  "theme_color": "#F4F7FC",
+  "categories": ["shopping", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

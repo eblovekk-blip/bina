@@ -8,6 +8,12 @@
 <meta name="theme-color" content="#F4F7FC">
 <title>가족 기프티콘</title>
 <meta name="description" content="가족끼리 함께 쓰는 기프티콘 보관함 — 링크와 PIN만 있으면 바로 보고 체크할 수 있어요">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="기프티콘">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235B84EE'/%3E%3Cg fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 12.4v12M9.6 15.4h12.8M11.4 12.4h9.2a1.6 1.6 0 0 1 1.6 1.6v8.8a1.6 1.6 0 0 1-1.6 1.6h-9.2a1.6 1.6 0 0 1-1.6-1.6V14a1.6 1.6 0 0 1 1.6-1.6z'/%3E%3Cpath d='M13.1 12.4c-1.2 0-2.1-.8-2.1-1.9S11.7 8.5 12.7 8.5c1.6 0 3.3 3.9 3.3 3.9s1.7-3.9 3.3-3.9c1 0 1.7.9 1.7 2s-.9 1.9-2.1 1.9'/%3E%3C/g%3E%3C/svg%3E">
@@ -2660,6 +2666,13 @@ function boot() {
 }
 
 boot();
+
+/* 홈 화면 앱(PWA) 설치용 서비스워커 — /bina/gifticon/ 범위에서만 동작 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: '/bina/gifticon/' }).catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
