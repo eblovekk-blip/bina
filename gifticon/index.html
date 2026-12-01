@@ -14,7 +14,7 @@
 <style>
   :root{
     /* 시안 팔레트 — 아이스 블루 바탕 · 콘플라워 블루 포인트 · 순백 카드
-       (예외: 브랜드 로고 타일 원색, '사용하기' 버튼의 브랜드 톤 색, 버튼 위 흰 글씨 #FFFFFF) */
+       (예외: 브랜드 로고 타일 원색, 모든 카드 공통 '사용하기' 슬레이트 블루, 버튼 위 흰 글씨 #FFFFFF) */
     --bg:#F4F7FC;          /* 페이지 배경 — 아주 연한 아이스 블루·라벤더 */
     --card:#FFFFFF;        /* 카드·입력칸·버튼 바탕 */
     --blue:#5B84EE;        /* 메인 콘플라워 블루 — 탭 선택·상단 아이콘·링크 */
@@ -24,6 +24,9 @@
     --ink:#1E2536;         /* 제목 글자 — 살짝 네이비 */
     --muted:#7B879C;       /* 보조 글자 — 슬레이트 */
     --gray:#6B7280;        /* '잔액 사용' 등 무채색 텍스트 */
+    --use:#6E87B8;         /* '사용하기' 버튼 — 모든 카드 공통 차분한 슬레이트 블루 */
+    --use-press:#5A73A6;   /* '사용하기' 눌림 */
+    --use-ink:#FFFFFF;     /* '사용하기' 버튼 글씨·아이콘 */
     /* 기존 변수 이름 유지(규칙에서 그대로 사용) */
     --surface:var(--card);
     --wash:var(--blue-soft);
@@ -178,20 +181,20 @@
   /* 날짜 | 금액 사이 얇은 세로 구분선 */
   .meta-div{width:1px;height:11px;flex:0 0 auto;background:rgba(123,135,156,.38);margin:0 1px}
   .card-actions{display:flex;align-items:center;gap:6px;margin-top:13px;position:relative;z-index:1}
-  .act{height:42px;border-radius:var(--r-pill);padding:0 14px;font-size:15px;font-weight:600;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-width:0;transition:background .16s ease,transform .1s ease}
+  .act{height:34px;border-radius:var(--r-pill);padding:0 12px;font-size:14px;font-weight:600;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0;transition:background .16s ease,transform .1s ease}
   .act:active{transform:scale(.985)}
-  .act svg{width:16px;height:16px;flex:0 0 auto}
-  /* 사용하기 = 브랜드 로고 색을 살짝 톤다운한 색(--bc) / 잔액 사용과 너비·높이 1:1
+  .act svg{width:14px;height:14px;flex:0 0 auto}
+  /* 사용하기 = 모든 카드 공통의 차분한 슬레이트 블루(--use) / 잔액 사용과 너비·높이 1:1
      잔액 사용 = 배경·테두리 없이 단정한 회색 글씨(#6B7280)만 */
-  .act-show{flex:0 0 auto;width:calc(50% - 3px);background:var(--bc,var(--blue));color:#FFFFFF;font-weight:600}
+  .act-show{flex:0 0 auto;width:calc(50% - 3px);background:var(--use);color:var(--use-ink);font-weight:600}
   /* 잔액 사용이 없는 카드도 '사용하기' 너비는 시안처럼 절반으로 유지 */
   .card-actions:not(:has(.act-bal)) .act-show{width:calc(50% - 3px)}
-  .act-show svg{color:#FFFFFF}
-  .act-show:active{filter:brightness(.94)}
+  .act-show svg{color:var(--use-ink);opacity:.95}
+  .act-show:active{background:var(--use-press)}
   .act-bal{flex:1 1 auto;background:transparent;border:0;color:var(--gray);font-weight:500;letter-spacing:-.025em;padding:0 4px}
   .act-bal:active{background:var(--soft)}
   /* 사용 완료 카드의 슬림 삭제 버튼 */
-  .act-del{flex:0 0 auto;height:38px;padding:0 16px;border-radius:var(--r-pill);font-size:14px;font-weight:500;background:transparent;border:1px solid var(--hair-2);color:var(--muted)}
+  .act-del{flex:0 0 auto;height:34px;padding:0 15px;border-radius:var(--r-pill);font-size:13.5px;font-weight:500;background:transparent;border:1px solid var(--hair-2);color:var(--muted)}
   .act-del:active{background:var(--soft);border-color:var(--muted)}
   .used-note{flex:1 1 auto;min-width:0;font-size:13.5px;color:var(--muted);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
   .chk{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--card);border:1.5px solid rgba(123,135,156,.36);color:rgba(123,135,156,.55);display:grid;place-items:center;margin-top:2px;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .1s ease}
@@ -1303,52 +1306,10 @@ function logoStyle(brand) {
   return { bg: '#7B879C', fg: '#FFFFFF', wm: letters || '?', fs: letters.length >= 3 ? 11 : 15 };
 }
 
-/* ── 브랜드 톤 색 ─────────────────────────────
-   '사용하기' 버튼 배경에는 로고 대표색의 채도를 살짝 낯추고 밝기를 누른 색을 쓴다.
-   LOGO_BRANDS 항목에 tone 이 있으면 그 색, 없으면 로고색에서 자동 계산,
-   목록에 없는 브랜드는 슬레이트(#6E81A2). */
-function hexToHsl(hex) {
-  var m = String(hex || '').replace('#', '');
-  if (m.length === 3) m = m.charAt(0) + m.charAt(0) + m.charAt(1) + m.charAt(1) + m.charAt(2) + m.charAt(2);
-  var r = parseInt(m.slice(0, 2), 16) / 255;
-  var g = parseInt(m.slice(2, 4), 16) / 255;
-  var b = parseInt(m.slice(4, 6), 16) / 255;
-  if (isNaN(r) || isNaN(g) || isNaN(b)) return { h: 0, s: 0, l: .4 };
-  var max = Math.max(r, g, b), min = Math.min(r, g, b);
-  var l = (max + min) / 2, d = max - min, h = 0, s = 0;
-  if (d) {
-    s = l > .5 ? d / (2 - max - min) : d / (max + min);
-    if (max === r) h = ((g - b) / d) + (g < b ? 6 : 0);
-    else if (max === g) h = ((b - r) / d) + 2;
-    else h = ((r - g) / d) + 4;
-    h *= 60;
-  }
-  return { h: h, s: s, l: l };
-}
-function hslToHex(h, s, l) {
-  function piece(n) {
-    var k = (n + h / 30) % 12;
-    var a = s * Math.min(l, 1 - l);
-    var c = l - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
-    var v = Math.round(255 * c).toString(16);
-    return v.length < 2 ? '0' + v : v;
-  }
-  return '#' + piece(0) + piece(8) + piece(4);
-}
-function toneFromHex(hex) {
-  var c = hexToHsl(hex);
-  if (c.s < .10) return '#6E81A2';                    /* 무지개 없는 로고색은 슬레이트 */
-  var s = Math.min(.72, c.s * .82);
-  var l = Math.min(.62, Math.max(.42, c.l));
-  if (c.l > .78) l = .58;                             /* 형광 노랑처럼 밝은 색은 살짝 누름 */
-  return hslToHex(c.h, s, l);
-}
-function brandTone(brand) {
-  var hit = matchBrand(brand);
-  if (!hit) return '#6E81A2';
-  if (hit.tone) return hit.tone;
-  return toneFromHex(hit.bg);
-}
+/* ── '사용하기' 버튼 색 ───────────────────────
+   브랜드마다 다르게 칠하지 않는다. 모든 카드가 같은 차분한 슬레이트 블루
+   (CSS 변수 --use / 눌림 --use-press, 흰 글씨 --use-ink)를 쓴다.
+   브랜드 원색은 로고 타일(브랜드 배지)에만 남긴다. */
 
 function logoMark(st) {
   var fs = st.fs || 11, fw = st.fw || 600, ls = st.ls || 0;
@@ -1399,7 +1360,6 @@ function cardHTML(it) {
   var used = it.status === 'used';
   var hasAmount = num(it.amount) > 0;
   var balNow = num(it.balance);
-  var tone = brandTone(it.brand);
 
   var meta = '';
   if (it.expiry) {
@@ -1433,7 +1393,7 @@ function cardHTML(it) {
   }
 
   return '' +
-  '<div class="card' + (used ? ' is-used' : '') + '" data-id="' + esc(it.id) + '" style="--bc:' + esc(tone) + '">' +
+  '<div class="card' + (used ? ' is-used' : '') + '" data-id="' + esc(it.id) + '">' +
     '<div class="card-body" role="button" tabindex="0" data-open="' + esc(it.id) + '">' +
       thumbHTML(it) +
       '<div class="card-txt">' +
