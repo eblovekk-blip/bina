@@ -1,7 +1,7 @@
 /* 나의 가계부 - service worker
    목적: ① 홈 화면에 앱처럼 설치 ② 전파가 약하거나 오프라인일 때도 앱이 열리도록 캐시
    앱 데이터(기록)는 localStorage에 있어서 이 캐시와는 무관하다. */
-var CACHE = 'budget-app-v23';
+var CACHE = 'budget-app-v24';
 var ASSETS = [
   './',
   './index.html',
@@ -39,8 +39,10 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;  // 외부 요청은 건드리지 않음
 
-  // 비서실 대시보드(/office/)는 가계부 캐시와 섞이지 않도록 이 서비스워커가 관여하지 않는다
+  // 비서실 대시보드(/office/)와 가족 기프티콘(/gifticon/)은 가계부 캐시와 섞이지 않도록
+  // 이 서비스워커가 관여하지 않는다
   if (url.pathname.indexOf('/office/') !== -1) return;
+  if (url.pathname.indexOf('/gifticon/') !== -1) return;
 
   // 페이지 이동: 새 버전을 먼저 시도하고, 실패하면 캐시로 연다
   if (req.mode === 'navigate') {
