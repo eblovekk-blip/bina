@@ -402,8 +402,11 @@
   var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
 
   /* ---------- 날짜 배지 ----------
-     targetDate(YYYY-MM-DD)가 있으면 오늘 날짜 기준 상대 날짜로 배지를 바꾼다.
-     페이지를 언제 열어도 오늘·내일·모레 … 가 그날 기준으로 다시 계산된다. */
+     status는 배포한 날의 표기(오늘·내일·모레 …)를 그대로 두고,
+     targetDate(YYYY-MM-DD)가 있으면 화면에서는 그 대신 오늘 날짜 기준으로
+     다시 계산한 값을 쓴다. 그래서 아침에 페이지를 새로 올리지 않아도
+     열어 본 날 기준으로 오늘·내일·모레 … 가 알아서 바뀐다.
+     (대기 계열은 status를 모두 `대기`로 통일해 둔다.) */
   var DAY_MS = 24 * 60 * 60 * 1000;
 
   function ymdOf(d) {
@@ -464,7 +467,7 @@
       ]
     },
     {
-      id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", targetDate: "2026-12-02", tone: "plan",
+      id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", status: "내일", targetDate: "2026-12-02", tone: "plan",
       title: "친절공무원 표창장 수여",
       detail: [
         "11:00까지 도착 → 11:20 표창장 수여예요. 장소는 본관 3층 총무과 서고.",
@@ -481,7 +484,7 @@
       ]
     },
     {
-      id: "birthday", cat: "schedule", emoji: "🎂", date: "12/3 (목) 19:30", targetDate: "2026-12-03", tone: "plan",
+      id: "birthday", cat: "schedule", emoji: "🎂", date: "12/3 (목) 19:30", status: "모레", targetDate: "2026-12-03", tone: "plan",
       title: "오빠·남자친구 생일 & 스시이찌 잠실점 디너",
       detail: [
         "12/3은 오빠와 남자친구 생일이 겹치는 날이에요.",
@@ -491,7 +494,7 @@
       ]
     },
     {
-      id: "gh-housing", cat: "schedule", emoji: "🏠", date: "12/10 10:00 – 12/11 17:00", targetDate: "2026-12-10", tone: "plan",
+      id: "gh-housing", cat: "schedule", emoji: "🏠", date: "12/10 10:00 – 12/11 17:00", status: "다음주", targetDate: "2026-12-10", tone: "plan",
       title: "GH 26년 2차 청년 매입임대 신청",
       detail: [
         "경기주택도시공사 공고 제2026-0587호, 예비입주자 모집이에요. 접수는 GH청약센터에서 PC로만 되고 모바일은 안 돼요.",
