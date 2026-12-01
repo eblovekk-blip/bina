@@ -33,6 +33,18 @@ function report() {
   document.getElementById('diag').textContent = out.join('\n');
 }
 setInterval(report, 700);
+/* 촬영용: 마우스 포인터가 화면에 찍히지 않게 (앱 코드는 건드리지 않음) */
+function hideCursor(){
+  try{
+    var d = fr.contentDocument;
+    if (!d || !d.head || d.__cur) return;
+    var st = d.createElement('style');
+    st.textContent = '*{cursor:none !important}';
+    d.head.appendChild(st);
+    d.__cur = true;
+  }catch(e){}
+}
+setInterval(hideCursor, 250);
 </script>
 </body>
 </html>
