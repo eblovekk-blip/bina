@@ -2400,7 +2400,7 @@ function findTitle(text, brand) {
 
 /* ── 읽은 값을 입력칸에 채우기 ───────────────────────────── */
 /* 금액형 상품권을 알리는 글자 — 사진에서 이 말이 보이면 금액권 체크를 켜 준다 */
-var MONEY_WORDS = ['금액권', '잔액', '모바일상품권', '모바일교환권', 'e카드', '이카드', 'e-카드', '금액교환권', '충전권', '선불카드', '기프트카드'];
+var MONEY_WORDS = ['금액권', '잔액', '모바일상품권', 'e카드', '이카드', 'e-카드', '금액교환권', '충전권', '선불카드', '기프트카드'];
 function isMoneyText(text) {
   var t = String(text || '').toLowerCase().replace(/\s+/g, '');
   if (!t) return false;
