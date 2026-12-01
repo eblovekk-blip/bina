@@ -17,6 +17,8 @@
     <button onclick="act('onCheckTap',firstId())">4 누가 사용</button>
     <button onclick="scrollTop()">5 맨 위로</button>
     <button onclick="scrollApp(240)">6 아래로</button>
+    <button onclick="act('showLock')">7 잠금 화면</button>
+    <button onclick="act('restoreDemo')">8 데모로 돌아가기</button>
   </div>
 </div>
 <script>
@@ -32,6 +34,7 @@ function act(fn, arg){
     else { w()[fn](); }
   } catch(e) { console.error('act fail', fn, e); }
 }
+function restoreDemo(){ try { w().closeAllSheets(); w().enterDemo(); } catch(e){} }
 function scrollTop(){ try { w().scrollTo(0,0); } catch(e){} }
 function scrollApp(y){ try { w().scrollTo(0,y); } catch(e){} }
 fr.addEventListener('load', function () {
