@@ -1,8 +1,8 @@
-/* 핏자 비서실 - service worker (scope: /bina/office/)
+/* 핏자 비서실 - service worker (scope: /office/)
    목적: 홈 화면에 단독 PWA 앱(WebAPK)으로 설치되기 위한 최소 구성.
    전략: 네트워크 우선 → 실패할 때만 캐시로 연다. 그래서 항상 최신 index.html이 뜬다.
    가계부 본체(/bina/)의 서비스워커와는 캐시를 공유하지 않는다. */
-var CACHE = 'pitja-office-v1';
+var CACHE = 'pitja-office-standalone-v2';
 var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (event) {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (event) {
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;   // 구글 로그인·Apps Script 등 외부 요청은 건드리지 않음
-  if (url.pathname.indexOf('/bina/office/') !== 0) return;
+  if (url.pathname.indexOf('/office/') !== 0) return;
 
   // 네트워크 우선
   event.respondWith(
