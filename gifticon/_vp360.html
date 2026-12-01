@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>360x780 검증</title>
+<style>
+  html,body{margin:0;background:#ffffff}
+  #wrap{width:360px;height:780px;overflow:hidden;background:#fff}
+  iframe{width:360px;height:780px;border:0;display:block}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="fr"></iframe></div>
+<script src="./_demo-photo.js"></script>
+<script>
+var errs = window.__errs = [];
+var fr = document.getElementById('fr');
+
+fr.addEventListener('load', function () {
+  try {
+    var w = fr.contentWindow;
+    w.addEventListener('error', function (e) { errs.push('error: ' + e.message); });
+    w.addEventListener('unhandledrejection', function (e) { errs.push('reject: ' + e.reason); });
+    // 검증용: 스타벅스 항목에 쿠폰 사진을 붙여 상세 화면을 확인한다
+    setTimeout(function () {
+      try {
+        var it = w.state.items.filter(function (x) { return x.id === 'demo-1'; })[0];
+        if (it && !it.image_data) { it.image_data = window.__GIFT_CARD_PHOTO__; w.render(); }
+      } catch (e) { errs.push('inject: ' + e.message); }
+    }, 150);
+  } catch (e) { errs.push('hook: ' + e.message); }
+});
+
+fr.src = './?demo=1&cb=' + Date.now();
+</script>
+</body>
+</html>
