@@ -60,33 +60,33 @@
   /* ───────── 1. 잠금(입장) 화면 ───────── */
   #screen-lock{padding:0 20px calc(28px + env(safe-area-inset-bottom))}
   .lock-wrap{max-width:400px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;padding-top:calc(52px + env(safe-area-inset-top))}
-  .lock-badge{width:66px;height:66px;border-radius:22px;background:linear-gradient(160deg,#8FE3C6,#4FC7A1 62%,#37B58C);display:grid;place-items:center;box-shadow:0 12px 26px rgba(60,180,140,.28);margin:0 auto 20px}
-  .lock-badge svg{width:32px;height:32px}
-  .lock-title{margin:0;text-align:center;font-size:23px;font-weight:820;letter-spacing:-.035em}
-  .lock-sub{margin:8px 0 0;text-align:center;font-size:13.5px;line-height:1.55;color:var(--muted);white-space:pre-line}
-  .conn-chip{display:flex;justify-content:center;margin:18px 0 0}
+  .lock-badge{width:58px;height:58px;border-radius:20px;background:linear-gradient(160deg,#8FE3C6,#4FC7A1 62%,#37B58C);display:grid;place-items:center;box-shadow:0 12px 26px rgba(60,180,140,.28);margin:0 auto 14px}
+  .lock-badge svg{width:28px;height:28px}
+  .lock-title{margin:0;text-align:center;font-size:21.5px;font-weight:820;letter-spacing:-.035em}
+  .lock-sub{margin:6px 0 0;text-align:center;font-size:12.8px;line-height:1.5;color:var(--muted);white-space:pre-line}
+  .conn-chip{display:flex;justify-content:center;margin:13px 0 0}
   .conn-chip span{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;color:#6C8478}
   .conn-chip .dot{width:6px;height:6px;border-radius:50%;background:#C8D8D0}
   .conn-chip.on span{color:var(--mint-deep);background:var(--mint-soft);border-color:var(--mint-line)}
   .conn-chip.on .dot{background:var(--mint);box-shadow:0 0 0 2.5px rgba(79,199,161,.18)}
 
-  .pin-row{display:flex;justify-content:center;gap:12px;margin:34px 0 6px}
-  .pin-box{width:52px;height:62px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow);transition:border-color .16s ease,box-shadow .16s ease}
+  .pin-row{display:flex;justify-content:center;gap:11px;margin:20px 0 4px}
+  .pin-box{width:48px;height:54px;border-radius:15px;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow);transition:border-color .16s ease,box-shadow .16s ease}
   .pin-box .pip{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:0;transform:scale(.5);transition:opacity .12s,transform .12s}
   .pin-box.filled .pip{opacity:1;transform:scale(1)}
   .pin-box.active{border-color:var(--mint);box-shadow:0 0 0 3.5px rgba(79,199,161,.16)}
   .pin-box.bad{border-color:#E8A5A5;background:#FFF8F8}
-  .pin-msg{text-align:center;font-size:12.5px;font-weight:700;color:var(--bad);min-height:18px;margin:8px 0 0}
+  .pin-msg{text-align:center;font-size:12.5px;font-weight:700;color:var(--bad);min-height:16px;margin:6px 0 0}
   .pin-msg.ok{color:var(--mint-deep)}
   .shake{animation:shake .34s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}45%{transform:translateX(6px)}68%{transform:translateX(-3px)}}
 
-  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 0}
-  .key{height:50px;border-radius:15px;background:var(--surface);font-size:20px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;transition:background .12s ease,transform .1s ease}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}
+  .key{height:47px;border-radius:14px;background:var(--surface);font-size:20px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;transition:background .12s ease,transform .1s ease}
   .key:active{background:#EDF7F2;transform:scale(.97)}
   .key.key-fn{font-size:14px;font-weight:750;color:var(--muted);background:transparent;box-shadow:none}
   .key.key-fn:active{background:#E9F3EE}
-  .lock-foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+  .lock-foot{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
   .lock-links{display:flex;gap:8px}
   .lock-links .btn{flex:1;padding:12px 10px;font-size:13px}
   .lock-note{text-align:center;font-size:10.8px;line-height:1.5;color:#A7B7AE;margin:10px 0 0}
@@ -320,7 +320,7 @@
         <button class="btn btn-ghost" id="btn-demo">미리보기(데모)</button>
         <button class="btn btn-line" id="btn-conn-lock">연결 설정</button>
       </div>
-      <p class="lock-note">미리보기는 가짜 샘플로 화면을 먼저 써 보는 모드예요.<br>실제 기프티콘은 연결 설정 후에 쓰실 수 있어요.</p>
+      <p class="lock-note">미리보기는 가짜 샘플이에요 · 실제 사용은 연결 후에</p>
     </div>
   </div>
 </div>
