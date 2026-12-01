@@ -81,15 +81,15 @@
   .shake{animation:shake .34s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}45%{transform:translateX(6px)}68%{transform:translateX(-3px)}}
 
-  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
-  .key{height:56px;border-radius:16px;background:var(--surface);font-size:21px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;transition:background .12s ease,transform .1s ease}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 0}
+  .key{height:50px;border-radius:15px;background:var(--surface);font-size:20px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;transition:background .12s ease,transform .1s ease}
   .key:active{background:#EDF7F2;transform:scale(.97)}
   .key.key-fn{font-size:14px;font-weight:750;color:var(--muted);background:transparent;box-shadow:none}
   .key.key-fn:active{background:#E9F3EE}
-  .lock-foot{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:9px}
+  .lock-foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
   .lock-links{display:flex;gap:8px}
-  .lock-links .btn{flex:1}
-  .lock-note{text-align:center;font-size:11.5px;line-height:1.6;color:#A7B7AE;margin:14px 0 0}
+  .lock-links .btn{flex:1;padding:12px 10px;font-size:13px}
+  .lock-note{text-align:center;font-size:10.8px;line-height:1.5;color:#A7B7AE;margin:10px 0 0}
 
   /* ───────── 2. 메인 화면 ───────── */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 2px 10px}
@@ -135,19 +135,23 @@
   .sortbox::after{content:"";position:absolute;right:12px;top:19px;width:6px;height:6px;border-right:1.6px solid #9BAEA3;border-bottom:1.6px solid #9BAEA3;transform:rotate(45deg);pointer-events:none}
 
   .list{display:flex;flex-direction:column;gap:9px}
-  .card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;align-items:center;gap:11px;padding:12px 12px 12px 11px;position:relative;transition:box-shadow .16s ease,transform .1s ease}
+  .card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:11px 12px 12px;position:relative;transition:box-shadow .16s ease,transform .1s ease}
   .card:active{transform:scale(.995)}
   .card.is-used{background:#FCFDFC;box-shadow:none;border:1px solid var(--line)}
   .card.is-used .title,.card.is-used .brand{color:#9AACA2}
   .card.is-used .thumb{filter:grayscale(.55);opacity:.72}
-  .thumb{width:56px;height:56px;border-radius:15px;flex:0 0 auto;overflow:hidden;background:var(--mint-soft);display:grid;place-items:center;position:relative}
+  .card-top{display:flex;align-items:center;gap:11px}
+  .thumb{width:50px;height:50px;border-radius:14px;flex:0 0 auto;overflow:hidden;background:var(--mint-soft);display:grid;place-items:center;position:relative}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .thumb .t-txt{font-size:11.5px;font-weight:820;color:#2E7F63;letter-spacing:-.04em;text-align:center;line-height:1.15;padding:4px;word-break:keep-all}
+  .thumb .t-txt{font-size:13px;font-weight:820;color:#2E7F63;letter-spacing:-.05em;text-align:center;line-height:1.1}
   .card-body{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}
   .card-txt{flex:1;min-width:0}
-  .brand{font-size:11.3px;font-weight:750;color:#7E9489;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .title{margin:2px 0 0;font-size:14.6px;font-weight:780;letter-spacing:-.035em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .meta{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .brand{font-size:11.2px;font-weight:750;color:#7E9489;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title{margin:2px 0 0;font-size:14.4px;font-weight:780;letter-spacing:-.035em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+  .card-bal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed #EDF4F0}
+  .card-bal .btext{font-size:11.4px;font-weight:750;color:#6B8377;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .card-bal .btext b{color:var(--mint-deep);font-weight:820}
   .dday{display:inline-flex;align-items:center;font-size:10.8px;font-weight:800;letter-spacing:-.02em;padding:3px 6.5px;border-radius:7px;background:#F1F6F3;color:#7C9387}
   .dday.soon{background:var(--warn-soft);color:var(--warn)}
   .dday.urgent{background:#FDECE0;color:#C97223}
@@ -155,10 +159,10 @@
   .dday.done{background:transparent;color:#A6B7AD;padding-left:0}
   .amount{font-size:11.5px;font-weight:750;color:#5D766A;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .amount b{color:var(--mint-deep);font-weight:820}
-  .btn-bal{margin-left:auto;font-size:11px;font-weight:800;color:var(--mint-deep);background:var(--mint-soft);border-radius:8px;padding:4px 8px;letter-spacing:-.02em}
-  .check{flex:0 0 auto;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;gap:1px;background:var(--mint-soft);color:var(--mint-deep);transition:background .16s,transform .1s}
-  .check svg{width:19px;height:19px}
-  .check .lbl{font-size:8.6px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:1px}
+  .btn-bal{font-size:11px;font-weight:800;color:var(--mint-deep);background:var(--mint-soft);border-radius:9px;padding:6px 10px;letter-spacing:-.02em;flex:0 0 auto}
+  .check{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;gap:1px;background:var(--mint-soft);color:var(--mint-deep);transition:background .16s,transform .1s}
+  .check svg{width:18px;height:18px}
+  .check .lbl{font-size:8.2px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:1px;white-space:nowrap}
   .check:active{transform:scale(.94);background:#D8F2E7}
   .card.is-used .check{background:#F2F6F4;color:#8DA197}
   .card.is-used .check svg{transform:scaleX(-1)}
@@ -185,6 +189,7 @@
   .sheet-x svg{width:14px;height:14px}
   .sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px calc(20px + env(safe-area-inset-bottom))}
   .sheet-foot{flex:0 0 auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px}
+  .sheet-foot .btn{font-size:13.4px;padding:14px 8px;letter-spacing:-.035em}
 
   /* 상세 */
   .detail-visual{border-radius:var(--r-lg);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);margin-bottom:14px;position:relative}
@@ -920,6 +925,11 @@ function filtered() {
     if (state.sort === 'created') {
       return String(b.created_at || '').localeCompare(String(a.created_at || ''));
     }
+    var da = dday(a.expiry), db = dday(b.expiry);
+    // 만료된 것은 유효한 것 뒤로
+    var oa = (da !== null && da < 0 && a.status !== 'used') ? 1 : 0;
+    var ob = (db !== null && db < 0 && b.status !== 'used') ? 1 : 0;
+    if (oa !== ob) return oa - ob;
     var ea = a.expiry || '9999-12-31', eb = b.expiry || '9999-12-31';
     if (ea !== eb) return ea < eb ? -1 : 1;
     return String(b.created_at || '').localeCompare(String(a.created_at || ''));
@@ -970,7 +980,7 @@ function thumbHTML(item) {
   if (item.image_data) {
     return '<div class="thumb"><img src="' + esc(item.image_data) + '" alt=""></div>';
   }
-  var initial = (item.brand || item.title || '?').slice(0, 4);
+  var initial = (item.brand || item.title || '?').trim().slice(0, 2);
   return '<div class="thumb"><span class="t-txt">' + esc(initial) + '</span></div>';
 }
 
@@ -979,35 +989,40 @@ function cardHTML(it) {
   var used = it.status === 'used';
   var hasAmount = num(it.amount) > 0;
   var balNow = num(it.balance);
-  var amountLine = hasAmount
-    ? (balNow > 0 && balNow < num(it.amount)
-        ? '잔액 <b>' + balNow.toLocaleString('ko-KR') + '</b> / ' + num(it.amount).toLocaleString('ko-KR') + '원'
-        : (balNow <= 0 ? '잔액 <b>0</b> / ' + num(it.amount).toLocaleString('ko-KR') + '원'
-                       : num(it.amount).toLocaleString('ko-KR') + '원'))
-    : '';
-  var balanceBtn = (!used && hasAmount && balNow > 0)
-    ? '<button class="btn-bal" data-bal="' + esc(it.id) + '">잔액 사용</button>' : '';
-  var usedBy = used && it.used_by ? '<span class="dday done">' + esc(it.used_by) + ' 사용</span>' : '';
+  var meta = '<span class="dday ' + lb.cls + '">' + esc(lb.text) + '</span>';
+  if (!hasAmount && it.expiry) meta += '<span class="amount">' + esc(dateKo(it.expiry).replace(/^\d{4}년 /, '')) + '</span>';
+  if (used && it.used_by) meta += '<span class="dday done">' + esc(it.used_by) + ' 사용</span>';
+
+  var balRow = '';
+  if (hasAmount && !used) {
+    var btext = balNow > 0 && balNow < num(it.amount)
+      ? '잔액 <b>' + balNow.toLocaleString('ko-KR') + '</b> / ' + num(it.amount).toLocaleString('ko-KR') + '원'
+      : (balNow <= 0 ? '잔액 <b>0</b> / ' + num(it.amount).toLocaleString('ko-KR') + '원'
+                     : num(it.amount).toLocaleString('ko-KR') + '원');
+    balRow = '<div class="card-bal"><span class="btext">' + btext + '</span>' +
+      (balNow > 0 ? '<button class="btn-bal" data-bal="' + esc(it.id) + '">잔액 사용</button>' : '') +
+      '</div>';
+  } else if (hasAmount && used) {
+    balRow = '<div class="card-bal"><span class="btext">' + num(it.amount).toLocaleString('ko-KR') + '원권</span></div>';
+  }
 
   return '' +
   '<div class="card' + (used ? ' is-used' : '') + '" data-id="' + esc(it.id) + '">' +
-    '<div class="card-body" role="button" tabindex="0" data-open="' + esc(it.id) + '">' +
-      thumbHTML(it) +
-      '<div class="card-txt">' +
-        '<div class="brand">' + esc(it.brand || '브랜드 없음') + '</div>' +
-        '<div class="title">' + esc(it.title || '상품명 없음') + '</div>' +
-        '<div class="meta">' +
-          '<span class="dday ' + lb.cls + '">' + esc(lb.text) + '</span>' +
-          usedBy +
-          (amountLine ? '<span class="amount">' + amountLine + '</span>' : '') +
-          balanceBtn +
+    '<div class="card-top">' +
+      '<div class="card-body" role="button" tabindex="0" data-open="' + esc(it.id) + '">' +
+        thumbHTML(it) +
+        '<div class="card-txt">' +
+          '<div class="brand">' + esc(it.brand || '브랜드 없음') + '</div>' +
+          '<div class="title">' + esc(it.title || '상품명 없음') + '</div>' +
+          '<div class="meta">' + meta + '</div>' +
         '</div>' +
       '</div>' +
+      '<button class="check" data-toggle="' + esc(it.id) + '" aria-label="' + (used ? '사용 완료 되돌리기' : '사용 완료 체크') + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>' +
+        '<span class="lbl">' + (used ? '되돌리기' : '사용') + '</span>' +
+      '</button>' +
     '</div>' +
-    '<button class="check" data-toggle="' + esc(it.id) + '" aria-label="' + (used ? '사용 완료 되돌리기' : '사용 완료 체크') + '">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>' +
-      '<span class="lbl">' + (used ? '되돌리기' : '사용') + '</span>' +
-    '</button>' +
+    balRow +
   '</div>';
 }
 
@@ -1091,19 +1106,27 @@ function setUsed(item, used, by) {
     ? (by ? by + ' · 사용 완료로 옮겼어요' : '사용 완료로 옮겼어요')
     : '사용 가능으로 되돌렸어요';
 
-  persist(function (ok) {
-    if (item.status === 'used' && used) {
-      toast(msg, '되돌리기', function () { setUsed(item, false); });
-    } else {
-      toast(ok === false ? '저장을 확인하지 못했어요. 새로고침해 주세요' : msg);
+  persist({
+    op: function () {
+      return used
+        ? { action: 'toggle', payload: { id: item.id, used_by: item.used_by } }
+        : { action: 'toggle', payload: { id: item.id } };
+    },
+    verify: function (items) {
+      var x = items.filter(function (i) { return i.id === item.id; })[0];
+      return !!x && (used ? x.status === 'used' : x.status !== 'used');
+    },
+    rollback: function () {   // 전송 자체가 실패했을 때 되돌리기
+      item.status = before.status; item.used_by = before.used_by; item.used_at = before.used_at;
+      render();
+    },
+    done: function (ok) {
+      if (used && item.status === 'used') {
+        toast(msg, '되돌리기', function () { setUsed(item, false); });
+      } else {
+        toast(ok === false ? '저장을 확인하지 못했어요. 새로고침해 주세요' : msg);
+      }
     }
-  }, function () {
-    return used
-      ? { action: 'toggle', payload: { id: item.id, used_by: item.used_by } }
-      : { action: 'toggle', payload: { id: item.id } };
-  }, function () {   // 실패 시 되돌리기
-    item.status = before.status; item.used_by = before.used_by; item.used_at = before.used_at;
-    render();
   });
 }
 
@@ -1116,32 +1139,42 @@ function cacheLive() {
 }
 
 /**
- * 변경 저장. demo면 로컬만. live면 POST 후 목록을 다시 읽어 확인.
- * ops: () => {action, payload}
+ * 변경 저장. demo면 로컬만. live면 POST 후 목록을 다시 읽어 바뀐 값이 실제로
+ * 들어갔는지 몇 번 확인한다(스프레드시트 반영이 1~3초 걸리기도 한다).
  */
-function persist(done, ops, rollback) {
+function persist(opts) {
+  var done = opts.done, ops = opts.op, rollback = opts.rollback, verify = opts.verify;
   if (state.mode === 'demo') { saveDemo(); if (done) done(true); return; }
   if (state.mode === 'live-offline') { if (done) done(false); return; }
 
   var op = typeof ops === 'function' ? ops() : ops;
-  state.busy = true;
+  if (!op || !op.action) { if (done) done(false); return; }
+
   apiWrite(op.action, op.payload).then(function () {
-    return delay(450);
-  }).then(function () {
-    return apiRead({ action: 'list' });
-  }).then(function (data) {
-    state.items = normalizeItems(data.items || []);
-    state.savedAt = Date.now();
-    cacheLive();
-    state.busy = false;
-    render();
-    if (done) done(true);
+    var tries = 0;
+    function step() {
+      tries++;
+      return apiRead({ action: 'list' }).then(function (data) {
+        var items = normalizeItems(data.items || []);
+        var ok = !verify || verify(items);
+        if (ok || tries >= 8) {
+          state.items = items;
+          state.savedAt = Date.now();
+          cacheLive();
+          render();
+          if (done) done(ok);
+          if (!ok) toast('서버 저장을 확인하지 못했어요. 잠시 후 새로고침해 주세요');
+          return;
+        }
+        return delay(800).then(step);
+      });
+    }
+    return delay(600).then(step);
   }).catch(function () {
-    state.busy = false;
+    if (rollback) rollback();
     render();
-    if (rollback) rollback(); else render();
     if (done) done(false);
-    toast('서버 저장을 확인하지 못했어요. 잠시 후 새로고침해 주세요');
+    toast('저장 요청을 보내지 못했어요. 네트워크를 확인해 주세요');
   });
 }
 
@@ -1213,9 +1246,15 @@ function openDetail(id) {
     var v = $('#detail-memo').value;
     var prev = it.memo;
     it.memo = v;
-    persist(function (ok) { toast(ok === false ? '메모를 저장하지 못했어요' : '메모를 저장했어요'); },
-      function () { return { action: 'update', payload: { id: it.id, fields: { memo: v } } }; },
-      function () { it.memo = prev; });
+    persist({
+      op: { action: 'update', payload: { id: it.id, fields: { memo: v } } },
+      verify: function (items) {
+        var x = items.filter(function (i) { return i.id === it.id; })[0];
+        return !!x && String(x.memo || '') === v;
+      },
+      rollback: function () { it.memo = prev; },
+      done: function (ok) { toast(ok === false ? '메모를 저장하지 못했어요' : '메모를 저장했어요'); }
+    });
   };
   $('#btn-edit').onclick = function () { closeSheet('sheet-detail'); openForm(it); };
   $('#btn-toggle-detail').onclick = function () {
@@ -1237,10 +1276,12 @@ function askDelete(it) {
   state.items = state.items.filter(function (x) { return x.id !== it.id; });
   closeSheet('sheet-detail');
   render();
-  persist(function (ok) {
-    toast(ok === false ? '삭제를 확인하지 못했어요' : '보관함에서 지웠어요');
-  }, function () { return { action: 'delete', payload: { id: it.id } }; },
-    function () { state.items = backup; render(); });
+  persist({
+    op: { action: 'delete', payload: { id: it.id } },
+    verify: function (items) { return !items.some(function (i) { return i.id === it.id; }); },
+    rollback: function () { state.items = backup; render(); },
+    done: function (ok) { toast(ok === false ? '삭제를 확인하지 못했어요' : '보관함에서 지웠어요'); }
+  });
 }
 
 /* ── 잔액 사용 ────────────────────────────────────────── */
@@ -1294,20 +1335,32 @@ $('#btn-use-ok').addEventListener('click', function () {
   closeSheet('sheet-use');
   render();
 
-  persist(function (ok) {
-    toast(ok === false ? '저장을 확인하지 못했어요' : (left <= 0 ? '잔액을 모두 써서 사용 완료로 옮겼어요' : '잔액 ' + won(left) + ' 남았어요'), 
-      '되돌리기', function () {
-        it.balance = before.balance; it.status = before.status; it.used_by = before.used_by; it.used_at = before.used_at;
-        render();
-        persist(function () { toast('되돌렸어요'); }, function () {
-          return { action: 'update', payload: { id: it.id, fields: { balance: before.balance, status: before.status, used_by: before.used_by, used_at: before.used_at } } };
+  persist({
+    op: { action: 'update', payload: { id: it.id, fields: { balance: it.balance, status: it.status, used_by: it.used_by, used_at: it.used_at } } },
+    verify: function (items) {
+      var x = items.filter(function (i) { return i.id === it.id; })[0];
+      return !!x && num(x.balance) === num(it.balance) && (num(it.balance) > 0 || x.status === 'used');
+    },
+    rollback: function () {
+      it.balance = before.balance; it.status = before.status; it.used_by = before.used_by; it.used_at = before.used_at;
+      render();
+    },
+    done: function (ok) {
+      if (ok === false) { toast('저장을 확인하지 못했어요'); return; }
+      toast(left <= 0 ? '잔액을 모두 써서 사용 완료로 옮겼어요' : '잔액 ' + won(left) + ' 남았어요',
+        '되돌리기', function () {
+          it.balance = before.balance; it.status = before.status; it.used_by = before.used_by; it.used_at = before.used_at;
+          render();
+          persist({
+            op: { action: 'update', payload: { id: it.id, fields: { balance: before.balance, status: before.status, used_by: before.used_by, used_at: before.used_at } } },
+            verify: function (items) {
+              var x = items.filter(function (i) { return i.id === it.id; })[0];
+              return !!x && num(x.balance) === num(before.balance);
+            },
+            done: function () { toast('되돌렸어요'); }
+          });
         });
-      });
-  }, function () {
-    return { action: 'update', payload: { id: it.id, fields: { balance: it.balance, status: it.status, used_by: it.used_by, used_at: it.used_at } } };
-  }, function () {
-    it.balance = before.balance; it.status = before.status; it.used_by = before.used_by; it.used_at = before.used_at;
-    render();
+    }
   });
 });
 
@@ -1464,9 +1517,15 @@ $('#btn-save').addEventListener('click', function () {
     fields.balance = it.balance;
     closeSheet('sheet-form');
     render();
-    persist(function (ok) { toast(ok === false ? '수정을 저장하지 못했어요' : '수정했어요'); },
-      function () { return { action: 'update', payload: { id: it.id, fields: fields } }; },
-      function () { Object.assign(it, before); render(); });
+    persist({
+      op: { action: 'update', payload: { id: it.id, fields: fields } },
+      verify: function (items) {
+        var x = items.filter(function (i) { return i.id === it.id; })[0];
+        return !!x && String(x.title || '') === fields.title && String(x.brand || '') === fields.brand;
+      },
+      rollback: function () { Object.assign(it, before); render(); },
+      done: function (ok) { toast(ok === false ? '수정을 저장하지 못했어요' : '수정했어요'); }
+    });
     return;
   }
 
@@ -1483,10 +1542,12 @@ $('#btn-save').addEventListener('click', function () {
   closeSheet('sheet-form');
   state.filter = 'available';
   render();
-  persist(function (ok) {
-    toast(ok === false ? '등록을 확인하지 못했어요. 새로고침해 주세요' : '기프티콘을 등록했어요');
-  }, function () { return { action: 'add', payload: item }; },
-    function () { state.items = state.items.filter(function (x) { return x.id !== item.id; }); render(); });
+  persist({
+    op: { action: 'add', payload: item },
+    verify: function (items) { return items.some(function (i) { return i.id === item.id; }); },
+    rollback: function () { state.items = state.items.filter(function (x) { return x.id !== item.id; }); render(); },
+    done: function (ok) { toast(ok === false ? '등록을 확인하지 못했어요. 새로고침해 주세요' : '기프티콘을 등록했어요'); }
+  });
 });
 
 /* ── 설정 ─────────────────────────────────────────────── */
