@@ -284,7 +284,7 @@
 
   /* 폼 */
   .field{margin-bottom:16px}
-  .field > label{display:block;font-size:14.5px;font-weight:600;color:var(--ink);margin:0 0 8px 2px;letter-spacing:-.02em}
+  .field > label:not(.moneychk){display:block;font-size:14.5px;font-weight:600;color:var(--ink);margin:0 0 8px 2px;letter-spacing:-.02em}
   .field > label .opt{font-weight:400;color:var(--muted);margin-left:4px;font-size:13px}
   .input{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 13px;font-size:15.5px;font-weight:400;letter-spacing:-.02em;outline:0;transition:border-color .16s ease,box-shadow .16s ease;appearance:none}
   .input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(126,175,208,.20)}
@@ -312,6 +312,21 @@
   .shot-preview .pv-x:active{background:var(--tint)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .hintline{font-size:12.5px;color:var(--muted);font-weight:400;margin:7px 0 0 2px;line-height:1.55}
+
+  /* 금액권(나눠 쓰기) 체크 */
+  .moneychk{position:relative;display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:background .16s ease,border-color .16s ease}
+  .moneychk input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+  .mc-box{width:22px;height:22px;border-radius:7px;border:1.6px solid #C3D2DD;background:#fff;display:grid;place-items:center;flex:0 0 auto;margin-top:1px;transition:background .14s ease,border-color .14s ease}
+  .mc-box svg{width:13px;height:13px;color:#fff;opacity:0;transform:scale(.7);transition:opacity .14s ease,transform .14s ease}
+  .moneychk input:checked ~ .mc-box{background:var(--accent);border-color:var(--accent)}
+  .moneychk input:checked ~ .mc-box svg{opacity:1;transform:none}
+  .moneychk input:checked ~ .mc-txt b{color:var(--accent-deep)}
+  .moneychk:has(input:checked){background:var(--wash);border-color:#C9DCE8}
+  .moneychk input:focus-visible ~ .mc-box{outline:2.5px solid var(--accent);outline-offset:2px}
+  .mc-txt{flex:1;min-width:0}
+  .mc-txt b{display:block;font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:-.025em;line-height:1.35}
+  .mc-txt small{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--muted);font-weight:400;letter-spacing:-.01em}
+  .field .moneychk + .hintline{margin-top:8px}
 
   /* 사진 자동 인식(OCR·바코드) */
   .ocr-panel{margin-top:12px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:13px}
@@ -568,7 +583,15 @@
     <div class="field">
       <label>금액 <span class="opt">선택</span></label>
       <input class="input" id="f-amount" inputmode="numeric" placeholder="예: 4500" autocomplete="off">
-      <p class="hintline">금액권이면 총액을 넣어 주세요. 등록 후 [잔액 사용]으로 차감할 수 있어요.</p>
+      <label class="moneychk" for="f-money">
+        <input type="checkbox" id="f-money">
+        <span class="mc-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.4l4.5 4.5L19 7.4"/></svg></span>
+        <span class="mc-txt">
+          <b>금액권 (나눠 쓰기)</b>
+          <small>충전식·금액형 상품권이면 켜 두세요. 켠 것만 [잔액 사용]으로 나눠 쓸 수 있어요.</small>
+        </span>
+      </label>
+      <p class="hintline">금액권이면 총액을 넣고 위 체크를 켜 주세요. 상품 교환권은 끈 채로 두면 돼요.</p>
     </div>
     <div class="row2">
       <div class="field">
@@ -881,28 +904,28 @@ function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function demoSeed() {
   var now = new Date().toISOString();
   return [
-    { id: 'demo-1', brand: '스타벅스', title: '아메리카노 Tall', amount: 4500, balance: 4500,
+    { id: 'demo-1', brand: '스타벅스', title: '아메리카노 Tall', amount: 4500, balance: 0,
       expiry: todayStr(9), barcode: '7620 1188 4521 9034', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-2', brand: '배스킨라빈스', title: '파인트 아이스크림', amount: 9800, balance: 9800,
+    { id: 'demo-2', brand: '배스킨라빈스', title: '모바일 금액권 10,000원', amount: 10000, balance: 10000,
       expiry: todayStr(3), barcode: '4011 5522 8890', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
     { id: 'demo-3', brand: 'CU', title: '모바일 상품권 5,000원', amount: 5000, balance: 3200,
       expiry: todayStr(26), barcode: '2200 7741 0033', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-4', brand: '이디야커피', title: '아메리카노', amount: 3000, balance: 3000,
+    { id: 'demo-4', brand: '이디야커피', title: '아메리카노', amount: 3000, balance: 0,
       expiry: todayStr(-2), barcode: '8830 1122 4455', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-5', brand: '투썸플레이스', title: '케이크 조각', amount: 6500, balance: 6500,
+    { id: 'demo-5', brand: '투썸플레이스', title: '케이크 조각', amount: 6500, balance: 0,
       expiry: todayStr(18), barcode: '5510 0099 2211', owner: '', status: 'used',
       used_by: '아빠', used_at: now, memo: '', image_data: '', created_at: now },
-    { id: 'demo-6', brand: '파리바게뜨', title: '생일 케이크 교환권', amount: 32000, balance: 32000,
+    { id: 'demo-6', brand: '파리바게뜨', title: '생일 케이크 교환권', amount: 32000, balance: 0,
       expiry: todayStr(40), barcode: '1902 4477 6655', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-7', brand: '메가커피', title: '아메리카노 2잔', amount: 4000, balance: 4000,
+    { id: 'demo-7', brand: '메가커피', title: '아메리카노 2잔', amount: 4000, balance: 0,
       expiry: todayStr(21), barcode: '5512 8830 1147', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
-    { id: 'demo-8', brand: '뚜레쥬르', title: '초콜릿 케이크', amount: 25000, balance: 25000,
+    { id: 'demo-8', brand: '뚜레쥬르', title: '초콜릿 케이크', amount: 25000, balance: 0,
       expiry: todayStr(15), barcode: '3307 1192 5540', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now }
   ];
@@ -1277,7 +1300,7 @@ function amountText(it) {
   if (!hasAmount) return '';
   var balNow = num(it.balance);
   if (balNow > 0 && balNow < num(it.amount)) return '잔액 ' + balNow.toLocaleString('ko-KR') + '원';
-  return num(it.amount).toLocaleString('ko-KR') + '원권';
+  return num(it.amount).toLocaleString('ko-KR') + (balNow > 0 ? '원 금액권' : '원권');
 }
 
 function cardHTML(it) {
@@ -1574,14 +1597,15 @@ function openDetail(id) {
 
   var chips = '<div class="detail-chips">' +
     (it.expiry ? '<span class="chip exp-chip">' + esc(expiryLabel(it.expiry)) + '</span>' : '') +
-    (hasAmount ? '<span class="chip">' + won(it.amount) + '권</span>' : '') +
+    (hasAmount ? '<span class="chip">' + won(it.amount) + (balNow > 0 ? ' 금액권' : '권') + '</span>' : '') +
     (used ? '<span class="chip usedchip">' + esc(it.used_by || '') + ' 사용 완료</span>' : '') +
     '</div>';
 
   var rows = [];
   if (it.expiry) rows.push(['남은 기간', remainText(lb.days)]);
+  if (hasAmount) rows.push(['구분', balNow > 0 ? '금액권 (나눠 쓰기)' : '상품 교환권']);
   if (hasAmount) rows.push(['금액', won(it.amount)]);
-  if (hasAmount) rows.push(['남은 잔액', won(balNow)]);
+  if (hasAmount && balNow > 0) rows.push(['남은 잔액', won(balNow)]);
   if (used && it.used_at) rows.push(['사용 시각', String(it.used_at).slice(0, 16).replace('T', ' ')]);
   if (it.created_at) rows.push(['등록일', dateKo(String(it.created_at).slice(0, 10))]);
 
@@ -1791,6 +1815,7 @@ function openForm(item) {
   $('#f-brand').value = item ? (item.brand || '') : '';
   $('#f-title').value = item ? (item.title || '') : '';
   $('#f-amount').value = item && num(item.amount) ? num(item.amount).toLocaleString('ko-KR') : '';
+  $('#f-money').checked = !!(item && num(item.amount) > 0 && num(item.balance) > 0);
   $('#f-expiry').value = item ? (item.expiry || '') : '';
   $('#f-barcode').value = item ? (item.barcode || '') : '';
   renderChips('#brand-chips', BRANDS, '#f-brand');
@@ -1899,6 +1924,7 @@ $('#btn-save').addEventListener('click', function () {
   if (!title) { toast('상품명을 넣어 주세요'); $('#f-title').focus(); return; }
 
   var amount = num($('#f-amount').value);
+  var isMoney = $('#f-money').checked;
   var fields = {
     brand: brand,
     title: title,
@@ -1914,8 +1940,9 @@ $('#btn-save').addEventListener('click', function () {
     var it = state.items.find(function (x) { return x.id === state.editingId; });
     if (!it) return;
     var before = JSON.parse(JSON.stringify(it));
+    var keepLeft = isMoney && num(it.balance) > 0 && num(it.amount) === amount;   // 금액을 그대로 뒀으면 남은 잔액을 살린다
     Object.assign(it, fields);
-    if (num(it.amount) > 0 && (num(it.balance) <= 0 || num(it.balance) > num(it.amount))) it.balance = num(it.amount);
+    it.balance = isMoney ? (keepLeft ? num(it.balance) : amount) : 0;
     fields.balance = it.balance;
     closeSheet('sheet-form');
     render();
@@ -1933,7 +1960,7 @@ $('#btn-save').addEventListener('click', function () {
 
   var item = Object.assign({
     id: newId(),
-    balance: amount || '',
+    balance: isMoney ? (amount || 0) : 0,     // 금액권이 아니면 잔액 0 → [잔액 사용] 버튼이 나오지 않는다
     status: 'available',
     used_by: '',
     used_at: '',
@@ -2369,6 +2396,14 @@ function findTitle(text, brand) {
 }
 
 /* ── 읽은 값을 입력칸에 채우기 ───────────────────────────── */
+/* 금액형 상품권을 알리는 글자 — 사진에서 이 말이 보이면 금액권 체크를 켜 준다 */
+var MONEY_WORDS = ['금액권', '잔액', '모바일상품권', '모바일교환권', 'e카드', '이카드', 'e-카드', '금액교환권', '충전권', '선불카드', '기프트카드'];
+function isMoneyText(text) {
+  var t = String(text || '').toLowerCase().replace(/\s+/g, '');
+  if (!t) return false;
+  return MONEY_WORDS.some(function (w) { return t.indexOf(w.toLowerCase()) >= 0; });
+}
+
 function fillField(key, value) {
   if (value === '' || value === null || value === undefined) return false;
   var input = key === 'brand' ? $('#f-brand')
@@ -2404,6 +2439,13 @@ function applyOcrResult(barcode, ocr) {
   if (text) {
     var amount = findAmount(text);
     if (amount && fillField('amount', amount)) filled.push(['금액', won(amount)]);
+  }
+  // 금액권(나눠 쓰기) 글자가 보이면 체크를 켜 둔다 (상품 교환권은 꺼진 채로)
+  if (text && isMoneyText(text)) {
+    if (!$('#f-money').checked) {
+      $('#f-money').checked = true;
+      filled.push(['구분', '금액권']);
+    }
   }
   if (expiry && fillField('expiry', expiry)) filled.push(['유효기간', dateKo(expiry)]);
   var bc = '';
