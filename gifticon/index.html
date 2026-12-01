@@ -161,6 +161,7 @@
   .card-bal .btext{font-size:16.5px;font-weight:800;color:#1F2937;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .card-bal .btext b{color:var(--green-deep);font-weight:850}
   .card.is-used .card-bal{background:#F1F5F9}
+  .card-bal .bwho{font-size:15px;font-weight:800;color:#4B5563;flex:0 0 auto}
   .dday{display:inline-flex;align-items:center;font-size:14.5px;font-weight:850;letter-spacing:-.02em;padding:4px 9px;border-radius:8px;background:#EEF2F6;color:#334155;border:1px solid #D8DEE7}
   .dday.soon{background:#FFEDD5;color:#9A3412;border-color:#FB923C}
   .dday.urgent{background:#FEE2E2;color:#B91C1C;border-color:#F87171}
@@ -1019,8 +1020,6 @@ function cardHTML(it) {
   var balNow = num(it.balance);
   var meta = '<span class="dday ' + lb.cls + '">' + esc(lb.text) + '</span>';
   if (!hasAmount && it.expiry) meta += '<span class="amount">' + esc(dateKo(it.expiry).replace(/^\d{4}년 /, '')) + '</span>';
-  if (hasAmount && used) meta += '<span class="amount">' + num(it.amount).toLocaleString('ko-KR') + '원권</span>';
-  if (used && it.used_by) meta += '<span class="dday done">' + esc(it.used_by) + ' 사용</span>';
 
   var balRow = '';
   if (hasAmount && !used) {
@@ -1031,6 +1030,12 @@ function cardHTML(it) {
     balRow = '<div class="card-bal"><span class="btext">' + btext + '</span>' +
       (balNow > 0 ? '<button class="btn-bal" data-bal="' + esc(it.id) + '">잔액 사용</button>' : '') +
       '</div>';
+  } else if (used) {
+    // 사용 완료 카드: 금액과 사용한 사람을 아래 한 줄로 (배지가 두 줄로 접히지 않게)
+    var doneLeft = hasAmount ? num(it.amount).toLocaleString('ko-KR') + '원권'
+      : (it.expiry ? dateKo(it.expiry) : '사용 완료');
+    balRow = '<div class="card-bal is-done"><span class="btext">' + doneLeft + '</span>' +
+      '<span class="bwho">' + (it.used_by ? esc(it.used_by) + ' 사용' : '사용 완료') + '</span></div>';
   }
 
   return '' +
