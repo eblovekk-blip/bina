@@ -27,7 +27,7 @@
 | Google 시트 ID | `18IFbYx1RO857pWrbkCj55bzyf2vREPz4QOuO_QN84og` |
 | 시트 탭 | `entries` · `budgets` · `assets` · `wedding` (컬럼 규격은 2-1) |
 | 로그인 계정 | `eblovekk@gmail.com` (OAuth 동의 화면 테스트 사용자) |
-| 앱 캐시 버전 | `sw.js`의 `CACHE = 'budget-app-v26'` |
+| 앱 캐시 버전 | `sw.js`의 `CACHE = 'budget-app-v27'` |
 
 ---
 
@@ -55,7 +55,7 @@
 - **고정비·변동비**: 설정(⚙) → 고정비 카테고리 설정에서 고정비로 셀 카테고리를 자유롭게 토글 (localStorage 저장, 기본 `주거/통신`)
 - **월 정기 고정비 항목 (v18)**: 설정(⚙) → **월 정기 고정비**에서 매달 나가는 고정비를 이름·금액·카테고리·결제일·결제수단으로 등록합니다(localStorage 키 `household_book_fixed_items_v1`). 상단에 **월 고정비 합계**가 나오고, 항목을 누르면 수정 시트(삭제 포함)가 열립니다. 기본값은 뱅크샐러드 1년치(2025-11-16~2026-11-16)에서 확인된 4건 — **교보생명 실손보험 35,445원(의료/건강·이체·25일)**, **코웨이 18,900원(주거/통신·네이버 현대카드·20일)**, **LG U+ 통신비 8,800원(주거/통신·우리 K-패스·10일)**, **네이버플러스 멤버십 4,900원(여가/문화·네이버페이 간편결제·9일)** = **합계 68,045원**.
 - **이번 달 고정비 한 번에 입력 (v18)**: 분석 탭 `고정비 · 변동비` 카드 아래에 `등록 고정비 68,045원`과 `이번 달 아직 입력 안 된 고정비 N건 · X원`을 보여 주고, **[이번 달 고정비 입력]** 버튼으로 시트를 엽니다. 이번 달(조회 중인 달) 내역에 이미 들어간 항목은 메모의 검색어(`keys` — 교보·코웨이·U+·네이버플러스 등)로 찾아 **기본 체크를 빼고** `이미 입력됨 · 코웨이 35,000원 (11/4)`처럼 표시하며, 눌러서 체크하면 다시 넣을 수도 있습니다. 입력 날짜는 결제일(그 달 일수를 넘으면 말일, 이번 달이면 오늘까지만), 메모는 항목 이름, 구분은 `지출`로 들어갑니다.
-- **카테고리별 예산**: 분석 탭 예산 카드의 `변경`(빈 상태에선 `예산 설정` 하나만) → 월 전체 + 지출 카테고리별 금액 입력
+- **카테고리별 예산**: 분석 탭 예산 카드의 `변경`(빈 상태에선 `예산 설정` 하나만) → 월 전체 + 지출 카테고리별 금액 입력. 시트의 `YYYY-MM::카테고리` 행을 읽어 오는 부분은 **v27에서 고침** — 그 전에는 연도-월 정규식이 먼저 걸려 `2026-11::식비` 행이 그 달 **전체 예산**을 덮어썼고(앱이 시트를 읽으면 월 예산이 카테고리 금액으로 바뀜) 카테고리 막대가 뜨지 않았습니다. 같은 이유로 `asset_snap::YYYY-MM` 스냅샷 행도 읽히지 않던 것을 함께 고쳤습니다.
 - **결혼 지출 합계**: `납부완료` 항목의 결제액만 합산합니다. `예정`·`계약확정` 항목은 `예정` 금액으로 따로 표시합니다.
 - **자산 스냅샷**: 자산 탭 `스냅샷 저장` → 그 달 순자산을 기록, 이전 기록 대비 증감과 추이 자동 계산
 - **자산 중복 집계 방지**: 같은 자산이 다른 id로 두 번 들어오면(과거 동기화·가져오기 사고) 내용이 완전히 같은 사본은 한 번만 집계합니다(`normalizeState`의 서명 검사).
@@ -255,7 +255,7 @@
 ```
 index.html                  앱 본체 (단일 파일, localStorage + Google OAuth·Sheets API v4, 4탭)
 manifest.webmanifest        PWA 설정 (name/short_name/icons/theme_color)
-sw.js                       오프라인 캐시 — **캐시 변수 `CACHE`** (현재 `budget-app-v26`)
+sw.js                       오프라인 캐시 — **캐시 변수 `CACHE`** (현재 `budget-app-v27`)
 gifticon/index.html         가족 공용 기프티콘 체크 페이지 (정적 1장 · 4자리 PIN)
 apps-script/Code.gs         (보관·미사용) 구버전 Apps Script 웹 앱 — 참고용 기록
 gifticon/Code.gs            (템플릿) 가족 기프티콘 페이지가 부르는 Apps Script 웹앱 — 배포는 시트에서
@@ -286,7 +286,7 @@ GitHub Pages로 배포됩니다: <https://eblovekk-blip.github.io/bina/>
 - 대시보드의 내용은 공개 페이지이므로 계좌·연락처·상세주소 같은 민감정보를 넣지 않습니다.
 - **PWA 설치 설정 (2026-12-01)** — 안드로이드 홈 화면에서 브라우저 배지 없는 단독 앱(WebAPK)으로 설치되도록 붙였습니다.
   - `office/manifest.json`: `name`·`short_name` `핏자 비서실`, `start_url`·`scope`·`id` `/bina/office/`, `display` `standalone`, `background_color` `#ffffff`, `theme_color` `#22c55e`, 아이콘 192·512(`any`)·512(`maskable`).
-  - `office/sw.js`: `/bina/office/` 전용 최소 서비스워커. 캐시 이름은 `pitja-office-v1`로 가계부(`budget-app-v26`)와 분리, **네트워크 우선 → 실패할 때만 캐시**라 항상 최신 `index.html`이 뜹니다. 외부(구글 로그인·Apps Script) 요청은 건드리지 않고, POST도 통과시킵니다.
+  - `office/sw.js`: `/bina/office/` 전용 최소 서비스워커. 캐시 이름은 `pitja-office-v1`로 가계부(`budget-app-v27`)와 분리, **네트워크 우선 → 실패할 때만 캐시**라 항상 최신 `index.html`이 뜹니다. 외부(구글 로그인·Apps Script) 요청은 건드리지 않고, POST도 통과시킵니다.
   - `office/index.html`: `<link rel="manifest" href="./manifest.json">`, `theme-color` `#22c55e`, `navigator.serviceWorker.register('./sw.js', { scope: '/bina/office/' })`.
   - 아이콘은 `office/icon.svg`(초록 핏자)를 흰 배경 투명 처리해 `icon-192.png`·`icon-512.png`·`icon-maskable-512.png`(흰 바탕, 그림 78%)로 뽑았습니다.
   - 가계부 본체 파일과 루트 `sw.js`는 손대지 않았습니다.

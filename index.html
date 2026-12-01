@@ -4412,13 +4412,9 @@
       var row = rows[i];
       if (!row || !row.length) continue;
       var raw = syncTrim(syncCell(row, pos.month));
-      var m = raw.match(/(\d{4})\D{1,2}(\d{1,2})/);
-      if (!m) continue;
-      var key = m[1] + '-' + pad(Number(m[2]));
-      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(key)) {
-        var amt = Math.round(syncNum(syncCell(row, pos.amount)));
-        if (amt > 0) out[key] = amt;
-      } else if (/^\d{4}-\d{2}::/.test(raw)) {
+      /* 카테고리 예산(YYYY-MM::카테고리)과 자산 스냅샷(asset_snap::YYYY-MM)을 먼저 구분한다.
+         (예전에는 연도-월 정규식이 먼저 걸려 '2026-11::식비' 행이 그 달 전체 예산을 덮어썼다) */
+      if (/^\d{4}-\d{2}::/.test(raw)) {
         var amt2 = Math.round(syncNum(syncCell(row, pos.amount)));
         if (amt2 > 0) out[raw] = amt2;
       } else if (raw.indexOf('asset_snap::') === 0) {
@@ -4426,6 +4422,14 @@
         if (/^\d{4}-\d{2}$/.test(mv)) {
           var snap = Math.round(syncNum(syncCell(row, pos.amount)));
           if (snap !== 0) out[raw] = snap;
+        }
+      } else {
+        var m = raw.match(/(\d{4})\D{1,2}(\d{1,2})/);
+        if (!m) continue;
+        var key = m[1] + '-' + pad(Number(m[2]));
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(key)) {
+          var amt = Math.round(syncNum(syncCell(row, pos.amount)));
+          if (amt > 0) out[key] = amt;
         }
       }
     }
