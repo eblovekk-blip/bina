@@ -43,6 +43,9 @@ window.addEventListener('unhandledrejection', function (e) {
     --r-xl:20px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* 앱처럼 보이게 스크롤바는 숨김(터치 스크롤은 그대로) */
+  ::-webkit-scrollbar{width:0;height:0}
+  html,body{scrollbar-width:none;-ms-overflow-style:none}
   html,body{margin:0;padding:0}
   body{
     background:var(--bg);color:var(--ink);
@@ -251,10 +254,11 @@ window.addEventListener('unhandledrejection', function (e) {
   .show-img.is-empty .b-badge{width:74px;height:74px;border-radius:22px;overflow:hidden;display:block;box-shadow:0 6px 16px rgba(30,41,59,.12)}
   .show-img.is-empty .b-badge svg{width:100%;height:100%;display:block}
   .show-img.is-empty p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2);letter-spacing:-.02em;font-weight:400}
-  .show-bc{margin-top:11px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px}
-  .show-bc .k{font-size:12.5px;color:var(--muted);text-align:center;letter-spacing:-.02em;font-weight:400}
-  .show-bc .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:600;letter-spacing:.08em;color:var(--ink);text-align:center;padding:8px 0 11px;word-break:break-all;line-height:1.35}
-  .show-bc .btn{width:100%;min-height:40px;height:40px;font-size:14.5px;border-radius:10px}
+  .show-bc{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 11px;display:flex;align-items:center;gap:10px}
+  .show-bc .bc-txt{flex:1;min-width:0}
+  .show-bc .k{display:block;font-size:11.5px;color:var(--muted);letter-spacing:-.01em;font-weight:400;line-height:1.4}
+  .show-bc .num{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;font-weight:600;letter-spacing:.06em;color:var(--ink);word-break:break-all;line-height:1.35}
+  .show-bc .btn{flex:0 0 auto;min-height:36px;height:36px;padding:0 14px;font-size:13.5px;border-radius:9px}
   .show-nobc{margin:12px 0 0;text-align:center;font-size:13.5px;color:var(--muted);letter-spacing:-.02em;font-weight:400}
   .show-tip{margin:10px 0 2px;text-align:center;font-size:12.5px;color:var(--muted);letter-spacing:-.02em;font-weight:400}
   .barcode-box{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--line);padding:14px;margin-bottom:13px}
@@ -1433,8 +1437,9 @@ function openShow(id) {
   }
 
   var bc = it.barcode
-    ? '<div class="show-bc"><div class="k">바코드 번호</div><div class="num">' + esc(it.barcode) + '</div>' +
-      '<button class="btn btn-soft" id="btn-copy-show">바코드 번호 복사</button></div>'
+    ? '<div class="show-bc"><div class="bc-txt"><span class="k">바코드 번호</span>' +
+      '<span class="num">' + esc(it.barcode) + '</span></div>' +
+      '<button class="btn btn-soft" id="btn-copy-show">복사</button></div>'
     : '<p class="show-nobc">바코드 번호가 등록되어 있지 않아요</p>';
 
   var tip = it.expiry
