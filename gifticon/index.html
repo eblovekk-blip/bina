@@ -102,8 +102,9 @@
   .brand{display:flex;align-items:center;gap:10px;min-width:0}
   .brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(150deg,#0E9F6E,#047857);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 10px rgba(4,120,87,.22)}
   .brand-mark svg{width:23px;height:23px}
+  .brand-txt{min-width:0}
   .brand-txt h1{margin:0;font-size:23px;font-weight:850;letter-spacing:-.04em;line-height:1.15}
-  .brand-txt p{margin:2px 0 0;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .brand-txt p{margin:2px 0 0;font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
   .icon-btn{width:42px;height:42px;border-radius:13px;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink-2)}
   .icon-btn svg{width:21px;height:21px}
@@ -138,8 +139,8 @@
   .search .clr{width:28px;height:28px;border-radius:50%;background:#EDF1F5;display:none;place-items:center;color:#4B5563;flex:0 0 auto}
   .search.has-text .clr{display:grid}
   .sortbox{position:relative;flex:0 0 auto;max-width:56%}
-  .sortbox select{appearance:none;-webkit-appearance:none;height:52px;max-width:100%;border:1.5px solid var(--line);outline:0;background:var(--surface);border-radius:14px;padding:0 34px 0 13px;font-size:15px;font-weight:800;color:#1F2937;letter-spacing:-.03em}
-  .sortbox::after{content:"";position:absolute;right:15px;top:22px;width:8px;height:8px;border-right:2px solid #4B5563;border-bottom:2px solid #4B5563;transform:rotate(45deg);pointer-events:none}
+  .sortbox select{appearance:none;-webkit-appearance:none;height:52px;max-width:100%;border:1.5px solid var(--line);outline:0;background:var(--surface);border-radius:14px;padding:0 30px 0 12px;font-size:14.5px;font-weight:800;color:#1F2937;letter-spacing:-.03em}
+  .sortbox::after{content:"";position:absolute;right:12px;top:22px;width:8px;height:8px;border-right:2px solid #4B5563;border-bottom:2px solid #4B5563;transform:rotate(45deg);pointer-events:none}
 
   .list{display:flex;flex-direction:column;gap:11px}
   .card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:12px 13px 13px;position:relative;transition:box-shadow .16s ease,transform .1s ease}
@@ -364,7 +365,7 @@
         </div>
         <div class="brand-txt">
           <h1>가족 기프티콘</h1>
-          <p id="brand-sub">함께 쓰는 기프티콘 보관함</p>
+          <p id="brand-sub">함께 쓰는 보관함</p>
         </div>
       </div>
       <div class="top-actions">
@@ -401,7 +402,7 @@
     <div class="searchrow">
       <div class="search" id="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-        <input id="q" type="search" inputmode="search" placeholder="브랜드·상품명 검색" autocomplete="off">
+        <input id="q" type="search" inputmode="search" placeholder="브랜드·상품명" autocomplete="off">
         <button class="clr" id="q-clear" aria-label="검색 지우기">
           <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
         </button>
