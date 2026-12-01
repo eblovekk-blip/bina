@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="핏자 비서실">
 <title>핏자 비서실</title>
-<meta name="description" content="은빈 님의 일정·알림, 확인 대기, 경제·생활 기록을 한 장에 모은 개인 비서실 대시보드">
+<meta name="description" content="은빈 님의 일정·알림, 확인·대기, 경제·생활 기록을 한 장에 모은 개인 비서실 대시보드">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -381,7 +381,7 @@
       <a href="https://eblovekk-blip.github.io/bina/" target="_blank" rel="noopener">🧾 가계부 bina</a>
       <a href="https://apply.gh.or.kr/sb/sr/sr7155/selectPbancDetailView.do?pbancNo=855" target="_blank" rel="noopener">🏠 GH 매입임대 공고</a>
     </div>
-    <p class="foot-note">핏자 비서실 · 2026년 12월 1일 기준<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
+    <p class="foot-note">핏자 비서실 · 2026년 12월 1일 기준<br>일정 배지의 날짜는 열어 본 날 기준으로 자동 계산돼요.<br>계좌·연락처 같은 민감한 정보는 담지 않았어요.</p>
     <div class="restore" id="restore"></div>
   </footer>
 
@@ -395,11 +395,63 @@
 
   var GROUPS = [
     { key: "schedule", emoji: "⏰", name: "일정·알림", badge: "남은 알림" },
-    { key: "todo",     emoji: "✅", name: "확인·대기", badge: "확인 대기" },
+    { key: "todo",     emoji: "✅", name: "확인·대기", badge: "대기" },
     { key: "record",   emoji: "📈", name: "경제·기록", badge: "남긴 기록" }
   ];
 
   var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
+
+  /* ---------- 날짜 배지 ----------
+     targetDate(YYYY-MM-DD)가 있으면 오늘 날짜 기준 상대 날짜로 배지를 바꾼다.
+     페이지를 언제 열어도 오늘·내일·모레 … 가 그날 기준으로 다시 계산된다. */
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  function ymdOf(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function parseYmd(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || ""));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+
+  // 월요일로 시작하는 주 기준으로 몇 주 차이인지
+  function weekGap(from, to) {
+    var a = (from.getDay() + 6) % 7;
+    var b = (to.getDay() + 6) % 7;
+    var x = new Date(from.getTime() - a * DAY_MS);
+    var y = new Date(to.getTime() - b * DAY_MS);
+    return Math.round((y.getTime() - x.getTime()) / (7 * DAY_MS));
+  }
+
+  function relLabel(targetDate) {
+    var t = parseYmd(targetDate);
+    if (!t) return "";
+    var today = ymdOf(new Date());
+    var d = Math.round((t.getTime() - today.getTime()) / DAY_MS);
+    if (d === 0) return "오늘";
+    if (d === 1) return "내일";
+    if (d === 2) return "모레";
+    if (d === -1) return "어제";
+    if (d < 0) return Math.abs(d) + "일 전";
+    var w = weekGap(today, t);
+    if (w <= 0) return "이번 주";
+    if (w === 1) return "다음주";
+    if (w === 2) return "2주 후";
+    if (w === 3) return "3주 후";
+    var m = Math.round(d / 30);
+    return m <= 1 ? "한달 후" : m + "개월 후";
+  }
+
+  // 화면에 보이는 배지. targetDate가 없으면 ITEMS의 status 그대로.
+  function statusOf(item) {
+    return (item.targetDate && relLabel(item.targetDate)) || item.status;
+  }
+
+  function toneOf(item) {
+    if (item.targetDate && relLabel(item.targetDate) === "오늘") return "today";
+    return item.tone;
+  }
 
   var ITEMS = [
     {
@@ -412,7 +464,7 @@
       ]
     },
     {
-      id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", status: "예정", tone: "plan",
+      id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", targetDate: "2026-12-02", tone: "plan",
       title: "친절공무원 표창장 수여",
       detail: [
         "11:00까지 도착 → 11:20 표창장 수여예요. 장소는 본관 3층 총무과 서고.",
@@ -429,7 +481,7 @@
       ]
     },
     {
-      id: "birthday", cat: "schedule", emoji: "🎂", date: "12/3 (목) 19:30", status: "예정", tone: "plan",
+      id: "birthday", cat: "schedule", emoji: "🎂", date: "12/3 (목) 19:30", targetDate: "2026-12-03", tone: "plan",
       title: "오빠·남자친구 생일 & 스시이찌 잠실점 디너",
       detail: [
         "12/3은 오빠와 남자친구 생일이 겹치는 날이에요.",
@@ -439,7 +491,7 @@
       ]
     },
     {
-      id: "gh-housing", cat: "schedule", emoji: "🏠", date: "12/10 10:00 – 12/11 17:00", status: "예정", tone: "plan",
+      id: "gh-housing", cat: "schedule", emoji: "🏠", date: "12/10 10:00 – 12/11 17:00", targetDate: "2026-12-10", tone: "plan",
       title: "GH 26년 2차 청년 매입임대 신청",
       detail: [
         "경기주택도시공사 공고 제2026-0587호, 예비입주자 모집이에요. 접수는 GH청약센터에서 PC로만 되고 모바일은 안 돼요.",
@@ -450,7 +502,7 @@
     },
 
     {
-      id: "banksalad-sync", cat: "todo", emoji: "📥", date: "11/30 도착", status: "반영 대기", tone: "wait",
+      id: "banksalad-sync", cat: "todo", emoji: "📥", date: "11/30 도착", status: "대기", tone: "wait",
       title: "뱅크샐러드 엑셀 가계부 반영",
       detail: [
         "11/30 14:26에 도착한 뱅크샐러드 내보내기(최근 1년)를 아직 시트에 반영하지 않았어요. 그래서 11/15 이후 거래가 비어 있어요.",
@@ -459,7 +511,7 @@
       ]
     },
     {
-      id: "gmail", cat: "todo", emoji: "📮", date: "저장공간 2%", status: "확인 필요", tone: "check",
+      id: "gmail", cat: "todo", emoji: "📮", date: "저장공간 2%", status: "대기", tone: "wait",
       title: "Gmail 휴지통 비우기",
       detail: [
         "휴지통으로 옮겨둔 4,465통은 앱에서 ‘지금 휴지통 비우기’를 눌러야 실제로 회수돼요.",
@@ -468,7 +520,7 @@
       ]
     },
     {
-      id: "security-check", cat: "todo", emoji: "🔐", date: "11/28–11/30", status: "본인 확인", tone: "check",
+      id: "security-check", cat: "todo", emoji: "🔐", date: "11/28–11/30", status: "대기", tone: "wait",
       title: "구글 새 로그인 · 네이버 비밀번호 변경",
       detail: [
         "11/30 17:19에 구글 ‘Windows에서 새로 로그인함’ 보안 알림이 왔어요. 직접 로그인한 게 맞으면 조치할 건 없어요.",
@@ -477,7 +529,7 @@
       ]
     },
     {
-      id: "wallet-setup", cat: "todo", emoji: "💳", date: "12월 초", status: "확인 대기", tone: "wait",
+      id: "wallet-setup", cat: "todo", emoji: "💳", date: "12월 초", status: "대기", tone: "wait",
       title: "삼성월렛머니 주 사용계좌·히든포인트, Npay 통장 해지",
       detail: [
         "‘연결된 계좌’에서 새 통장이 주 계좌로 체크돼 있는지만 보면 돼요 — 주 계좌면 결제할 때 자동충전이 기본으로 걸려요.",
@@ -487,7 +539,7 @@
       ]
     },
     {
-      id: "hanbok", cat: "todo", emoji: "👘", date: "12월 중", status: "결정 대기", tone: "wait",
+      id: "hanbok", cat: "todo", emoji: "👘", date: "12월 중", status: "대기", tone: "wait",
       title: "종로 실크루트 혼주한복 — 12월 제휴 예약 여부",
       detail: [
         "12월까지 제휴 예약하면 평일 10%·주말 5% 할인이 붙어요.",
@@ -496,7 +548,7 @@
       ]
     },
     {
-      id: "kyobo", cat: "todo", emoji: "🩺", date: "결과 대기", status: "답변 대기", tone: "wait",
+      id: "kyobo", cat: "todo", emoji: "🩺", date: "11/15 접수", status: "대기", tone: "wait",
       title: "교보생명 티눈 환수·추가 청구 결과",
       detail: [
         "9/3 지급분 15,600원은 티눈 면책·착오지급으로 환수 통보가 왔어요.",
@@ -549,7 +601,7 @@
   var RESTORE_KEY = "pitja.office.restored.v1";
 
   function sigOf(item) {
-    return item.id + "|" + item.title + "|" + item.date + "|" + item.status;
+    return item.id + "|" + item.title + "|" + item.date + "|" + (item.status || "");
   }
 
   function loadDismissed() {
@@ -676,7 +728,7 @@
           '<span class="tx">' + item.title + "</span>" +
         "</div>" +
         '<div class="item-meta">' +
-          '<span class="status-pill s-' + item.tone + '">' + item.status + "</span>" +
+          '<span class="status-pill s-' + toneOf(item) + '">' + statusOf(item) + "</span>" +
           '<span class="item-date">' + item.date + "</span>" +
         "</div>" +
       "</div>" +
@@ -774,7 +826,7 @@
         var el = document.getElementById(item.id);
         if (!el) return;
         var inFilter = state.filter === "all" || state.filter === item.cat;
-        var hay = (item.title + " " + item.date + " " + item.status + " " + CAT_LABEL[item.cat] + " " +
+        var hay = (item.title + " " + item.date + " " + statusOf(item) + " " + CAT_LABEL[item.cat] + " " +
           item.detail.join(" ")).toLowerCase();
         var inQuery = !q || hay.indexOf(q) !== -1;
         var show = inFilter && inQuery;
@@ -846,7 +898,7 @@
   function dismiss(item) {
     var sig = sigOf(item);
     DISMISSED[sig] = {
-      ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status
+      ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status || ""
     };
     delete RESTORED[sig];
     saveDismissed();
