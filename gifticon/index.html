@@ -89,7 +89,7 @@
   .lock-foot{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
   .lock-links{display:flex;gap:8px}
   .lock-links .btn{flex:1;padding:12px 10px;font-size:13px}
-  .lock-note{text-align:center;font-size:10.8px;line-height:1.5;color:#A7B7AE;margin:10px 0 0}
+  .lock-note{text-align:center;font-size:10.8px;line-height:1.5;color:#93A79C;margin:10px 0 0}
 
   /* ───────── 2. 메인 화면 ───────── */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 2px 10px}
@@ -131,8 +131,8 @@
   .search .clr{width:22px;height:22px;border-radius:50%;background:#EFF5F1;display:none;place-items:center;color:#8CA095;flex:0 0 auto}
   .search.has-text .clr{display:grid}
   .sortbox{position:relative;flex:0 0 auto}
-  .sortbox select{appearance:none;-webkit-appearance:none;height:44px;border:0;outline:0;background:var(--surface);box-shadow:var(--shadow);border-radius:14px;padding:0 30px 0 12px;font-size:12.3px;font-weight:750;color:#5C7468;letter-spacing:-.03em}
-  .sortbox::after{content:"";position:absolute;right:12px;top:19px;width:6px;height:6px;border-right:1.6px solid #9BAEA3;border-bottom:1.6px solid #9BAEA3;transform:rotate(45deg);pointer-events:none}
+  .sortbox select{appearance:none;-webkit-appearance:none;height:44px;border:0;outline:0;background:var(--surface);box-shadow:var(--shadow);border-radius:14px;padding:0 33px 0 12px;font-size:12.3px;font-weight:750;color:#5C7468;letter-spacing:-.03em}
+  .sortbox::after{content:"";position:absolute;right:14px;top:19px;width:6px;height:6px;border-right:1.6px solid #9BAEA3;border-bottom:1.6px solid #9BAEA3;transform:rotate(45deg);pointer-events:none}
 
   .list{display:flex;flex-direction:column;gap:9px}
   .card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:11px 12px 12px;position:relative;transition:box-shadow .16s ease,transform .1s ease}
@@ -1157,7 +1157,7 @@ function persist(opts) {
       return apiRead({ action: 'list' }).then(function (data) {
         var items = normalizeItems(data.items || []);
         var ok = !verify || verify(items);
-        if (ok || tries >= 8) {
+        if (ok || tries >= 12) {
           state.items = items;
           state.savedAt = Date.now();
           cacheLive();
@@ -1578,7 +1578,8 @@ function openSettings() {
 }
 function shareUrl() {
   if (!state.api) return '';
-  return location.origin + location.pathname + '?api=' + encodeURIComponent(state.api);
+  var dir = location.pathname.replace(/[^\/]*$/, '');
+  return location.origin + dir + '?api=' + encodeURIComponent(state.api);
 }
 
 $('#btn-test').addEventListener('click', function () {
