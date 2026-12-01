@@ -27,7 +27,7 @@
 | Google 시트 ID | `18IFbYx1RO857pWrbkCj55bzyf2vREPz4QOuO_QN84og` |
 | 시트 탭 | `entries` · `budgets` · `assets` · `wedding` (컬럼 규격은 2-1) |
 | 로그인 계정 | `eblovekk@gmail.com` (OAuth 동의 화면 테스트 사용자) |
-| 앱 캐시 버전 | `sw.js`의 `CACHE = 'budget-app-v22'` |
+| 앱 캐시 버전 | `sw.js`의 `CACHE = 'budget-app-v24'` |
 
 ---
 
@@ -254,8 +254,10 @@
 ```
 index.html                  앱 본체 (단일 파일, localStorage + Google OAuth·Sheets API v4, 4탭)
 manifest.webmanifest        PWA 설정 (name/short_name/icons/theme_color)
-sw.js                       오프라인 캐시 — **캐시 변수 `CACHE`** (현재 `budget-app-v22`)
+sw.js                       오프라인 캐시 — **캐시 변수 `CACHE`** (현재 `budget-app-v24`)
+gifticon/index.html         가족 공용 기프티콘 체크 페이지 (정적 1장 · 4자리 PIN)
 apps-script/Code.gs         (보관·미사용) 구버전 Apps Script 웹 앱 — 참고용 기록
+gifticon/Code.gs            (템플릿) 가족 기프티콘 페이지가 부르는 Apps Script 웹앱 — 배포는 시트에서
 icon-192.png · icon-512.png · icon-maskable-512.png · apple-touch-icon.png · favicon-32.png   앱 아이콘
 ```
 
@@ -281,3 +283,13 @@ GitHub Pages로 배포됩니다: <https://eblovekk-blip.github.io/bina/>
 - 가계부 본체 파일(`index.html`, `manifest.webmanifest`, 아이콘 등)은 이 대시보드와 무관하며, **`office/` 작업만으로는 건드리지 않습니다.**
 - `sw.js`는 `/office/` 경로 요청을 가로채지 않도록 예외 처리되어 있습니다(가계부 오프라인 캐시와 캐시 충돌 방지). 이 예외를 지우면 대시보드가 가계부 캐시를 받을 수 있습니다.
 - 대시보드의 내용은 공개 페이지이므로 계좌·연락처·상세주소 같은 민감정보를 넣지 않습니다.
+
+---
+
+## 9. (참고) `gifticon/` — 가족 공용 기프티콘
+
+- 같은 Pages 사이트의 **`/gifticon/`** 에 가족 공용 기프티콘 체크 페이지가 있습니다. 정적 HTML 한 장(`gifticon/index.html`) + Apps Script 웹앱(`gifticon/Code.gs`) + Google 스프레드시트로 동작하고, 가계부 앱과 코드·데이터를 공유하지 않습니다.
+- 데이터는 스프레드시트 **「가족 공용 기프티콘 보관함」** 의 `gifticons` 탭(`id · brand · title · amount · balance · expiry · barcode · owner · status · used_by · used_at · memo · image_data · created_at`)에만 저장되고, 페이지는 4자리 가족 PIN을 거쳐 읽고 씁니다.
+- **공개 저장소 원칙**: 실제 기프티콘·바코드·가족 PIN·개인정보를 이 폴더에 넣지 않습니다. 페이지의 미리보기 데이터는 브라우저 안에서만 쓰는 가짜 샘플입니다.
+- 연결 웹앱 URL은 사용자가 페이지 `[설정]`에서 한 번 넣으면 `localStorage`(`gifticon.api.v1`)에 남고, 가족에게는 `?api=...` 가 붙은 링크 한 번으로 공유합니다. PIN은 링크에 넣지 않고 따로 알려 줍니다.
+- `sw.js`는 `/office/`와 함께 `/gifticon/` 요청도 가로채지 않습니다(가계부 캐시와 충돌 방지).
