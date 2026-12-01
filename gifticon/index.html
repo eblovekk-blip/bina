@@ -91,6 +91,8 @@
   .key{height:58px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);font-size:24px;font-weight:800;color:var(--ink);display:grid;place-items:center;transition:background .12s ease,transform .1s ease}
   .key:active{background:var(--green-soft);transform:scale(.97);border-color:var(--green-line)}
   .key.key-fn{font-size:17px;font-weight:800;color:var(--muted);background:#F3F5F8;border-color:transparent}
+  .key.key-fn[data-k="ok"]{font-size:19px;color:#fff;background:var(--green);border-color:var(--green);box-shadow:0 4px 12px rgba(4,120,87,.26)}
+  .key.key-fn[data-k="ok"]:active{background:#036B4E}
   .key.key-fn:active{background:#E5EAF0}
   .lock-foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:9px}
   .lock-links{display:flex;gap:9px}
@@ -264,7 +266,7 @@
   .photo-warn{margin:9px 0 0;font-size:13px;font-weight:800;color:var(--coral);line-height:1.5}
 
   /* 사용 완료 - 누가 썼는지 */
-  .who-list{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:4px 0 8px}
+  .who-list{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:4px 0 16px}
   .who{padding:26px 6px;border-radius:18px;background:var(--surface);border:2px solid var(--green-line);font-size:24px;font-weight:850;color:var(--green-deep);letter-spacing:-.03em;text-align:center;box-shadow:0 3px 10px rgba(4,120,87,.1);transition:transform .1s ease,background .16s ease}
   .who:active{background:var(--green);border-color:var(--green);color:#fff;transform:scale(.97)}
 
