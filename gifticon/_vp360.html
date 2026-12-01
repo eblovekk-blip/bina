@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>360x780 미리보기</title>
+<style>html,body{margin:0;padding:0;background:#fff;overflow:hidden}iframe{display:block;width:360px;height:780px;border:0}</style>
+</head><body>
+<iframe id="vp"></iframe>
+<script>
+var fr = document.getElementById('vp');
+fr.src = './index.html?demo=1&cb=' + Date.now();
+fr.addEventListener('load', function () {
+  var d = this.contentDocument;
+  var s = d.createElement('style');
+  s.textContent = 'html{scrollbar-width:none}*::-webkit-scrollbar{width:0;height:0}';
+  d.head.appendChild(s);
+});
+</script>
+</body></html>

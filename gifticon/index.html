@@ -1942,6 +1942,7 @@ function findBarcode(text, expiry) {
 function formatBarcode(num) {
   var d = String(num || '').replace(/[^0-9]/g, '');
   if (!d) return String(num || '');
+  if (d.length % 4 !== 0) return d;      // 13자리(EAN-13) 등은 네 자리로 끊으면 어색해서 붙여 씀
   var out = [];
   for (var i = 0; i < d.length; i += 4) out.push(d.slice(i, i + 4));
   return out.join(' ');
