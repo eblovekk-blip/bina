@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>360x780 검증</title>
+<style>
+  html,body{margin:0;background:#ffffff;cursor:none}
+  *{cursor:none !important}
+  #wrap{width:360px;height:780px;overflow:hidden;background:#fff}
+  iframe{width:360px;height:780px;border:0;display:block}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="fr"></iframe></div>
+<script>
+var errs = window.__errs = [];
+var fr = document.getElementById('fr');
+
+fr.addEventListener('load', function () {
+  try {
+    var w = fr.contentWindow;
+    w.addEventListener('error', function (e) { errs.push('error: ' + e.message); });
+    w.addEventListener('unhandledrejection', function (e) { errs.push('reject: ' + e.reason); });
+    // 스크린샷에 마우스 커서가 찍히지 않게
+    try {
+      var st = w.document.createElement('style');
+      st.textContent = '*{cursor:none !important}';
+      w.document.head.appendChild(st);
+    } catch (e) { errs.push('cursor: ' + e.message); }
+  } catch (e) { errs.push('hook: ' + e.message); }
+});
+
+fr.src = './?demo=1&cb=' + Date.now();
+</script>
+</body>
+</html>
