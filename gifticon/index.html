@@ -784,7 +784,7 @@ function demoSeed() {
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
     { id: 'demo-5', brand: '투썸플레이스', title: '케이크 조각', amount: 6500, balance: 6500,
       expiry: todayStr(18), barcode: '5510 0099 2211', owner: '', status: 'used',
-      used_by: '오빠', used_at: now, memo: '', image_data: '', created_at: now },
+      used_by: '아빠', used_at: now, memo: '', image_data: '', created_at: now },
     { id: 'demo-6', brand: '파리바게뜨', title: '생일 케이크 교환권', amount: 32000, balance: 32000,
       expiry: todayStr(40), barcode: '1902 4477 6655', owner: '', status: 'available',
       used_by: '', used_at: '', memo: '', image_data: '', created_at: now },
@@ -1114,7 +1114,7 @@ var LOGO_BRANDS = [
   { k: ['스타벅스', 'starbucks'],                    bg: '#006241', fg: '#FFFFFF', g: 'starbucks' },
   { k: ['투썸', 'twosome'],                          bg: '#14110F', fg: '#FFFFFF', g: 'mug' },
   { k: ['이디야', 'ediya'],                          bg: '#12395B', fg: '#FFFFFF', g: 'cup' },
-  { k: ['메가커피', '메가엠지씨', 'megacoffee'],        bg: '#FFCB05', fg: '#3B2A14', g: 'cup' },
+  { k: ['메가커피', '메가엠지씨', '메가mgc', 'megacoffee'], bg: '#FFCB05', fg: '#3B2A14', g: 'cup' },
   { k: ['컴포즈', 'compose'],                        bg: '#FFC72C', fg: '#123B6D', g: 'cup' },
   { k: ['빽다방', 'paik'],                           bg: '#FFD400', fg: '#20180F', g: 'cup' },
   { k: ['할리스', 'hollys'],                         bg: '#9E1B32', fg: '#FFFFFF', g: 'cup' },
@@ -1191,8 +1191,12 @@ function logoStyle(brand) {
       var keys = LOGO_BRANDS[i].k;
       for (var j = 0; j < keys.length; j++) {
         var key = logoKey(keys[j]);
-        if (key.length <= 2) { if (norm === key) return LOGO_BRANDS[i]; }
-        else if (norm.indexOf(key) >= 0) return LOGO_BRANDS[i];
+        /* 짧은 영문 키(cu 등)는 낱말이 통째로 같을 때만, 한글 키는 포함되면 매칭 */
+        if (/^[a-z0-9]+$/.test(key) && key.length <= 2) {
+          if (norm === key) return LOGO_BRANDS[i];
+        } else if (norm.indexOf(key) >= 0) {
+          return LOGO_BRANDS[i];
+        }
       }
     }
     /* 'CU' 는 짧아서 낱말 경계로만 맞춘다 */
