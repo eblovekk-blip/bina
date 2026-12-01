@@ -176,7 +176,7 @@
   .item-head{
     display:flex;align-items:center;gap:6px;
     width:100%;
-    padding:10px 8px 10px 8px;
+    padding:10px 8px 10px 14px;
     cursor:pointer;
     text-align:left;
     transition:background .15s ease;
@@ -198,6 +198,9 @@
     overflow-wrap:anywhere;
   }
   .item-meta{display:flex;align-items:center;gap:7px;margin-top:6px;padding-left:20px;min-width:0}
+  /* 체크(○)는 행 오른쪽 끝, 아코디언 화살표 왼쪽에 나란히 */
+  .item-head .tick{order:3;margin-left:-2px}
+  .item-head .chev{order:2}
   .item-date{
     min-width:0;
     font-size:11.8px;font-weight:600;color:#8B9D93;
@@ -212,7 +215,7 @@
   .s-urgent{background:#FFEEDF;color:#BB4A0B}
   .s-plan{background:#F0F2F5;color:#556774}
   .s-progress{background:#E7F0FF;color:#2158C9}
-  .s-wait{background:#F1ECFF;color:#6534C7}
+  .s-wait{background:#F1F5F9;color:#64748B}
   .s-check{background:#FFF3D6;color:#8A6000}
   .s-done{background:#F0F4F1;color:#5B7264}
   .s-link{background:#E9F9EE;color:#16803D}
@@ -246,7 +249,7 @@
     transition:max-height .3s cubic-bezier(.4,0,.2,1);
   }
   .detail-inner{
-    padding:1px 18px 16px 48px;
+    padding:1px 18px 16px 34px;
     font-size:12.3px;line-height:1.72;color:#5A6E63;
   }
   .detail-inner p{margin:0 0 6px;padding-left:11px;position:relative}
@@ -334,7 +337,9 @@
     .date-pill{padding:7px 11px;font-size:11.4px}
     .tab{padding:9px 6px;font-size:11.2px}
     .item-title{font-size:14.2px}
-    .detail-inner{padding-left:44px}
+    .item-head{padding-left:12px;padding-right:6px}
+    .tick{width:34px;height:34px}
+    .detail-inner{padding-left:32px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important}
@@ -406,7 +411,8 @@
      targetDate(YYYY-MM-DD)가 있으면 화면에서는 그 대신 오늘 날짜 기준으로
      다시 계산한 값을 쓴다. 그래서 아침에 페이지를 새로 올리지 않아도
      열어 본 날 기준으로 오늘·내일·모레 … 가 알아서 바뀐다.
-     (대기 계열은 status를 모두 `대기`로 통일해 둔다.) */
+     (대기 계열은 status를 모두 `대기`로, 일정 계열은 status에 `오늘·내일·모레·
+     이번 주·다음주…` 같은 상대 날짜만 쓴다. `진행 중` 같은 표현은 쓰지 않는다.) */
   var DAY_MS = 24 * 60 * 60 * 1000;
 
   function ymdOf(d) {
@@ -476,7 +482,7 @@
       ]
     },
     {
-      id: "wallet-point", cat: "schedule", emoji: "🪙", date: "12/2 (수) 18:00", status: "진행 중", tone: "progress",
+      id: "wallet-point", cat: "schedule", emoji: "🪙", date: "12/2 (수) 18:00", status: "내일", targetDate: "2026-12-02", tone: "plan",
       title: "삼성월렛머니 15,000P 지급 확인",
       detail: [
         "통장 개설과 첫 충전 5,000P는 끝났고, 이벤트 페이지의 ‘히든 포인트 받기’ 15,000P가 내일(12/2) 들어와요.",
@@ -722,9 +728,6 @@
     head.setAttribute("aria-controls", item.id + "-detail");
 
     head.innerHTML =
-      '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
-        '<span class="ring" aria-hidden="true"></span>' +
-      "</button>" +
       '<div class="item-main">' +
         '<div class="item-title">' +
           '<span class="em" aria-hidden="true">' + (item.emoji || "•") + "</span>" +
@@ -735,7 +738,10 @@
           '<span class="item-date">' + item.date + "</span>" +
         "</div>" +
       "</div>" +
-      '<span class="chev" aria-hidden="true">⌄</span>';
+      '<span class="chev" aria-hidden="true">⌄</span>' +
+      '<button class="tick" type="button" aria-label="완료로 지우기 — 목록에서 숨기기" title="완료 · 지우기">' +
+        '<span class="ring" aria-hidden="true"></span>' +
+      "</button>";
 
     var detail = document.createElement("div");
     detail.className = "item-detail";
@@ -813,8 +819,37 @@
     state.filter = key;
     renderTabs();
     applyView();
+    scrollTabIntoView(key);
     var tabsTop = $(".tabs-wrap").getBoundingClientRect().top + window.scrollY - 8;
     if (window.scrollY > tabsTop) window.scrollTo({ top: tabsTop, behavior: "smooth" });
+  }
+
+  // 활성 탭이 탭바 가운데로 오게 가로 스크롤
+  function scrollTabIntoView(key) {
+    var tabs = $("#tabs");
+    if (!tabs) return;
+    var act = $('.tab[data-key="' + key + '"]', tabs);
+    if (!act) return;
+    var tr = tabs.getBoundingClientRect();
+    var ar = act.getBoundingClientRect();
+    var delta = (ar.left - tr.left) - (tr.width - ar.width) / 2;
+    var left = Math.max(0, Math.min(tabs.scrollLeft + delta, tabs.scrollWidth - tabs.clientWidth));
+    try {
+      tabs.scrollTo({ left: left, behavior: "smooth" });
+    } catch (e) {
+      tabs.scrollLeft = left;
+    }
+  }
+
+  // 탭 순서대로 한 칸 이동(스와이프) — 경계에서는 그대로 둔다
+  function stepFilter(dir) {
+    var keys = FILTERS.map(function (f) { return f.key; });
+    var i = keys.indexOf(state.filter);
+    if (i === -1) i = 0;
+    var next = i + dir;
+    if (next < 0 || next >= keys.length) return;
+    if (keys[next] === state.filter) return;
+    setFilter(keys[next]);
   }
 
   function applyView() {
@@ -1471,6 +1506,41 @@
   });
 
   applyView();
+
+  /* ---------- 좌우 스와이프로 탭 전환 ----------
+     세로 스크롤과 겹치지 않게 가로 이동 55px 이상 + |dx| > |dy| × 1.4 일 때만 동작한다.
+     왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭. */
+  (function () {
+    var host = $("#sections");
+    if (!host) return;
+    var SWIPE_MIN = 55, SWIPE_RATIO = 1.4, SWIPE_MS = 1000;
+    var sx = 0, sy = 0, st = 0, tracking = false;
+
+    host.addEventListener("touchstart", function (e) {
+      tracking = false;
+      if (e.touches.length !== 1) return;
+      var t = e.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      st = Date.now();
+      tracking = true;
+    }, { passive: true });
+
+    host.addEventListener("touchend", function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      if (Date.now() - st > SWIPE_MS) return;
+      var dx = t.clientX - sx;
+      var dy = t.clientY - sy;
+      if (Math.abs(dx) < SWIPE_MIN) return;
+      if (Math.abs(dx) <= Math.abs(dy) * SWIPE_RATIO) return;
+      stepFilter(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    host.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+  })();
 
   /* ---------- 시트 동기화 시작 ---------- */
   var chip = $("#syncChip");
