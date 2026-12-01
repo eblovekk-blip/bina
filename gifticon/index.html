@@ -149,9 +149,10 @@
   .brand{font-size:11.2px;font-weight:750;color:#7E9489;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .title{margin:2px 0 0;font-size:14.4px;font-weight:780;letter-spacing:-.035em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .meta{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
-  .card-bal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed #EDF4F0}
-  .card-bal .btext{font-size:11.4px;font-weight:750;color:#6B8377;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .card-bal .btext b{color:var(--mint-deep);font-weight:820}
+  .card-bal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;background:#F5FAF7;border-radius:12px;padding:7px 10px 7px 11px}
+  .card-bal .btext{font-size:11.6px;font-weight:700;color:#5C7468;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .card-bal .btext b{color:var(--mint-deep);font-weight:830}
+  .card.is-used .card-bal{background:#F8FAF9}
   .dday{display:inline-flex;align-items:center;font-size:10.8px;font-weight:800;letter-spacing:-.02em;padding:3px 6.5px;border-radius:7px;background:#F1F6F3;color:#7C9387}
   .dday.soon{background:var(--warn-soft);color:var(--warn)}
   .dday.urgent{background:#FDECE0;color:#C97223}
@@ -240,8 +241,8 @@
   .hintline{font-size:11.3px;color:#A2B4A9;font-weight:650;margin:5px 0 0 3px;line-height:1.5}
 
   /* 사용 완료 - 누가 썼는지 */
-  .who-list{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 12px}
-  .who{flex:1 1 calc(33.333% - 5px);padding:13px 6px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-size:13.5px;font-weight:750;color:#54695E;letter-spacing:-.02em;text-align:center}
+  .who-list{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 12px}
+  .who{padding:13px 6px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-size:13.5px;font-weight:750;color:#54695E;letter-spacing:-.02em;text-align:center}
   .who:active{background:var(--mint-soft);border-color:var(--mint)}
   .who.custom{color:var(--mint-deep);background:var(--mint-soft);border-color:var(--mint-line)}
 
@@ -991,6 +992,7 @@ function cardHTML(it) {
   var balNow = num(it.balance);
   var meta = '<span class="dday ' + lb.cls + '">' + esc(lb.text) + '</span>';
   if (!hasAmount && it.expiry) meta += '<span class="amount">' + esc(dateKo(it.expiry).replace(/^\d{4}년 /, '')) + '</span>';
+  if (hasAmount && used) meta += '<span class="amount">' + num(it.amount).toLocaleString('ko-KR') + '원권</span>';
   if (used && it.used_by) meta += '<span class="dday done">' + esc(it.used_by) + ' 사용</span>';
 
   var balRow = '';
@@ -998,12 +1000,10 @@ function cardHTML(it) {
     var btext = balNow > 0 && balNow < num(it.amount)
       ? '잔액 <b>' + balNow.toLocaleString('ko-KR') + '</b> / ' + num(it.amount).toLocaleString('ko-KR') + '원'
       : (balNow <= 0 ? '잔액 <b>0</b> / ' + num(it.amount).toLocaleString('ko-KR') + '원'
-                     : num(it.amount).toLocaleString('ko-KR') + '원');
+                     : num(it.amount).toLocaleString('ko-KR') + '원권');
     balRow = '<div class="card-bal"><span class="btext">' + btext + '</span>' +
       (balNow > 0 ? '<button class="btn-bal" data-bal="' + esc(it.id) + '">잔액 사용</button>' : '') +
       '</div>';
-  } else if (hasAmount && used) {
-    balRow = '<div class="card-bal"><span class="btext">' + num(it.amount).toLocaleString('ko-KR') + '원권</span></div>';
   }
 
   return '' +
@@ -1381,7 +1381,9 @@ function renderChips(sel, list, inputSel) {
 
 function syncChips(sel, inputSel) {
   var v = $(inputSel).value.trim();
-  $$($(sel) + ' .qchip').forEach(function (b) {
+  var box = $(sel);
+  if (!box) return;
+  $$('.qchip', box).forEach(function (b) {
     b.setAttribute('aria-pressed', String(b.dataset.v === v));
   });
 }
