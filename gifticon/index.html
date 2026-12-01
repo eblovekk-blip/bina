@@ -765,6 +765,9 @@
    · 미리보기(데모): 브라우저에만 저장 (샘플 데이터 없음)
    ══════════════════════════════════════════════════════════ */
 
+/* 기본 보관함(가족 공용 Apps Script 웹앱). 실제 데이터·PIN은 여기 넣지 않는다. */
+var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyHqVt4HJjj7znQ24_ND9laPiLduDIZUo5SjEuorVbbrzJt8vA14F1JM7wUDIocBTh3bA/exec';
+
 var LS = {
   api:   'gifticon.api.v1',
   pin:   'gifticon.pin.v1',
@@ -2011,7 +2014,11 @@ function normalizeApi(v) {
 }
 function openSettings() {
   $('#set-api').value = state.api || '';
-  $('#set-state').textContent = state.api ? '연결 주소가 저장되어 있어요.' : '아직 연결되지 않았어요.';
+  $('#set-state').textContent = !state.api
+    ? '아직 연결되지 않았어요.'
+    : (state.api === DEFAULT_API
+      ? '기본 보관함에 연결되어 있어요. 다른 주소로 바꾸려면 위 주소를 지우고 새 주소를 넣어 주세요.'
+      : '연결 주소가 저장되어 있어요.');
   var share = $('#share-block');
   if (state.api) {
     share.hidden = false;
@@ -2029,7 +2036,10 @@ function openSettings() {
 function shareUrl() {
   if (!state.api) return '';
   var dir = location.pathname.replace(/[^\/]*$/, '');
-  return location.origin + dir + '?api=' + encodeURIComponent(state.api);
+  var page = location.origin + dir;
+  // 기본 보관함이면 주소만 공유하면 돼요 (가족은 PIN만 입력)
+  if (state.api === DEFAULT_API) return page;
+  return page + '?api=' + encodeURIComponent(state.api);
 }
 
 $('#btn-test').addEventListener('click', function () {
@@ -2606,7 +2616,7 @@ function boot() {
       lsSet(LS.api, clean);
     }
   }
-  if (!state.api) state.api = lsGet(LS.api, '') || '';
+  if (!state.api) state.api = lsGet(LS.api, '') || DEFAULT_API;
 
   if (params.get('demo') === '1') { enterDemo(); return; }
 
