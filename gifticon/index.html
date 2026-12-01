@@ -1236,6 +1236,7 @@ function openDetail(id) {
       '</div>'
     : '';
 
+  // 바코드를 먼저 보여 줘야 계산대에서 바로 꺼낼 수 있어요
   $('#detail-body').innerHTML =
     visual +
     '<div class="detail-head">' +
@@ -1243,10 +1244,10 @@ function openDetail(id) {
       '<h2>' + esc(it.title || '상품명 없음') + '</h2>' +
       chips +
     '</div>' +
+    barcodeBox +
     (rows.length ? '<div class="info-card">' + rows.map(function (r) {
       return '<div class="irow"><span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
-    }).join('') + '</div>' : '') +
-    barcodeBox;
+    }).join('') + '</div>' : '');
 
   var foot = [];
   if (hasAmount && balNow > 0 && !used) foot.push('<button class="btn btn-soft" id="btn-use-bal">잔액 사용</button>');
