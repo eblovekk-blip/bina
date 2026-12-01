@@ -9,7 +9,7 @@
 </style>
 </head><body>
 <div class="stage">
-  <iframe id="vp" src="./index.html?demo=1"></iframe>
+  <iframe id="vp"></iframe>
   <div class="tools">
     <button onclick="act('enterDemo')">1 메인(데모)</button>
     <button onclick="act('openForm',null)">2 등록 화면</button>
@@ -23,6 +23,7 @@
 </div>
 <script>
 var fr = document.getElementById('vp');
+fr.src = './index.html?demo=1&cb=' + Date.now();
 function w(){ return fr.contentWindow; }
 function firstId(){
   try { var it = w().state.items.filter(function(x){return x.status!=='used';})[0]; return it ? it.id : ''; } catch(e){ return ''; }
