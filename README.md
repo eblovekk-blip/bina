@@ -286,7 +286,7 @@ GitHub Pages로 배포됩니다: <https://eblovekk-blip.github.io/bina/>
 - 대시보드의 내용은 공개 페이지이므로 계좌·연락처·상세주소 같은 민감정보를 넣지 않습니다.
 - **PWA 설치 설정 (2026-12-01)** — 안드로이드 홈 화면에서 브라우저 배지 없는 단독 앱(WebAPK)으로 설치되도록 붙였습니다.
   - `office/manifest.json`: `name`·`short_name` `핏자 비서실`, `start_url`·`scope`·`id` `/bina/office/`, `display` `standalone`, `background_color` `#ffffff`, `theme_color` `#22c55e`, 아이콘 192·512(`any`)·512(`maskable`).
-  - `office/sw.js`: `/bina/office/` 전용 최소 서비스워커. 캐시 이름은 `pitja-office-standalone-v5`로 가계부(`budget-app-v27`)와 분리, **네트워크 우선 → 실패할 때만 캐시**라 항상 최신 `index.html`이 뜹니다. 외부(구글 로그인·Apps Script) 요청은 건드리지 않고, POST도 통과시킵니다.
+  - `office/sw.js`: `/bina/office/` 전용 최소 서비스워커. 캐시 이름은 `pitja-office-standalone-v6`로 가계부(`budget-app-v27`)와 분리, **네트워크 우선 → 실패할 때만 캐시**라 항상 최신 `index.html`이 뜹니다. 외부(구글 로그인·Apps Script) 요청은 건드리지 않고, POST도 통과시킵니다.
   - `office/index.html`: `<link rel="manifest" href="./manifest.json">`, `theme-color` `#22c55e`, `navigator.serviceWorker.register('./sw.js', { scope: '/bina/office/' })`.
   - 아이콘은 `office/icon.svg`(초록 핏자)를 흰 배경 투명 처리해 `icon-192.png`·`icon-512.png`·`icon-maskable-512.png`(흰 바탕, 그림 78%)로 뽑았습니다.
   - 가계부 본체 파일과 루트 `sw.js`는 손대지 않았습니다.
