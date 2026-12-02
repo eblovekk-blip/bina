@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
-<meta http-equiv="Content-Language" content="ko">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#38BDF8">
@@ -333,6 +332,69 @@
     padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.1);
   }
 
+
+  /* ---------- + 추가 (작은 원형 버튼 · 바텀시트) ---------- */
+  .searchrow{display:flex;align-items:center;gap:8px}
+  .searchrow .search{flex:1;min-width:0}
+  .add-btn{
+    flex:0 0 auto;
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    color:var(--sky-deep);background:var(--surface);
+    box-shadow:0 3px 10px rgba(13,58,88,.06),inset 0 0 0 1px rgba(14,165,233,.16);
+    transition:background .15s ease,box-shadow .15s ease,transform .12s ease;
+  }
+  .add-btn svg{display:block}
+  .add-btn:hover{background:#F2FAFF}
+  .add-btn:active{transform:scale(.92);background:var(--sky-soft)}
+
+  .sheet-bg{
+    position:fixed;inset:0;z-index:70;
+    background:rgba(15,42,65,.32);
+    opacity:0;pointer-events:none;transition:opacity .18s ease;
+  }
+  .sheet-bg.on{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:71;
+    width:100%;max-width:460px;margin:0 auto;
+    max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    background:var(--surface);
+    border-radius:24px 24px 0 0;
+    padding:10px 16px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 34px rgba(11,44,68,.16);
+    transform:translateY(104%);
+    transition:transform .24s cubic-bezier(.32,.72,0,1);
+  }
+  .sheet.on{transform:translateY(0)}
+  .sheet-grip{width:34px;height:4px;border-radius:999px;background:#E4ECF4;margin:0 auto 10px}
+  .sheet-title{margin:0 0 10px;font-size:13.6px;font-weight:800;letter-spacing:-.03em;color:#2B3B49}
+  .cat-chips{display:flex;gap:6px;margin-bottom:10px}
+  .cat-chip{
+    flex:1;padding:9px 4px;border-radius:11px;
+    background:#F5F8FC;color:#7A8C9A;
+    font-size:11.4px;font-weight:750;letter-spacing:-.02em;text-align:center;
+    transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  .cat-chip[aria-pressed="true"]{background:var(--sky-soft);color:var(--sky-deep);box-shadow:inset 0 0 0 1px rgba(14,165,233,.26)}
+  .sheet .field-row{display:flex;gap:7px;margin-bottom:7px}
+  .sheet input,.sheet textarea{
+    display:block;width:100%;min-width:0;
+    border:0;outline:0;background:#F5F8FC;border-radius:11px;
+    padding:11px 12px;font:inherit;font-size:13px;color:var(--ink);
+    -webkit-appearance:none;appearance:none;
+  }
+  .sheet input::placeholder,.sheet textarea::placeholder{color:#A8B8C5;font-weight:500}
+  .sheet input:focus,.sheet textarea:focus{background:#F0F9FF;box-shadow:inset 0 0 0 1.4px rgba(14,165,233,.38)}
+  .sheet .emoji-in{flex:0 0 46px;width:46px;padding:11px 0;text-align:center;font-size:16px}
+  .sheet input[type="date"]{height:42px;color:#3C4E5E;font-weight:600}
+  .sheet input[type="date"]::-webkit-date-and-time-value{text-align:left}
+  .sheet textarea{min-height:58px;line-height:1.55;resize:none}
+  .sheet-actions{display:flex;gap:7px;margin-top:12px}
+  .sheet-actions button{border-radius:13px;padding:12px 0;font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .btn-ghost{flex:0 0 30%;background:#F2F5F9;color:#61727F}
+  .btn-primary{flex:1;background:var(--sky);color:#fff;box-shadow:0 6px 16px rgba(14,165,233,.26)}
+  .btn-primary:active,.btn-ghost:active{transform:scale(.985)}
+
   @media (max-width:360px){
     .app{padding-left:13px;padding-right:13px}
     .brand-name{font-size:17.5px}
@@ -369,10 +431,15 @@
     <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리 필터"></nav>
   </div>
 
-  <div class="search" id="searchBox">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-    <input id="q" type="search" placeholder="일정·할 일·메모 검색" autocomplete="off" aria-label="일정·할 일·메모 검색">
-    <button class="search-clear" id="qClear" aria-label="검색어 지우기">✕</button>
+  <div class="searchrow">
+    <div class="search" id="searchBox">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input id="q" type="search" placeholder="일정·할 일·메모 검색" autocomplete="off" aria-label="일정·할 일·메모 검색">
+      <button class="search-clear" id="qClear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <button class="add-btn" id="addBtn" type="button" title="새 항목 추가" aria-label="새 항목 추가">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
   </div>
   <div class="search-note" id="searchNote"></div>
 
@@ -394,16 +461,44 @@
 
 </main>
 
+<div class="sheet-bg" id="addBg"></div>
+<form class="sheet" id="addSheet" aria-hidden="true" aria-labelledby="addSheetTitle" autocomplete="off">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="addSheetTitle">새 항목 추가</h2>
+  <div class="cat-chips" id="catChips" role="group" aria-label="분류">
+    <button class="cat-chip" type="button" data-cat="todo" aria-pressed="true">확인·대기</button>
+    <button class="cat-chip" type="button" data-cat="schedule" aria-pressed="false">일정·알림</button>
+    <button class="cat-chip" type="button" data-cat="record" aria-pressed="false">경제·기록</button>
+  </div>
+  <div class="field-row">
+    <input class="emoji-in" id="addEmoji" type="text" maxlength="4" aria-label="이모지" value="📌">
+    <input id="addTitle" type="text" maxlength="80" placeholder="제목 (예: 미용실 예약하기)" aria-label="제목">
+  </div>
+  <div class="field-row">
+    <input id="addDate" type="date" aria-label="날짜 (선택 · 비우면 상시)">
+  </div>
+  <div class="field-row">
+    <textarea id="addMemo" maxlength="600" placeholder="메모 (선택 · 줄바꿈으로 나눠 저장)" aria-label="메모"></textarea>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="addCancel" type="button">취소</button>
+    <button class="btn-primary" id="addSubmit" type="submit">추가하기</button>
+  </div>
+</form>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   "use strict";
 
+  /* 날짜·시급도 순으로 묶는다: 오늘 → 내일·이번 주 → 다가오는 일정 → 대기 → 매일·바로가기 */
   var GROUPS = [
-    { key: "schedule", emoji: "⏰", name: "일정·알림", badge: "남은 알림" },
-    { key: "todo",     emoji: "✅", name: "확인·대기", badge: "대기" },
-    { key: "record",   emoji: "📈", name: "경제·기록", badge: "남긴 기록" }
+    { key: "today", emoji: "🔥", name: "오늘", badge: "" },
+    { key: "week",  emoji: "📌", name: "내일 · 이번 주", badge: "" },
+    { key: "later", emoji: "🗓", name: "다가오는 일정", badge: "" },
+    { key: "wait",  emoji: "⏳", name: "답변·확인 대기", badge: "" },
+    { key: "daily", emoji: "🔁", name: "매일 루틴 · 바로가기", badge: "" }
   ];
 
   var CAT_LABEL = { schedule: "일정", todo: "확인", record: "기록" };
@@ -787,9 +882,78 @@
     return Object.prototype.hasOwnProperty.call(DISMISSED, sigOf(item));
   }
 
+
+  /* ---------- 날짜 묶음 · 중복 합치기 ---------- */
+  var TONE_RANK = { today: 0, wait: 1, plan: 2, link: 3 };
+
+  function daysTo(item) {
+    if (item.targetDate) {
+      var t = parseYmd(item.targetDate);
+      if (t) return Math.round((t.getTime() - ymdOf(new Date()).getTime()) / DAY_MS);
+    }
+    var d = String(item.date || "");
+    if (/^오늘/.test(d)) return 0;
+    if (/^내일/.test(d)) return 1;
+    if (/^이번 주/.test(d)) return 5;
+    var md = d.match(/(\d{1,2})\/(\d{1,2})/);   // "12/2" 처럼 날짜만 있는 경우 (이미 지난 날짜는 무시)
+    if (md) {
+      var now = ymdOf(new Date());
+      var dt = new Date(now.getFullYear(), Number(md[1]) - 1, Number(md[2]));
+      var diff = Math.round((dt.getTime() - now.getTime()) / DAY_MS);
+      if (diff >= 0) return diff;
+    }
+    return null;
+  }
+
+  function bucketOf(item) {
+    if (item.status === "매일" || item.status === "바로가기") return "daily";
+    // 날짜 없는 '상시'는 종류에 맞는 묶음으로 (확인·대기 → 답변·확인 대기, 기록 → 다가오는 일정)
+    if (item.date === "상시") return item.cat === "todo" ? "wait" : item.cat === "record" ? "later" : "daily";
+    var d = daysTo(item);
+    if (d !== null) {
+      if (d <= 0) return "today";
+      if (d <= 7) return "week";
+      return "later";
+    }
+    if (item.cat === "todo" && !/12월|다음|주 후|한달/.test(String(item.date || ""))) return "wait";
+    return "later";
+  }
+
+  function sortKey(item) {
+    var d = daysTo(item);
+    return [TONE_RANK[toneOf(item)] === undefined ? 9 : TONE_RANK[toneOf(item)], d === null ? 999 : d, item.title];
+  }
+
+  function cmpItems(a, b) {
+    var x = sortKey(a), y = sortKey(b);
+    if (x[0] !== y[0]) return x[0] - y[0];
+    if (x[1] !== y[1]) return x[1] - y[1];
+    return x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0;
+  }
+
+  // 화면용 목록: 지운 항목은 빼고, 같은 종류(실손 미청구 N건)는 카드 하나로 합친다
+  function viewItems() {
+    var live = ITEMS.filter(function (i) { return !isDismissed(i); });
+    var claims = live.filter(function (i) { return /^claim-/.test(i.id); });
+    var out = live.filter(function (i) { return !/^claim-/.test(i.id) || claims.length < 2; });
+    if (claims.length >= 2) {
+      var detail = claims.map(function (c) {
+        return "· " + c.title.replace(/^실손 미청구\s*·\s*/, "") + " — " + c.date;
+      });
+      claims.forEach(function (c) { (c.detail || []).forEach(function (l) { detail.push(l); }); });
+      out.push({
+        id: "claim-group", cat: "todo", tone: "wait", emoji: "🧾",
+        title: "실손 미청구 " + claims.length + "건 — 청구·확인 대기",
+        status: "청구 대기", date: "건별 만료·면책 확인",
+        detail: detail, links: [], members: claims
+      });
+    }
+    return out.sort(cmpItems);
+  }
+
   function visibleItems(cat) {
-    return ITEMS.filter(function (i) {
-      return (cat ? i.cat === cat : true) && !isDismissed(i);
+    return viewItems().filter(function (i) {
+      return cat ? i.cat === cat : true;
     });
   }
 
@@ -827,7 +991,7 @@
     host.innerHTML = "";
 
     GROUPS.forEach(function (g) {
-      var list = visibleItems(g.key);
+      var list = viewItems().filter(function (i) { return bucketOf(i) === g.key; });
       var group = document.createElement("section");
       group.className = "group";
       group.setAttribute("data-group", g.key);
@@ -998,7 +1162,7 @@
     document.querySelectorAll(".group").forEach(function (groupEl) {
       var cat = groupEl.getAttribute("data-group");
       var visible = 0;
-      var list = ITEMS.filter(function (i) { return i.cat === cat && !isDismissed(i); });
+      var list = viewItems().filter(function (i) { return bucketOf(i) === cat; });
 
       list.forEach(function (item) {
         var el = document.getElementById(item.id);
@@ -1075,16 +1239,19 @@
 
   function dismiss(item) {
     var sig = sigOf(item);
-    DISMISSED[sig] = {
-      ts: Date.now(), title: item.title, cat: item.cat, date: item.date, status: item.status || ""
-    };
-    delete RESTORED[sig];
+    (item.members || [item]).forEach(function (m) {
+      var ms = sigOf(m);
+      DISMISSED[ms] = {
+        ts: Date.now(), title: m.title, cat: m.cat, date: m.date, status: m.status || ""
+      };
+      delete RESTORED[ms];
+    });
     saveDismissed();
     saveRestored();
     refreshAll();
     gsQueueSync();
     showToast("완료 처리했어요 · " + item.title, function () {
-      restoreSig(sig);
+      (item.members || [item]).forEach(function (m) { restoreSig(sigOf(m)); });
       refreshAll();
       showToast("다시 올렸어요");
     });
@@ -1507,6 +1674,21 @@
     if (!rows || !rows.length) return false;
     var parsed = gsParseItems(rows);
     if (!parsed.length) return false;
+
+    // 시트에 이미 올라간 항목은 대기 목록에서 지운다
+    var onSheet = {};
+    parsed.forEach(function (it) { onSheet[it.id] = 1; });
+    var dropped = false;
+    Object.keys(PENDING).forEach(function (id) {
+      if (onSheet[id]) { delete PENDING[id]; dropped = true; }
+    });
+    if (dropped) savePending();
+
+    // 아직 시트에 못 올린 항목이 화면에서 사라지지 않게 앞에 붙인다
+    var extra = Object.keys(PENDING).map(function (id) { return PENDING[id]; })
+      .filter(function (it) { return it && it.id && it.title && !onSheet[it.id]; });
+    if (extra.length) parsed = extra.concat(parsed);
+
     if (JSON.stringify(parsed) === JSON.stringify(ITEMS)) return false;
     ITEMS = parsed;
     saveItemsCache(ITEMS);
@@ -1637,7 +1819,8 @@
   function gsRunSync(attempt) {
     return gsEnsureToken().then(function (ok) {
       if (!ok) return { ok: false, needLogin: true };
-      return gsReadBoth().then(function (data) {
+      // 연결 전에 화면에만 넣어 둔 항목을 먼저 시트로 올린다
+      return gsFlushPending().then(function () { return gsReadBoth(); }).then(function (data) {
         // 지운 항목 범위를 실제로 받았을 때만 병합한다(빠졌는데 병합하면 시트에 같은 줄이 또 붙는다)
         var res = data.hasDismissed ? gsMerge(data.dismissed)
           : { changes: [], localChanged: false, hasHeader: true };
@@ -1757,6 +1940,221 @@
     }, 700);
   }
 
+
+  /* =========================================================
+     + 추가 — 사용자가 직접 항목을 넣는다
+       · 화면(ITEMS·localStorage)에는 바로 반영하고,
+       · 구글 토큰이 있으면 office_items 탭에 한 행을 append 한다.
+       · 토큰이 없으면 이 기기에만 남겨 두고(pitja.office.pending.v1),
+         다음에 연결됐을 때 gsFlushPending()이 시트로 올린다.
+     ========================================================= */
+  var ADD_CATS = [
+    { key: "todo",     emoji: "📌", status: "확인 필요", tone: "wait" },
+    { key: "schedule", emoji: "📅", status: "예정",      tone: "plan" },
+    { key: "record",   emoji: "📝", status: "기록",      tone: "link" }
+  ];
+  var PENDING_KEY = "pitja.office.pending.v1";
+  var addCat = "todo";
+
+  function loadPending() {
+    try {
+      var raw = localStorage.getItem(PENDING_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function savePending() {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch (e) {}
+  }
+
+  var PENDING = loadPending();
+
+  function addMeta(key) {
+    for (var i = 0; i < ADD_CATS.length; i++) if (ADD_CATS[i].key === key) return ADD_CATS[i];
+    return ADD_CATS[0];
+  }
+
+  function todayYmd() {
+    var d = new Date();
+    return d.getFullYear() + "-" + gsPad2(d.getMonth() + 1) + "-" + gsPad2(d.getDate());
+  }
+
+  /* 2026-12-05 → 12월 5일 (금) */
+  function dateLabel(ymd) {
+    var d = parseYmd(ymd);
+    if (!d) return "";
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + "일월화수목금토".charAt(d.getDay()) + ")";
+  }
+
+  /* office_items 헤더 순서 그대로: id,cat,tone,emoji,title,status,date,detail,links,updated_at,target_date */
+  function itemRowValues(it) {
+    return [
+      it.id, it.cat, it.tone, it.emoji, it.title, it.status, it.date,
+      (it.detail || []).join(" || "),
+      (it.links || []).map(function (l) { return l.label + "|" + l.url; }).join(" || "),
+      it.updatedAt || "",
+      it.targetDate || ""
+    ];
+  }
+
+  function gsAppendItems(items) {
+    if (!items || !items.length) return Promise.resolve(null);
+    return gsApiFetch(gsApiUrl("/values/" + gsRange(ITEMS_TAB + "!A1") +
+      ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS"), {
+      method: "POST",
+      body: JSON.stringify({ values: items.map(itemRowValues) })
+    });
+  }
+
+  /* 연결이 안 된 동안 쌓인 항목을 시트로 올린다. 실패한 항목은 남겨 두고 다음에 다시 시도한다. */
+  function gsFlushPending() {
+    var ids = Object.keys(PENDING);
+    if (!ids.length) return Promise.resolve(0);
+    var items = ids.map(function (id) { return PENDING[id]; })
+      .filter(function (it) { return it && it.id && it.title; });
+    if (!items.length) return Promise.resolve(0);
+    return gsAppendItems(items).then(function () {
+      items.forEach(function (it) { delete PENDING[it.id]; });
+      savePending();
+      return items.length;
+    }).catch(function (err) {
+      gs.lastError = gsErrText(err);
+      return 0;
+    });
+  }
+
+  function addNewItem(it) {
+    PENDING[it.id] = it;
+    savePending();
+    ITEMS.unshift(it);
+    saveItemsCache(ITEMS);
+    if (state.filter !== "all" && state.filter !== it.cat) state.filter = it.cat;
+    refreshAll();
+    var el = document.getElementById(it.id);
+    if (el) {
+      var top = el.getBoundingClientRect().top + window.scrollY - 96;
+      try { window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (e) {}
+      toggle(it.id, true);
+    }
+  }
+
+  function saveNewItem(it) {
+    gsEnsureToken().then(function (ok) {
+      if (!ok) {
+        showToast("화면엔 추가했어요 · 구글 연결하면 시트에 저장돼요");
+        return;
+      }
+      gsAppendItems([it]).then(function () {
+        delete PENDING[it.id];
+        savePending();
+        showToast("비서실과 시트에 추가했어요");
+        gsQueueSync(1500);
+      }).catch(function (err) {
+        gs.lastError = gsErrText(err);
+        gsRender();
+        showToast("화면엔 추가했어요 · 시트 저장은 다음 연결 때 다시 시도해요");
+      });
+    });
+  }
+
+  var addEls = null;
+  function addDom() {
+    if (addEls) return addEls;
+    addEls = {
+      bg: $("#addBg"), sheet: $("#addSheet"), title: $("#addTitle"),
+      emoji: $("#addEmoji"), date: $("#addDate"), memo: $("#addMemo")
+    };
+    return addEls;
+  }
+
+  function setAddCat(key) {
+    var meta = addMeta(key);
+    addCat = meta.key;
+    Array.prototype.forEach.call(document.querySelectorAll("#catChips .cat-chip"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === meta.key));
+    });
+    var d = addDom();
+    var cur = String(d.emoji.value || "").trim();
+    var isDefault = !cur || ADD_CATS.some(function (c) { return c.emoji === cur; });
+    if (isDefault) d.emoji.value = meta.emoji;   // 직접 고친 이모지는 건드리지 않는다
+  }
+
+  function openAddSheet() {
+    var d = addDom();
+    if (!d.sheet) return;
+    d.title.value = "";
+    d.memo.value = "";
+    d.date.value = "";
+    d.emoji.value = "";
+    setAddCat("todo");
+    d.bg.classList.add("on");
+    d.sheet.classList.add("on");
+    d.sheet.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { try { d.title.focus(); } catch (e) {} }, 240);
+  }
+
+  function closeAddSheet() {
+    var d = addDom();
+    if (!d.sheet) return;
+    d.sheet.classList.remove("on");
+    d.bg.classList.remove("on");
+    d.sheet.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    try { d.title.blur(); } catch (e) {}
+  }
+
+  function submitAdd(e) {
+    if (e) e.preventDefault();
+    var d = addDom();
+    var title = String(d.title.value || "").trim();
+    if (!title) {
+      showToast("제목을 적어 주세요");
+      try { d.title.focus(); } catch (e2) {}
+      return;
+    }
+    var meta = addMeta(addCat);
+    var ymd = String(d.date.value || "").trim();
+    if (ymd && !parseYmd(ymd)) ymd = "";
+    var detail = String(d.memo.value || "").split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return !!s; });
+    var it = {
+      id: "user-" + Date.now(),
+      cat: meta.key,
+      tone: meta.key === "schedule" ? (ymd && ymd === todayYmd() ? "today" : "plan") : meta.tone,
+      emoji: String(d.emoji.value || "").trim() || meta.emoji,
+      title: title,
+      status: meta.status,
+      date: ymd ? dateLabel(ymd) : "상시",
+      detail: detail,
+      links: [],
+      targetDate: ymd,
+      updatedAt: new Date().toISOString()
+    };
+    closeAddSheet();
+    addNewItem(it);
+    saveNewItem(it);
+  }
+
+  (function bindAdd() {
+    var d = addDom();
+    var btn = $("#addBtn");
+    if (!d.sheet || !btn) return;
+    btn.addEventListener("click", openAddSheet);
+    d.bg.addEventListener("click", closeAddSheet);
+    $("#addCancel").addEventListener("click", closeAddSheet);
+    d.sheet.addEventListener("submit", submitAdd);
+    Array.prototype.forEach.call(document.querySelectorAll("#catChips .cat-chip"), function (b) {
+      b.addEventListener("click", function () { setAddCat(b.getAttribute("data-cat")); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && d.sheet.classList.contains("on")) closeAddSheet();
+    });
+  })();
+
   /* ---------- init ---------- */
   renderTabs();
   renderSections();
@@ -1842,7 +2240,12 @@
     items: function () { return ITEMS; },
     defaultItems: function () { return DEFAULT_ITEMS; },
     dismissed: function () { return DISMISSED; },
-    restored: function () { return RESTORED; }
+    restored: function () { return RESTORED; },
+    openAdd: openAddSheet,
+    closeAdd: closeAddSheet,
+    rowValues: itemRowValues,
+    appendItems: gsAppendItems,
+    pending: function () { return PENDING; }
   };
 })();
 </script>
@@ -1860,3 +2263,4 @@
 </script>
 </body>
 </html>
+
