@@ -299,6 +299,10 @@ GitHub Pages로 배포됩니다: <https://eblovekk-blip.github.io/bina/>
   - 읽기: 로그인 상태면 `values:batchGet` **한 번**으로 `office_dismissed!A1:E` + `office_items!A1:K`를 함께 읽고, 유효한 행이 1건 이상이면 화면 항목을 시트 것으로 바꿉니다. 쓸 만한 행이 없으면 지금 화면을 그대로 둡니다.
   - 읽은 목록은 `localStorage` `pitja.office.items.v1`에 캐시해 새로고침 직후 깜빡임을 막습니다 — 지운 항목 `pitja.office.dismissed.v1`·되돌린 항목 `pitja.office.restored.v1`과는 별개 키입니다.
   - 시트를 못 읽으면(로그아웃·오프라인) 페이지에 박힌 `DEFAULT_ITEMS` 25건이 그대로 보입니다.
+  - **`+` 버튼으로 직접 추가 (2026-12-02)** — 검색줄 오른쪽 작은 원형 `+`(`#addBtn`)를 누르면 바텀시트(`#addSheet`)가 열려 분류(`todo`/`schedule`/`record`)·이모지·제목·날짜·메모를 넣을 수 있습니다. 저장하면 `id: 'user-' + Date.now()`로 `ITEMS`·`localStorage`에 바로 넣고 `render()`한 뒤, 구글 토큰이 있으면 `office_items!A1`에 `:append`(`valueInputOption=RAW&insertDataOption=INSERT_ROWS`)로 헤더 순서 그대로 1행을 보냅니다.
+  - 토큰이 없으면 토스트만 띄우고 `pitja.office.pending.v1`에 보관했다가, 다음에 연결·동기화될 때 `gsFlushPending()`이 시트로 올립니다. `applySheetItems`는 시트에 이미 올라간 대기 항목을 정리하고, 아직 못 올린 항목은 화면에서 사라지지 않게 앞에 붙입니다.
+  - `bucketOf()`는 날짜 없는 `상시` 항목을 분류에 따라 `wait`(확인·대기) 또는 `later`(기록)로 보냅니다 — 사용자가 직접 넣은 날짜 없는 항목이 '매일 루틴'으로 가지 않게 하려는 처리입니다.
+  - 아침 자동 갱신은 `id`가 `user-`로 시작하는 행(사용자가 직접 넣은 항목)을 지우거나 id를 바꾸지 않고 그대로 보존해야 합니다.
   - 지운 항목 지문 `office_dismissed.sig`는 `id|title|date|status`이고, 시트의 `title`·`date`·`status` 글자 그대로와 맞아야 합니다(HTML 이스케이프는 화면에서만).
 
 ---
