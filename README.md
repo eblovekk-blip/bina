@@ -286,10 +286,20 @@ GitHub Pages로 배포됩니다: <https://eblovekk-blip.github.io/bina/>
 - 대시보드의 내용은 공개 페이지이므로 계좌·연락처·상세주소 같은 민감정보를 넣지 않습니다.
 - **PWA 설치 설정 (2026-12-01)** — 안드로이드 홈 화면에서 브라우저 배지 없는 단독 앱(WebAPK)으로 설치되도록 붙였습니다.
   - `office/manifest.json`: `name`·`short_name` `핏자 비서실`, `start_url`·`scope`·`id` `/bina/office/`, `display` `standalone`, `background_color` `#ffffff`, `theme_color` `#22c55e`, 아이콘 192·512(`any`)·512(`maskable`).
-  - `office/sw.js`: `/bina/office/` 전용 최소 서비스워커. 캐시 이름은 `pitja-office-v1`로 가계부(`budget-app-v27`)와 분리, **네트워크 우선 → 실패할 때만 캐시**라 항상 최신 `index.html`이 뜹니다. 외부(구글 로그인·Apps Script) 요청은 건드리지 않고, POST도 통과시킵니다.
+  - `office/sw.js`: `/bina/office/` 전용 최소 서비스워커. 캐시 이름은 `pitja-office-standalone-v5`로 가계부(`budget-app-v27`)와 분리, **네트워크 우선 → 실패할 때만 캐시**라 항상 최신 `index.html`이 뜹니다. 외부(구글 로그인·Apps Script) 요청은 건드리지 않고, POST도 통과시킵니다.
   - `office/index.html`: `<link rel="manifest" href="./manifest.json">`, `theme-color` `#22c55e`, `navigator.serviceWorker.register('./sw.js', { scope: '/bina/office/' })`.
   - 아이콘은 `office/icon.svg`(초록 핏자)를 흰 배경 투명 처리해 `icon-192.png`·`icon-512.png`·`icon-maskable-512.png`(흰 바탕, 그림 78%)로 뽑았습니다.
   - 가계부 본체 파일과 루트 `sw.js`는 손대지 않았습니다.
+- **항목 목록 시트 `office_items` (2026-12-02)** — 다른 AI 비서와 함께 쓰려고, 대시보드 항목은 이제 코드의 `ITEMS`가 아니라 스프레드시트 `18IFbYx1RO857pWrbkCj55bzyf2vREPz4QOuO_QN84og`의 **`office_items`** 탭에서 읽습니다.
+  - 헤더(1행): `id · cat · tone · emoji · title · status · date · detail · links · updated_at · target_date`
+  - `cat`: `schedule`(일정·알림) | `todo`(확인·대기) | `record`(경제·기록) — `study`를 써도 `record`로 받아 줍니다.
+  - `tone`(배지 색): `today` | `urgent` | `plan` | `progress` | `wait` | `check` | `done` | `link`
+  - `detail`: 문장 구분 `||` 또는 줄바꿈 · `links`: `라벨|URL`을 `||` 또는 줄바꿈으로 · `target_date`: `YYYY-MM-DD`(있으면 배지가 열어 본 날 기준으로 다시 계산, 없으면 `status` 그대로)
+  - `id`·`title`이 빈 행은 무시하고, 같은 `id`가 여러 번 나오면 첫 행만 씁니다.
+  - 읽기: 로그인 상태면 `values:batchGet` **한 번**으로 `office_dismissed!A1:E` + `office_items!A1:K`를 함께 읽고, 유효한 행이 1건 이상이면 화면 항목을 시트 것으로 바꿉니다. 쓸 만한 행이 없으면 지금 화면을 그대로 둡니다.
+  - 읽은 목록은 `localStorage` `pitja.office.items.v1`에 캐시해 새로고침 직후 깜빡임을 막습니다 — 지운 항목 `pitja.office.dismissed.v1`·되돌린 항목 `pitja.office.restored.v1`과는 별개 키입니다.
+  - 시트를 못 읽으면(로그아웃·오프라인) 페이지에 박힌 `DEFAULT_ITEMS` 25건이 그대로 보입니다.
+  - 지운 항목 지문 `office_dismissed.sig`는 `id|title|date|status`이고, 시트의 `title`·`date`·`status` 글자 그대로와 맞아야 합니다(HTML 이스케이프는 화면에서만).
 
 ---
 
