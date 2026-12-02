@@ -464,7 +464,9 @@
     return item.tone;
   }
 
-  var ITEMS = [
+  /* 오프라인·구글 미연결 상태에서 쓰는 기본값. 로그인해 시트(office_items)를 읽으면
+     아래 ITEMS가 시트 항목으로 바뀐다(applySheetItems). */
+  var DEFAULT_ITEMS = [
     {
       id: "award", cat: "schedule", emoji: "🏅", date: "12/2 (수) 11:00", status: "오늘", targetDate: "2026-12-02", tone: "today",
       title: "친절공무원 표창장 수여",
@@ -703,6 +705,30 @@
     }
   ];
 
+  /* 화면에 그릴 항목. 시트에서 읽은 마지막 목록을 이 기기에 캐시해 두어,
+     새로고침 직후 시트를 읽기 전에도 최신 항목이 그대로 보이게 한다.
+     (지운 항목 pitja.office.dismissed.v1 · 되돌린 항목 pitja.office.restored.v1 과는 별개 키) */
+  var ITEMS_CACHE_KEY = "pitja.office.items.v1";
+
+  function loadItemsCache() {
+    try {
+      var raw = localStorage.getItem(ITEMS_CACHE_KEY);
+      if (!raw) return null;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr) || !arr.length) return null;
+      var ok = arr.every(function (it) {
+        return it && it.id && it.title && it.cat && Array.isArray(it.detail);
+      });
+      return ok ? arr : null;
+    } catch (e) { return null; }
+  }
+
+  function saveItemsCache(items) {
+    try { localStorage.setItem(ITEMS_CACHE_KEY, JSON.stringify(items)); } catch (e) {}
+  }
+
+  var ITEMS = loadItemsCache() || DEFAULT_ITEMS;
+
   var FILTERS = [
     { key: "all", label: "전체" },
     { key: "schedule", label: "일정·알림" },
@@ -843,12 +869,12 @@
     head.innerHTML =
       '<div class="item-main">' +
         '<div class="item-title">' +
-          '<span class="em" aria-hidden="true">' + (item.emoji || "•") + "</span>" +
-          '<span class="tx">' + item.title + "</span>" +
+          '<span class="em" aria-hidden="true">' + esc(item.emoji || "•") + "</span>" +
+          '<span class="tx">' + esc(item.title) + "</span>" +
         "</div>" +
         '<div class="item-meta">' +
-          '<span class="status-pill s-' + toneOf(item) + '">' + statusOf(item) + "</span>" +
-          '<span class="item-date">' + item.date + "</span>" +
+          '<span class="status-pill s-' + toneOf(item) + '">' + esc(statusOf(item)) + "</span>" +
+          '<span class="item-date">' + esc(item.date) + "</span>" +
         "</div>" +
       "</div>" +
       '<span class="chev" aria-hidden="true">⌄</span>' +
@@ -862,11 +888,11 @@
     detail.setAttribute("aria-hidden", "true");
 
     var inner = '<div class="detail-inner">';
-    item.detail.forEach(function (line) { inner += "<p>" + line + "</p>"; });
+    item.detail.forEach(function (line) { inner += "<p>" + esc(line) + "</p>"; });
     if (item.links && item.links.length) {
       inner += '<div class="links">';
       item.links.forEach(function (l) {
-        inner += '<a href="' + l.url + '" target="_blank" rel="noopener">' + l.label + "</a>";
+        inner += '<a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>";
       });
       inner += "</div>";
     }
@@ -1133,6 +1159,23 @@
   var SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
   var SYNC_TAB = "office_dismissed";
   var SYNC_HEADER = ["sig", "id", "title", "dismissed_at", "restored_at"];
+
+  /* ---- 항목 목록 시트(office_items) ----
+     다른 AI 비서와 함께 쓰려고 목록을 시트로 옮겼다. 헤더(1행):
+       id | cat | tone | emoji | title | status | date | detail | links | updated_at | target_date
+     · cat  : schedule | todo | record  (다른 AI가 쓰기 쉽게 study는 record로 받아 준다)
+     · tone : today | urgent | plan | progress | wait | check | done | link
+     · detail : 문장 구분은 || 또는 줄바꿈
+     · links  : 라벨|URL 을 || 또는 줄바꿈으로 구분
+     · target_date : YYYY-MM-DD. 있으면 배지가 열어 본 날 기준으로 다시 계산된다(없으면 status 그대로)
+     칸이 모자라거나 순서가 같으면 되고, 비어 있는 칸은 기본값으로 채운다. */
+  var ITEMS_TAB = "office_items";
+  var ITEMS_TAB_RANGE = "A1:K";
+  var ITEMS_HEADER = ["id", "cat", "tone", "emoji", "title", "status", "date", "detail", "links", "updated_at", "target_date"];
+  var ITEM_CATS = { schedule: 1, todo: 1, record: 1 };
+  var ITEM_CAT_ALIAS = { study: "record" };
+  var ITEM_TONES = { today: 1, urgent: 1, plan: 1, progress: 1, wait: 1, check: 1, done: 1, link: 1 };
+  var ITEM_TONE_ALIAS = { soon: "plan", later: "plan", info: "link" };
   var AUTH_LOCK_MS = 180000;
   var SILENT_TIMEOUT = 4000;
 
@@ -1346,17 +1389,128 @@
     });
   }
 
-  function gsReadRows(retried) {
+  function gsReadDismissedOnly() {
     var url = gsApiUrl("/values/" + gsRange(SYNC_TAB + "!A1:E") +
-      "?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE");
+      "?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE");
     return gsApiFetch(url, { method: "GET" }).then(function (data) {
       return (data && data.values) || [];
-    }).catch(function (err) {
-      if (gsIsMissingTab(err) && !retried) {
-        return gsCreateTab().then(function () { return gsReadRows(true); });
-      }
-      throw err;
     });
+  }
+
+  /* 지운 항목(office_dismissed)과 항목 목록(office_items)을 한 번의 batchGet으로 읽는다.
+     항목 시트가 없으면 지운 항목만 읽고 화면 항목은 그대로 둔다. */
+  function gsReadBoth() {
+    var ranges = [SYNC_TAB + "!A1:E", ITEMS_TAB + "!" + ITEMS_TAB_RANGE];
+    var qs = ranges.map(function (r) { return "ranges=" + gsRange(r); }).join("&") +
+      "&majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE";
+    return gsApiFetch(gsApiUrl("/values:batchGet?" + qs), { method: "GET" }).then(function (data) {
+      var out = { dismissed: [], items: null, hasDismissed: false };
+      var blocks = (data && data.valueRanges) || [];
+      blocks.forEach(function (block, idx) {
+        var name = String((block && block.range) || "").split("!")[0].replace(/^'|'$/g, "");
+        var isItems = name ? name === ITEMS_TAB : idx === 1;
+        if (isItems) out.items = (block && block.values) || [];
+        else { out.dismissed = (block && block.values) || []; out.hasDismissed = true; }
+      });
+      return out;
+    }).catch(function (err) {
+      if (!gsIsMissingTab(err)) throw err;
+      return gsReadDismissedOnly().catch(function (err2) {
+        if (gsIsMissingTab(err2)) {
+          return gsCreateTab().then(function () { return gsReadDismissedOnly(); });
+        }
+        throw err2;
+      }).then(function (rows) {
+        return { dismissed: rows, items: null, hasDismissed: true };
+      });
+    });
+  }
+
+  /* ---- office_items 행 → 화면 항목 ---- */
+  function gsPad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function gsSplitList(v) {
+    return gsText(v).split(/\r?\n|\|\|/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return !!s; });
+  }
+
+  function gsParseTarget(v) {
+    var s = gsText(v);
+    if (!s) return "";
+    if (/^\d{1,5}(\.\d+)?$/.test(s)) {
+      var serial = Number(s);
+      if (serial > 20000 && serial < 80000) {   // 시트가 날짜 일련번호로 바꾼 경우
+        var d = new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86400000);
+        return d.getUTCFullYear() + "-" + gsPad2(d.getUTCMonth() + 1) + "-" + gsPad2(d.getUTCDate());
+      }
+    }
+    var m = s.match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);
+    if (m) {
+      var mm = Number(m[2]), dd = Number(m[3]);
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+        return m[1] + "-" + gsPad2(mm) + "-" + gsPad2(dd);
+      }
+    }
+    return "";
+  }
+
+  function gsParseLinks(v) {
+    var out = [];
+    gsSplitList(v).forEach(function (line) {
+      var cut = line.indexOf("|");
+      var label = cut >= 0 ? line.slice(0, cut).trim() : line.trim();
+      var url = cut >= 0 ? line.slice(cut + 1).trim() : "";
+      if (!/^https?:\/\//i.test(url)) return;   // http(s) 주소만 링크로 쓴다
+      out.push({ label: label || url, url: url.replace(/["<>]/g, "") });
+    });
+    return out;
+  }
+
+  function gsParseItems(rows) {
+    // 값은 시트에 적힌 그대로 둔다 — 지운 항목 지문(sig = id|title|date|status)이
+    // 시트의 글자와 정확히 같아야 다른 기기·다른 AI가 만든 지문과 맞는다.
+    // HTML로 넣을 때는 renderItem에서 esc()로 가린다.
+    var out = [], seen = {};
+    (rows || []).forEach(function (row, i) {
+      if (!row || !row.length) return;
+      var id = gsText(row[0]);
+      if (i === 0 && /^id$/i.test(id)) return;              // 헤더 줄
+      var title = gsText(row[4]);
+      if (!id || !title || seen[id]) return;
+      seen[id] = 1;
+      var cat = gsText(row[1]).toLowerCase();
+      cat = ITEM_CAT_ALIAS[cat] || cat;
+      if (!ITEM_CATS[cat]) cat = "todo";
+      var tone = gsText(row[2]).toLowerCase();
+      tone = ITEM_TONE_ALIAS[tone] || tone;
+      if (!ITEM_TONES[tone]) tone = "plan";
+      out.push({
+        id: id,
+        cat: cat,
+        tone: tone,
+        emoji: gsText(row[3]) || "•",
+        title: title,
+        status: gsText(row[5]),
+        date: gsText(row[6]),
+        detail: gsSplitList(row[7]),
+        links: gsParseLinks(row[8]),
+        targetDate: gsParseTarget(row[10]),
+        updatedAt: gsText(row[9])
+      });
+    });
+    return out;
+  }
+
+  /* 시트에서 읽은 항목으로 ITEMS를 바꾼다. 쓸 만한 행이 하나도 없으면 지금 화면을 그대로 둔다. */
+  function applySheetItems(rows) {
+    if (!rows || !rows.length) return false;
+    var parsed = gsParseItems(rows);
+    if (!parsed.length) return false;
+    if (JSON.stringify(parsed) === JSON.stringify(ITEMS)) return false;
+    ITEMS = parsed;
+    saveItemsCache(ITEMS);
+    refreshAll();
+    return true;
   }
 
   function gsTs(v) {
@@ -1482,9 +1636,12 @@
   function gsRunSync(attempt) {
     return gsEnsureToken().then(function (ok) {
       if (!ok) return { ok: false, needLogin: true };
-      return gsReadRows(false).then(function (rows) {
-        var res = gsMerge(rows);
+      return gsReadBoth().then(function (data) {
+        // 지운 항목 범위를 실제로 받았을 때만 병합한다(빠졌는데 병합하면 시트에 같은 줄이 또 붙는다)
+        var res = data.hasDismissed ? gsMerge(data.dismissed)
+          : { changes: [], localChanged: false, hasHeader: true };
         if (res.localChanged) { saveDismissed(); saveRestored(); refreshAll(); }
+        applySheetItems(data.items);
         return gsWriteChanges(res).then(function () { return { ok: true }; });
       }).catch(function (err) {
         if (err && err.status === 401 && attempt < 1) {
@@ -1672,11 +1829,17 @@
   window.__pitjaOffice = {
     reconcile: coreReconcile,
     parseRows: gsParseRows,
+    parseItems: gsParseItems,
+    applyItems: applySheetItems,
     sigOf: sigOf,
     apiUrl: gsApiUrl,
     range: gsRange,
     tab: SYNC_TAB,
     header: SYNC_HEADER,
+    itemsTab: ITEMS_TAB,
+    itemsHeader: ITEMS_HEADER,
+    items: function () { return ITEMS; },
+    defaultItems: function () { return DEFAULT_ITEMS; },
     dismissed: function () { return DISMISSED; },
     restored: function () { return RESTORED; }
   };
