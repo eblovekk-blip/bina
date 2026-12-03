@@ -551,7 +551,7 @@
     h += '<span class="badge gray">' + esc(item.kind) + '</span>';
     if(SRC_LABEL[item.src]) h += '<span class="badge green">' + esc(SRC_LABEL[item.src]) + '</span>';
     h += '</div>';
-    h += '<h2>' + esc(item.title) + (item.star ? '<span class="star" aria-label="노션 별표">⭐</span>' : '') + '</h2>';
+    h += '<h2>' + esc(item.title) + (item.star ? '<span class="star" aria-hidden="true">⭐</span>' : '') + '</h2>';
     if(item.area) h += '<p class="sub">' + esc(item.area) + '</p>';
     if(item.menu) h += '<p class="menu"><span class="lb">대표</span>' + esc(item.menu) + '</p>';
     if(item.memo) h += '<p class="note">' + esc(item.memo) + '</p>';
@@ -588,6 +588,12 @@
         if(hay.indexOf(q) < 0) return false;
       }
       return true;
+    }).sort(function(a, b){
+      // 지역 칩 순서대로 묶고, 같은 지역 안에서는 노션에 적힌 순서를 지킨다
+      var ra = REGIONS.indexOf(a.region), rb = REGIONS.indexOf(b.region);
+      if(ra < 0) ra = 99;
+      if(rb < 0) rb = 99;
+      return ra - rb;
     });
   }
 
