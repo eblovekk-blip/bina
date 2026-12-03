@@ -159,6 +159,15 @@
   .seg button[aria-selected="true"]{background:var(--blue);color:#FFFFFF;font-weight:600}
   .seg button[aria-selected="true"] .n{color:#FFFFFF;opacity:.82}
 
+  /* 분류 칩 — 커피 / 편의점 / 기타 (사용 상태 탭과 구분되게 옅은 파랑으로) */
+  .catbar{display:flex;flex-wrap:wrap;gap:7px;margin:-2px 0 11px;padding:0}
+  .cchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--hair);font-size:14.5px;font-weight:500;color:var(--muted);letter-spacing:-.025em;white-space:nowrap;transition:background .16s,color .16s,border-color .16s}
+  .cchip .cico{font-size:14.5px;line-height:1;margin-top:-1px}
+  .cchip .cnum{font-size:12.5px;font-weight:600;color:var(--muted);opacity:.9;font-variant-numeric:tabular-nums}
+  .cchip[aria-pressed="true"]{background:var(--blue-soft);border-color:rgba(91,132,238,.38);color:var(--ink);font-weight:600}
+  .cchip[aria-pressed="true"] .cnum{color:var(--blue-deep);opacity:1}
+  .cchip:active{transform:scale(.98)}
+
   .searchrow{display:flex;gap:8px;margin-bottom:12px}
   .search{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-pill);padding:0 15px;height:46px}
   .search svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
@@ -539,6 +548,13 @@
       </div>
     </div>
 
+    <div class="catbar" id="catbar" role="group" aria-label="분류별로 보기">
+      <button type="button" class="cchip" data-cat="all" aria-pressed="true">전체<span class="cnum" id="cnum-all"></span></button>
+      <button type="button" class="cchip" data-cat="coffee" aria-pressed="false"><span class="cico" aria-hidden="true">☕</span>커피<span class="cnum" id="cnum-coffee"></span></button>
+      <button type="button" class="cchip" data-cat="store" aria-pressed="false"><span class="cico" aria-hidden="true">🏪</span>편의점<span class="cnum" id="cnum-store"></span></button>
+      <button type="button" class="cchip" data-cat="etc" aria-pressed="false" id="cchip-etc"><span class="cico" aria-hidden="true">🎁</span>기타<span class="cnum" id="cnum-etc"></span></button>
+    </div>
+
     <div class="searchrow">
       <div class="search" id="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -793,6 +809,7 @@ var state = {
   mode: '',              // 'live' | 'demo'
   items: [],
   filter: 'available',
+  cat: 'all',            // 'all' | 'coffee' | 'store' | 'etc'
   q: '',
   sort: 'expiry',
   editingId: null,
@@ -1134,6 +1151,7 @@ function filtered() {
   var list = state.items.filter(function (it) {
     if (state.filter === 'available' && it.status === 'used') return false;
     if (state.filter === 'used' && it.status !== 'used') return false;
+    if (state.cat !== 'all' && categoryOf(it) !== state.cat) return false;
     if (q) {
       var hay = (it.brand || '') + ' ' + (it.title || '');
       if (hay.toLowerCase().indexOf(q) < 0) return false;
@@ -1178,6 +1196,7 @@ function render() {
   $$('.seg button').forEach(function (b) {
     b.setAttribute('aria-selected', String(b.dataset.filter === state.filter));
   });
+  syncCatChips();
 
   var list = filtered();
   var listEl = $('#list');
@@ -1192,6 +1211,8 @@ function render() {
     emptyEl.innerHTML = waiting ? loadPlaceholderHTML() : emptyHTML();
     var b = $('#empty-add');
     if (b) b.onclick = openForm;
+    var allBtn = $('#empty-all');
+    if (allBtn) allBtn.onclick = function () { state.cat = 'all'; render(); };
     var retry = $('#empty-retry');
     if (retry) retry.onclick = function () { state.loadError = false; render(); refreshLive({ silent: true }); };
   } else {
@@ -1284,6 +1305,56 @@ function matchBrand(brand) {
     if (/(^|[^a-z0-9])cu([^a-z0-9]|$)/.test(String(brand || '').toLowerCase())) return LOGO_BRANDS[29];
   }
   return null;
+}
+
+/* ══════════════════════════════════════════════════════════
+   분류 — 커피 / 편의점 / 기타
+   · 시트에 열을 더하지 않는다(기존 Apps Script·시트 형식 그대로 호환).
+     브랜드·상품명 글자로 자동 분류하고, 분류는 화면에서만 쓴다.
+   · 브랜드가 분류를 정하고, 브랜드가 낯설 때만 상품명을 본다.
+     예) GS25 + '아메리카노' → 편의점 / '뚜레쥬르' → 기타 / '메가MGC커피' → 커피
+   ══════════════════════════════════════════════════════════ */
+var CAT_WORDS = {
+  store: ['gs25', '지에스25', 'cu', '씨유', '세븐일레븐', '7eleven', '7-eleven', 'seveneleven',
+          '이마트24', 'emart24', '미니스톱', 'ministop', '편의점'],
+  coffee: ['스타벅스', 'starbucks', '메가커피', '메가mgc', '메가엠지씨', 'megacoffee',
+           '투썸', 'twosome', '이디야', 'ediya', '컴포즈', 'compose', '빽다방', 'paik',
+           '폴바셋', 'paulbassett', '할리스', 'hollys', '커피빈', 'coffeebean',
+           '파스쿠찌', '파스쿠치', 'pascucci', '더벤티', 'theventi', '매머드', 'mammoth',
+           '공차', 'gongcha', '커피', 'coffee', '아메리카노', 'americano', '카페라떼',
+           '카페모카', '라떼', 'latte', '에스프레소', 'espresso', '콜드브루', 'coldbrew',
+           '카푸치노', 'cappuccino', '아인슈페너', '프라푸치노', '스무디', 'smoothie', '아이스티']
+};
+var CAT_NAMES = { coffee: '커피', store: '편의점', etc: '기타' };
+
+function catHit(text, words) {
+  var low = String(text || '').toLowerCase();
+  if (!low) return false;
+  var comp = logoKey(text);
+  for (var i = 0; i < words.length; i++) {
+    var wc = logoKey(words[i]);
+    if (!wc) continue;
+    if (/^[a-z0-9]+$/.test(wc) && wc.length <= 2) {
+      /* CU 처럼 짧은 영문 약어는 글자 경계까지 본다(CUP·focus 오인 방지) */
+      if (comp === wc) return true;
+      if (new RegExp('(^|[^a-z0-9])' + wc + '([^a-z0-9]|$)').test(low)) return true;
+    } else if (comp.indexOf(wc) >= 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** 기프티콘 하나의 분류 키 — 'coffee' | 'store' | 'etc' */
+function categoryOf(it) {
+  if (!it) return 'etc';
+  var brand = it.brand || '';
+  var title = it.title || '';
+  if (catHit(brand, CAT_WORDS.store)) return 'store';
+  if (catHit(brand, CAT_WORDS.coffee)) return 'coffee';
+  if (catHit(brand + ' ' + title, CAT_WORDS.store)) return 'store';
+  if (catHit(brand + ' ' + title, CAT_WORDS.coffee)) return 'coffee';
+  return 'etc';
 }
 
 function logoStyle(brand) {
@@ -1398,9 +1469,39 @@ function cardHTML(it) {
   '</div>';
 }
 
+/** 분류 칩의 건수·선택 표시를 지금 화면(사용 상태·검색)에 맞춰 갱신 */
+function syncCatChips() {
+  var c = { all: 0, coffee: 0, store: 0, etc: 0 };
+  var q = state.q.trim().toLowerCase();
+  state.items.forEach(function (it) {
+    if (state.filter === 'available' && it.status === 'used') return;
+    if (state.filter === 'used' && it.status !== 'used') return;
+    if (q) {
+      var hay = ((it.brand || '') + ' ' + (it.title || '')).toLowerCase();
+      if (hay.indexOf(q) < 0) return;
+    }
+    c.all++;
+    var k = categoryOf(it);
+    if (c[k] === undefined) c[k] = 0;
+    c[k]++;
+  });
+  ['all', 'coffee', 'store', 'etc'].forEach(function (k) {
+    var n = $('#cnum-' + k);
+    if (n) n.textContent = c[k] ? String(c[k]) : '';
+  });
+  var etcChip = $('#cchip-etc');
+  if (etcChip) etcChip.hidden = !c.etc && state.cat !== 'etc';
+  $$('.cchip').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat));
+  });
+}
+
 function emptyHTML() {
   if (state.q) {
     return '<div class="empty"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></div><p>“' + esc(state.q) + '” 검색 결과가 없어요.</p></div>';
+  }
+  if (state.cat !== 'all') {
+    return '<div class="empty"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16M7 7.5V20h10V7.5M9.5 7.5V4h5v3.5"/></svg></div><p>' + esc(CAT_NAMES[state.cat] || '') + ' 분류에는 기프티콘이 없어요.</p><button class="btn btn-soft" id="empty-all">전체 보기</button></div>';
   }
   if (state.filter === 'used') {
     return '<div class="empty"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></div><p>아직 사용 완료한 기프티콘이 없어요.</p></div>';
@@ -2026,6 +2127,7 @@ $('#btn-save').addEventListener('click', function () {
   state.items.unshift(item);
   closeSheet('sheet-form');
   state.filter = 'available';
+  state.cat = 'all';        // 방금 등록한 기프티콘이 보이게
   render();
   persist({
     op: { action: 'add', payload: item },
@@ -2572,6 +2674,7 @@ function enterDemo() {
   var saved = loadJSON(LS.demo, null);
   state.items = Array.isArray(saved) ? normalizeItems(saved) : [];
   state.filter = 'available';
+  state.cat = 'all';
   enterMain();
   toast('미리보기 모드예요. 마음껏 눌러 보세요');
 }
@@ -2620,6 +2723,13 @@ function bindStatic() {
   $$('.seg button').forEach(function (b) {
     b.addEventListener('click', function () {
       state.filter = b.dataset.filter;
+      render();
+    });
+  });
+
+  $$('.cchip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.cat = b.dataset.cat;
       render();
     });
   });
