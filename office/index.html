@@ -77,7 +77,19 @@
   }
 
   /* ---------- 시트 동기화 상태 칩 ---------- */
-  .syncrow{display:flex;justify-content:flex-end;align-items:center;margin:-7px 2px 8px;min-height:22px}
+  .syncrow{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-7px 2px 8px;min-height:22px}
+  .weekend-pill{
+    margin-right:auto;flex:0 0 auto;
+    display:inline-flex;align-items:center;gap:4px;
+    padding:6px 11px 6px 9px;border-radius:999px;
+    background:linear-gradient(135deg,#E0F2FE 0%,#F0F9FF 100%);
+    box-shadow:0 2px 8px rgba(13,58,88,.05),inset 0 0 0 1px rgba(14,165,233,.18);
+    font-size:11px;font-weight:800;color:#0284C7;letter-spacing:-.02em;
+    transition:transform .12s ease,box-shadow .16s ease;
+  }
+  .weekend-pill .wp-ico{font-size:11.5px;line-height:1}
+  .weekend-pill .wp-arw{font-size:10px;color:#5BB4DE;margin-left:1px}
+  .weekend-pill:active{transform:scale(.96)}
   .sync-chip{
     display:inline-flex;align-items:center;gap:5px;
     background:var(--surface);border-radius:999px;
@@ -452,6 +464,7 @@
   </header>
 
   <div class="syncrow">
+    <a class="weekend-pill" href="./weekend/" aria-label="주말 뭐하지 — 지역별 여행지와 데이트 코스 보기"><span class="wp-ico" aria-hidden="true">🗺️</span>주말 뭐하지<span class="wp-arw" aria-hidden="true">›</span></a>
     <button class="sync-chip" id="syncChip" type="button">
       <span class="sc-dot" aria-hidden="true"></span><span class="sc-tx">시트 확인 중…</span>
     </button>

@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="ko" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ko">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#38BDF8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="주말 뭐하지">
+<title>주말 뭐하지 · 핏자 비서실</title>
+<meta name="description" content="노션에 모아둔 여행지와 데이트 코스를 지역·테마별로 골라 보는 페이지">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#F4F8FC;
+    --surface:#FFFFFF;
+    --ink:#16202C;
+    --ink-2:#47586A;
+    --muted:#8A9AA8;
+    --line:#E9F0F8;
+    --sky:#0EA5E9;
+    --sky-mid:#38BDF8;
+    --sky-deep:#0284C7;
+    --sky-soft:#E0F2FE;
+    --rose:#EF6D8E;
+    --rose-soft:#FDECF1;
+    --green:#0E9F7E;
+    --green-soft:#E4F7F1;
+    --amber:#B45309;
+    --amber-soft:#FEF3C7;
+    --radius-xl:26px;
+    --radius-lg:20px;
+    --shadow:0 6px 20px rgba(13,58,88,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-.012em;
+    word-break:keep-all;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:100%;max-width:480px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+
+  /* ---------- header ---------- */
+  .hd{padding:14px 2px 0}
+  .hd-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .back{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:13px;font-weight:700;color:var(--ink-2);
+    background:var(--surface);border-radius:999px;padding:8px 13px;
+    box-shadow:0 3px 10px rgba(13,58,88,.06);
+  }
+  .back:active{transform:scale(.97)}
+  .add{
+    display:inline-flex;align-items:center;gap:3px;
+    font-size:12.5px;font-weight:800;color:#fff;
+    background:var(--sky);border-radius:999px;padding:9px 14px;
+    box-shadow:0 6px 16px rgba(14,165,233,.28);
+  }
+  .add:active{transform:scale(.97)}
+  .hd h1{margin:16px 2px 0;font-size:27px;font-weight:850;letter-spacing:-.035em}
+  .hd-sub{margin:7px 2px 0;font-size:13px;line-height:1.6;color:var(--ink-2)}
+  .hd-sub b{font-weight:800;color:var(--sky-deep)}
+
+  /* ---------- segmented tabs ---------- */
+  .seg{display:flex;gap:6px;margin:18px 0 0;background:#E8F1FA;border-radius:18px;padding:5px}
+  .seg button{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+    padding:11px 4px;border-radius:14px;
+    font-size:13.2px;font-weight:800;color:#5C7285;letter-spacing:-.02em;
+    transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .seg button .cnt{
+    font-size:10.5px;font-weight:800;color:#7E93A6;
+    background:#D7E6F3;border-radius:999px;padding:2px 6px;
+  }
+  .seg button.on{background:var(--surface);color:var(--sky-deep);box-shadow:0 3px 10px rgba(13,58,88,.09)}
+  .seg button.on .cnt{background:var(--sky-soft);color:var(--sky-deep)}
+
+  /* ---------- tools ---------- */
+  .tools{display:flex;gap:7px;align-items:center;margin:13px 0 0}
+  .search{
+    flex:1;display:flex;align-items:center;gap:7px;
+    background:var(--surface);border-radius:14px;padding:10px 12px;
+    box-shadow:var(--shadow);
+  }
+  .search svg{flex:0 0 auto;color:#9AAABA}
+  .search input{
+    flex:1;min-width:0;border:0;outline:0;background:none;
+    font:inherit;font-size:13px;color:var(--ink);
+  }
+  .search input::placeholder{color:#A8B8C5;font-weight:500}
+  .favonly{
+    flex:0 0 auto;background:var(--surface);border-radius:14px;
+    padding:11px 13px;font-size:12.2px;font-weight:800;color:#7B8C9B;
+    box-shadow:var(--shadow);
+  }
+  .favonly.on{background:var(--rose-soft);color:#D9456A}
+
+  /* ---------- filter chips ---------- */
+  .chips{
+    display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 4px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;white-space:nowrap;
+    font-size:12.2px;font-weight:750;color:#5C7285;
+    background:var(--surface);border-radius:999px;padding:8px 13px;
+    box-shadow:0 2px 8px rgba(13,58,88,.05);
+    transition:background .16s ease,color .16s ease;
+  }
+  .chip.on{background:var(--sky);color:#fff;box-shadow:0 5px 14px rgba(14,165,233,.28)}
+  .tabnote{
+    margin:10px 2px 0;font-size:11.8px;line-height:1.55;color:var(--muted);
+  }
+  .tabnote b{color:#5C7285;font-weight:800}
+
+  /* ---------- group header ---------- */
+  .group{
+    display:flex;align-items:center;gap:8px;
+    margin:22px 2px 9px;font-size:12.2px;font-weight:850;color:#7B8C9B;
+    letter-spacing:-.01em;
+  }
+  .group::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--surface);border-radius:var(--radius-lg);
+    padding:15px 15px 13px;margin:0 0 10px;
+    box-shadow:var(--shadow);
+  }
+  .card-top{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+  .badge{
+    font-size:10.5px;font-weight:800;letter-spacing:-.01em;
+    color:var(--sky-deep);background:var(--sky-soft);
+    border-radius:7px;padding:3px 7px;
+  }
+  .badge.rose{color:#C63B5E;background:var(--rose-soft)}
+  .badge.green{color:var(--green);background:var(--green-soft)}
+  .badge.gray{color:#6B7C8B;background:#F0F4F8}
+  .badge.amber{color:var(--amber);background:var(--amber-soft)}
+  .card h2{margin:0 0 4px;font-size:16.5px;font-weight:820;letter-spacing:-.028em;line-height:1.35}
+  .card .sum{margin:0;font-size:12.6px;line-height:1.62;color:var(--ink-2)}
+  .card .note{
+    margin:9px 0 0;font-size:11.8px;line-height:1.6;color:#6B7C8B;
+    background:#F7FAFD;border-radius:11px;padding:8px 10px;
+  }
+  .card .note b{color:#42566A;font-weight:800}
+
+  .spots{margin:10px 0 0;padding:0;list-style:none;max-height:132px;overflow:hidden;position:relative}
+  .spots.open{max-height:none}
+  .spots li{
+    position:relative;padding-left:11px;margin:0 0 5px;
+    font-size:12.2px;line-height:1.66;color:#3F5163;
+  }
+  .spots li::before{
+    content:"";position:absolute;left:0;top:8px;
+    width:4px;height:4px;border-radius:50%;background:#BBD6E8;
+  }
+  .spots li b{font-weight:800;color:#22333F}
+  .more{
+    display:block;margin:3px 0 0;padding:4px 0;
+    font-size:11.8px;font-weight:800;color:var(--sky-deep);
+  }
+  .steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:st}
+  .steps li{
+    position:relative;padding-left:27px;margin:0 0 7px;
+    font-size:12.2px;line-height:1.62;color:#3F5163;
+  }
+  .steps li::before{
+    counter-increment:st;content:counter(st);
+    position:absolute;left:0;top:0;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--sky-soft);color:var(--sky-deep);
+    font-size:10.5px;font-weight:850;display:grid;place-items:center;
+  }
+  .steps li b{display:block;font-weight:800;color:#22333F;font-size:12.6px;margin-bottom:1px}
+
+  .foot{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    margin-top:11px;padding-top:10px;border-top:1px solid var(--line);
+  }
+  .foot .maplinks{display:flex;gap:5px;flex:0 0 auto}
+  .foot .maplinks a{
+    font-size:11.2px;font-weight:750;color:#5C7285;
+    background:#F2F7FC;border-radius:8px;padding:6px 8px;
+  }
+  .foot .maplinks a:active{background:#E4EFF9}
+  .marks{display:flex;gap:5px;margin-left:auto;align-items:center}
+  .mark{
+    display:inline-flex;align-items:center;gap:3px;
+    font-size:11.2px;font-weight:800;color:#8697A6;
+    background:#F5F8FB;border-radius:999px;padding:6px 10px;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .mark:active{transform:scale(.95)}
+  .mark.heart.on{background:var(--rose-soft);color:#D9456A}
+  .mark.done.on{background:var(--green-soft);color:var(--green)}
+  .del{
+    font-size:11px;font-weight:750;color:#B5C2CD;padding:6px 2px;margin-left:2px;
+  }
+
+  .empty{
+    text-align:center;padding:52px 16px;color:var(--muted);
+    font-size:13px;line-height:1.7;
+  }
+  .empty b{display:block;font-size:15px;color:var(--ink-2);margin-bottom:6px}
+
+  /* ---------- footer ---------- */
+  .pagefoot{
+    margin:26px 2px 0;padding:14px 0 0;border-top:1px solid var(--line);
+    font-size:11.2px;line-height:1.7;color:#9AAABA;
+  }
+  .pagefoot a{color:#6E8AA0;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+  /* ---------- add sheet ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(16,32,46,.34);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:40;
+  }
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;
+    max-width:480px;margin:0 auto;
+    background:var(--surface);border-radius:24px 24px 0 0;
+    padding:8px 18px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.7,.3,1);
+    box-shadow:0 -8px 30px rgba(13,58,88,.16);
+  }
+  .sheet.on{transform:translateY(0)}
+  .sheet .grip{width:38px;height:4px;border-radius:99px;background:#DCE7F2;margin:6px auto 12px}
+  .sheet h3{margin:0 0 4px;font-size:16px;font-weight:850;letter-spacing:-.03em}
+  .sheet p.hint{margin:0 0 12px;font-size:11.8px;color:var(--muted);line-height:1.55}
+  .field{margin-bottom:9px}
+  .field label{display:block;font-size:11.5px;font-weight:800;color:#7B8C9B;margin:0 0 4px 3px}
+  .sheet input,.sheet select,.sheet textarea{
+    width:100%;font:inherit;font-size:13.2px;font-weight:600;color:var(--ink);
+    background:#F6F9FC;border:0;border-radius:12px;padding:12px 13px;outline:0;
+  }
+  .sheet textarea{min-height:66px;line-height:1.55;resize:none}
+  .sheet select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237B8C9B' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 13px center}
+  .sheet input::placeholder,.sheet textarea::placeholder{color:#A8B8C5;font-weight:500}
+  .sheet input:focus,.sheet select:focus,.sheet textarea:focus{background:#F0F9FF;box-shadow:inset 0 0 0 1.4px rgba(14,165,233,.38)}
+  .two{display:flex;gap:8px}
+  .two > div{flex:1;min-width:0}
+  .sheet-actions{display:flex;gap:7px;margin-top:12px}
+  .sheet-actions button{border-radius:13px;padding:13px 0;font-size:13.4px;font-weight:800;letter-spacing:-.02em}
+  .btn-ghost{flex:0 0 30%;background:#F2F5F9;color:#61727F}
+  .btn-primary{flex:1;background:var(--sky);color:#fff;box-shadow:0 6px 16px rgba(14,165,233,.26)}
+  .btn-primary:active,.btn-ghost:active{transform:scale(.985)}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,18px);opacity:0;pointer-events:none;z-index:60;
+    background:#16202C;color:#fff;font-size:12.4px;font-weight:700;
+    border-radius:999px;padding:10px 16px;transition:opacity .2s ease,transform .2s ease;
+    max-width:88%;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:360px){
+    .wrap{padding-left:13px;padding-right:13px}
+    .hd h1{font-size:24.5px}
+    .seg button{font-size:12.2px}
+    .card h2{font-size:15.6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hd">
+    <div class="hd-row">
+      <a class="back" href="../">← 비서실</a>
+      <button class="add" id="addBtn" type="button">+ 직접 추가</button>
+    </div>
+    <h1>주말 뭐하지</h1>
+    <p class="hd-sub">노션에 모아둔 <b>여행</b>·<b>데이트</b> 기록에서 골라 담았어요. 보고 싶은 곳은 ♡로 찜해 두면 다음에 바로 찾을 수 있어요.</p>
+  </header>
+
+  <nav class="seg" id="seg" role="tablist" aria-label="분류">
+    <button type="button" data-tab="travel" class="on" role="tab" aria-selected="true">🗺️ 지역별 여행지 <span class="cnt" id="cntTravel">0</span></button>
+    <button type="button" data-tab="date" role="tab" aria-selected="false">💑 데이트 코스 <span class="cnt" id="cntDate">0</span></button>
+  </nav>
+
+  <div class="tools">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input id="q" type="search" placeholder="지역·장소·코스 검색" autocomplete="off" aria-label="검색">
+    </div>
+    <button class="favonly" id="favOnly" type="button">♥ 찜만</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <p class="tabnote" id="tabnote"></p>
+
+  <main id="list"></main>
+
+  <footer class="pagefoot" id="pagefoot"></footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grip"></div>
+  <h3 id="sheetTitle">직접 추가</h3>
+  <p class="hint">이 기기에만 저장돼요. 나중에 노션에 옮겨 두면 더 안전해요.</p>
+  <div class="two">
+    <div class="field">
+      <label for="fTab">넣을 곳</label>
+      <select id="fTab">
+        <option value="travel">🗺️ 지역별 여행지</option>
+        <option value="date">💑 데이트 코스</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fCat">분류</label>
+      <select id="fCat"></select>
+    </div>
+  </div>
+  <div class="field">
+    <label for="fTitle">이름</label>
+    <input id="fTitle" type="text" placeholder="예: 파주 헤이리 청음카페" maxlength="60">
+  </div>
+  <div class="field">
+    <label for="fMemo">메모</label>
+    <textarea id="fMemo" placeholder="가고 싶은 이유, 같이 갈 사람, 동선 메모" maxlength="400"></textarea>
+  </div>
+  <div class="field">
+    <label for="fLink">지도·링크 (선택)</label>
+    <input id="fLink" type="url" placeholder="https://" inputmode="url">
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="cancelBtn" type="button">취소</button>
+    <button class="btn-primary" id="saveBtn" type="button">추가하기</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     데이터 — 노션 <여행> 페이지(2026-12-03 기준) / <데이트> 페이지
+     ============================================================ */
+  var TRAVEL = [
+    /* ---------------- 서울 ---------------- */
+    {id:'t1', region:'서울', area:'종로·서촌·북촌', title:'서촌 · 북촌 · 광화문',
+     summary:'카페 골목, 한옥 담장, 박물관 옥상정원까지 한 동선으로 걷는 코스',
+     time:'반나절~하루', map:'서촌',
+     spots:[
+      '서촌: 조용하고 예쁜 카페 골목 — 오에프알서울, 홈오브하이, 리카페갤러리',
+      '누하동 골목, 수성동계곡 산책길',
+      '자하문로 MK2 카페 골목',
+      '북촌한옥마을 (능소화 명소, 자세한 메모는 서울 상세 페이지)',
+      '광화문: 대한민국역사박물관 옥상정원, 경희궁 산책, 청운문화도서관',
+      '시청·정동: 덕수궁, 명동 정동전망대, CGV명동역 씨네라이브러리(10층), 전통주갤러리',
+      '종로·도심: 하이커그라운드, 남산골 한옥마을'
+     ],
+     note:'박물관·도서관은 무료 휴식 포인트로 쓰기 좋아요. 가족과 가도, 혼자 걸어도 좋은 동네입니다.',
+     overlap:'데이트 탭에도 같은 동네 코스가 있어요'},
+
+    {id:'t2', region:'서울', area:'용산·남산·회현', title:'용산 · 남산 · 회현',
+     summary:'전쟁기념관 아카이브, 남산 팔각정 김밥, 회현 서점·시장',
+     time:'반나절', map:'남산 팔각정',
+     spots:[
+      '용산 전쟁기념관 2층 아카이브 라이브러리',
+      '국립대한민국임시정부기념관',
+      '용산 백빈건널목',
+      '남산 팔각정에서 김밥 먹기',
+      '남산 · 서울로7017 산책',
+      '회현: 로컬스티치 회현, 스틸북스(2·3층 서점, 4층 북저널리즘 공간)',
+      '회현시장에서 식사 후 신세계백화점',
+      '영등포시장역 지하상가',
+      '피크닉 전시'
+     ]},
+
+    {id:'t3', region:'서울', area:'마포·망원·합정·여의도', title:'마포 · 망원 · 합정 · 여의도',
+     summary:'애플파이 카페, 마포대교 도보, 한강버스까지',
+     time:'반나절', map:'망원동 카페',
+     spots:[
+      '합정 빌리프커피(애플파이)',
+      '망원 피피커피(카스테라줌), 마포 채그로',
+      '마포대교 도보로 건너기 또는 프릳츠에서 커피',
+      '국회박물관·국회도서관, 국회도서관 안 강변서재(카페 뷰와 분위기 좋음)',
+      '여의도 ↔ 망원 한강버스 타보기'
+     ]},
+
+    {id:'t4', region:'서울', area:'성동·광진·상암·양천·강서·은평·송파', title:'성동 · 상암 · 송파 외곽',
+     summary:'한강공원, 하늘공원, 선유도, 리움·KOFA까지',
+     time:'반나절~하루', map:'선유도공원',
+     spots:[
+      '뚝섬 한강공원: 여름 능소화 담벼락 명소',
+      '상암: 하늘공원(가을 억새), 한국영상자료원, 문화비축기지',
+      '선유도공원: 9호선 선유도역 이용',
+      '은평한옥마을',
+      '방화대교 앞 한강(5호선 방화역), 올림픽대로 드라이브',
+      '잠실: 롯데월드에서 석촌호수까지 걷기',
+      '천왕산책쉼터',
+      '리움미술관: 상설전 무료, 예약 필요',
+      '시네마테크 KOFA: 무료 영화 관람 공간'
+     ],
+     overlap:'데이트 탭에도 잠실·석촌호수, 하늘공원이 있어요'},
+
+    {id:'t5', region:'서울', area:'서울 도서관·서점·전시', title:'서울 서점 · 전시 메모',
+     summary:'야경 보기 좋은 책방과 독립서점',
+     time:'2~3시간', map:'독립서점 서울',
+     spots:[
+      '초소책방 야경',
+      '고명환 독립서점',
+      '전시회와 서점은 위 지역별 장소에 함께 기록해 두었어요'
+     ]},
+
+    /* ---------------- 경기북부 ---------------- */
+    {id:'t6', region:'경기북부', area:'고양·일산', title:'고양 · 일산 빵지순례',
+     summary:'화정·마두·밤리단길 — 집에서 가장 가까운 주말 산책',
+     time:'반나절', map:'일산 밤리단길',
+     spots:[
+      '빵: 젠틀비(소금빵·크루아상 샌드위치, 현대백화점 무료 커피와 옥상정원 활용)',
+      '빵: 제이사이트(앙버터·잠봉뵈르), 피치스프링스(리코타치즈 팬케이크)',
+      '빵: 가온베이커리, 슈퍼 포카챠 클럽(오믈렛·라따뚜이 샌드위치)',
+      '화정 케미(술집 안주), 마두 명동칼국수(콩국수)',
+      '우지커피 딥카페라떼, 밤리단길 센시블룸',
+      '설문단팥빵·설문카페(설문동으로 추정, 위치 확인 필요)',
+      '일산 인근 나들이: 벽초지수목원은 파주 항목 참고'
+     ],
+     note:'가족과 가기 좋은 동네 코스예요. 현대백화점 옥상정원은 무료라 잠깐 쉬기 좋아요.',
+     overlap:'데이트 탭에 고양 스타필드·스파아일랜드가 따로 있어요'},
+
+    {id:'t7', region:'경기북부', area:'의정부', title:'의정부 미술·음악도서관',
+     summary:'LP 청음실이 있는 음악도서관, 영국 카페, 제일시장',
+     time:'반나절', map:'의정부음악도서관',
+     spots:[
+      '의정부 미술도서관',
+      '의정부 음악도서관: LP 청음, 미디 작곡, 피아노 연주·감상회 등 음악 특화 공간',
+      '더런던 포토하우스(영국 카페)',
+      '의정부 제일시장'
+     ]},
+
+    {id:'t8', region:'경기북부', area:'파주', title:'파주 마장호수 · 출판단지',
+     summary:'호수 산책, 벽초지수목원, 지혜의 숲',
+     time:'반나절~하루', map:'파주 마장호수',
+     spots:[
+      '마장호수 산책과 주변 카페',
+      '벽초지수목원',
+      '파주 출판단지 지혜의 숲'
+     ],
+     overlap:'데이트 탭에 파주 헤이리·뮤지엄헤이가 있어요'},
+
+    {id:'t9', region:'경기북부', area:'포천·연천', title:'포천 · 연천 당일치기',
+     summary:'산정호수·아트밸리·비둘기낭폭포, 연천은 재인폭포·호로고루',
+     time:'하루', map:'포천 산정호수',
+     spots:[
+      '포천: 산정호수, 포천아트밸리, 비둘기낭폭포, 동이손만두 → 광릉수목원 또는 봉선사 코스',
+      '연천: 재인폭포, 당포성, 호로고루',
+      '서울에서 당일치기 나들이로도 좋았음'
+     ]},
+
+    /* ---------------- 경기 근교 ---------------- */
+    {id:'t10', region:'경기 근교', area:'양평·남양주', title:'양평 두물머리 · 다산길',
+     summary:'일몰 보러 두물머리, 양수리시장, 별 보는 터널까지',
+     time:'하루', map:'양평 두물머리',
+     spots:[
+      '정약용유적지, 다산생태공원, 구하우스',
+      '양평시장·양수리시장',
+      '두물머리: 일몰·연잎 핫도그',
+      '자동차극장',
+      '벗고개 터널(별 보기, 진입 시 차량 주의)',
+      '남양주·팔당권: 다산생태공원, 팔당전망대'
+     ],
+     overlap:'데이트 탭에 두물머리·세미원(5~6월)이 있어요'},
+
+    {id:'t11', region:'경기 근교', area:'광주·하남', title:'화담숲 · 남한산성',
+     summary:'가을 화담숲, 남한산성 도립공원과 박물관',
+     time:'반나절~하루', map:'화담숲',
+     spots:[
+      '경기 광주: 화담숲(가을 추천), 남한산성 도립공원과 박물관, 주변 식당·가게',
+      '하남: 미사리 조정경기장'
+     ]},
+
+    {id:'t12', region:'경기 근교', area:'광명·안양·시흥·부천·화성', title:'광명 · 안양 · 서해 바다',
+     summary:'이케아·광명동굴, 안양 수목원과 동네 카페, 오이도·제부도',
+     time:'하루', map:'광명동굴',
+     spots:[
+      '광명: 이케아, 광명동굴, 산촌신쭈꾸미(오리로 467-21 지점 추천)',
+      '광명: 빵께께(안재로2번길 13, 팬케이크·브런치·쉬림프 로메인 샐러드)',
+      '광명: 병풀마켓(안재로10번길 31-1, 식물원 분위기·차·커피), 온센 텐동·데일리앤그릭',
+      '안양: 서울대학교 안양수목원(사전 예약 확인)',
+      '가산·철산: 주재근베이커리(소금빵), 인크커피, 원두서점, 안양천 산책',
+      '부천: 판타스틱스튜디오, 부천역·송내역 지하상가',
+      '시흥: 오이도(바다·조개구이) / 화성: 제부도(바다·조개구이)'
+     ]},
+
+    {id:'t13', region:'경기 근교', area:'경기 기타', title:'청평 · 가평 · 여주 · 수원',
+     summary:'드라이브, 1박 글램핑, 수원 화성 야간 산책',
+     time:'반나절~1박', map:'수원화성',
+     spots:[
+      '청평: 드라이브·자연 풍경',
+      '가평: 글램핑·카라반 1박',
+      '여주: 신륵사, 맞은편 남한강이 보이는 캠핑 가능 강변 공원(정확한 명칭 확인 필요), 세종대왕릉',
+      '수원: 수원 화성 야간 산책'
+     ],
+     overlap:'데이트 탭에 여주 신세계 아울렛이 있어요'},
+
+    /* ---------------- 인천 ---------------- */
+    {id:'t14', region:'인천', area:'원도심·개항장', title:'인천 개항장 · 자유공원',
+     summary:'100년 극장과 옛 병원 카페, 차이나타운 골목',
+     time:'반나절', map:'인천 차이나타운',
+     spots:[
+      '자유공원: 우리나라 최초의 서구식 공원으로 알려진 곳, 산책길과 맥아더 동상',
+      '동화마을슈퍼: 자유공원 주변 골목의 학교 앞 슈퍼(떡꼬치 간식 메모)',
+      '차이나타운·짜장면박물관·대불호텔·제물포구락부·시민애집',
+      '애관극장: 100년 넘은 극장, 옛 포스터와 레트로한 내부',
+      '브라운핸즈 개항로: 이비인후과 병원 건물을 활용한 카페, 접수창구·대기 의자 흔적',
+      '부연·공소: 오래된 한옥과 숙박시설을 고친 전시·공연·창작 공간(일정·관람료 확인)',
+      '파랑새 방앗간: 방앗간 콘셉트 비빔밥 식당(1층 참기름, 2층 식사)',
+      '자유공원 팔각정·개항장거리 계단: 바다와 오래된 건물 풍경'
+     ],
+     links:[
+      {label:'인천투어', url:'https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA24090511402511365'}
+     ],
+     overlap:'데이트 탭에 차이나타운 구경이 있어요'},
+
+    {id:'t15', region:'인천', area:'만석동·화수동', title:'괭이부리말 · 화수동 골목',
+     summary:'소설의 동네, 만석고가교 노을, 주꾸미거리와 만두집',
+     time:'반나절', map:'인천 만석동',
+     spots:[
+      '괭이부리마을·만석동: 『괭이부리말 아이들』 배경 동네, 피난민 서민 주거지의 역사',
+      '만석고가교: 철길·오래된 공장·동네 풍경, 해질 무렵 노을 사진 포인트',
+      '만석동주꾸미거리: 만석고가교 아래 50년 넘은 먹거리 골목',
+      '책방 모도: 화수동 작은 동네 책방(물때 달력을 직접 만듦)',
+      '화수동 골목·미수제과: 영화 『유열의 음악앨범』 미수 제과점 간판이 남은 촬영지',
+      '삼국만두: 새우고기 군만두·샤오롱바오',
+      '화도진공원·만석부두·화수부두'
+     ]},
+
+    {id:'t16', region:'인천', area:'배다리', title:'배다리 헌책방거리',
+     summary:'모갈1호·집현전·아벨서점, 고양이와 함께하는 독립서점',
+     time:'2~3시간', map:'인천 배다리 헌책방',
+     spots:[
+      '배다리 헌책방거리: 모갈1호, 집현전, 아벨서점, 한미서점, 삼성서림',
+      '나비날다: 고양이와 함께하는 독립서점, 큐레이션 도서·북토크'
+     ]},
+
+    {id:'t17', region:'인천', area:'인천 산책 코스', title:'인천 걷기 코스 4개',
+     summary:'개항장 반나절 / 화수동 골목 / 인천둘레길 14코스 / 배다리 책방',
+     time:'반나절~하루', map:'인천역',
+     steps:[
+      {t:'개항장 반나절 코스', d:'인천역 → 차이나타운 → 자유공원 → 동화마을슈퍼 주변 골목 → 대불호텔·제물포구락부 → 애관극장 → 브라운핸즈 개항로 → 부연·공소 → 파랑새 방앗간'},
+      {t:'괭이부리말·화수동 골목 코스', d:'자유공원 일대 → 만석고가교 → 만석동주꾸미거리 → 괭이부리마을 → 책방 모도 → 화수동 골목·미수제과 → 삼국만두'},
+      {t:'인천둘레길 14코스(부둣길)', d:'인천역 → 북성포구·동일방직·만석동·화도진공원·괭이부리마을·만석부두·화수부두 → 화평동 냉면거리 → 동인천역. 약 8.39km, 약 2시간 9분(안내 기준)'},
+      {t:'배다리 책방 산책', d:'배다리 헌책방거리 → 아벨서점·한미서점 등 헌책방 구경 → 나비날다'}
+     ],
+     note:'걷기 전 최신 코스 정보를 확인하세요.'},
+
+    {id:'t18', region:'인천', area:'영정도·강화', title:'영종도 · 강화',
+     summary:'바다 벚꽃과 일몰 조망, 강화 걷기 코스, 부평 지하상가',
+     time:'하루', map:'강화 장화리',
+     spots:[
+      '영종도: 영종진공원(바다 배경 벚꽃), 세계평화의숲(한적한 산책·벚꽃), 인천종합어시장(알주꾸미)',
+      '동인천·개항장 기존 후보: 신포닭강정, 공갈빵, 팟알 단팥죽, 저장해 둔 만두집(상호 재확인)',
+      '축제: 인천 달빛야행, 제물포웨이브, 디아스포라 영화제(개최 시기 확인)',
+      '강화: 고려궁성곽길 15코스, 갯벌 보러 가는 길 20코스, 장화리 일몰조망지',
+      '강화: 동막해수욕장, 광성보',
+      '인천 쇼핑: 부평역 지하상가'
+     ],
+     overlap:'데이트 탭에 영종도 힐링해수방·베토벤하우스가 있어요'},
+
+    /* ---------------- 강원 ---------------- */
+    {id:'t19', region:'강원', area:'춘천·홍천·횡성', title:'춘천 · 홍천 · 횡성',
+     summary:'세계주류마켓, 구봉산 카페거리, 숲체원 1박',
+     time:'하루~1박', map:'춘천 구봉산 카페거리',
+     spots:[
+      '춘천: 세계주류마켓(규모와 종류가 많음), 구봉산 카페거리(탁 트인 전망)',
+      '춘천: 김유정역, 소울로스터리 커피, 이상원뮤지엄스테이',
+      '춘천: 소양강 처녀상은 비추천',
+      '홍천: 알파카월드(여름 제외 추천)',
+      '횡성: 국립횡성숲체원(1박 3만원 메모), 횡성호수길'
+     ],
+     overlap:'데이트 탭에 춘천 당일치기(감자빵·닭갈비·자전거)가 있어요'},
+
+    {id:'t20', region:'강원', area:'강릉·속초·고성·양양', title:'강릉 · 속초 · 양양',
+     summary:'겨울 바다와 안반데기, 대관령 치유의숲',
+     time:'1박 2일', map:'강릉 안반데기',
+     spots:[
+      '강릉: 안반데기, 국립대관령치유의숲, 멍에전망대, 겨울 바다',
+      '속초·고성: 겨울 바다, 델피노(온천 숙소 후보)',
+      '양양: 낙산사',
+      '고성: 세부 장소 추후 추가'
+     ],
+     overlap:'데이트 탭에 강릉 당일치기(북카페+바다)가 있어요'},
+
+    {id:'t21', region:'강원', area:'동해·삼척·태백·정선·평창·인제·원주', title:'동해 · 정선 · 평창 · 인제',
+     summary:'묵호 바다, 소금산 잔도, 자작나무숲, 육백마지기',
+     time:'1박 2일', map:'정선 파크로쉬',
+     spots:[
+      '동해 묵호: 깊고 짙은 색의 바다, 한적한 해변, 시티버스 추천',
+      '삼척: 바다 여행, 여름 후보 / 태백·삼척: 산과 바다 드라이브',
+      '정선: 파크로쉬 숙박, 가을 여행 후보',
+      '평창: 육백마지기, 오대산 자연명상마을',
+      '대관령휴게소: 휴게소에서 내려 겨울산행, 눈 쌓였을 때 평평한 길 4시간 코스',
+      '인제: 자작나무숲(겨울)',
+      '원주: 치악산보다 소금산(잔도·출렁다리·울렁다리)'
+     ],
+     overlap:'데이트 탭에 파크로쉬·오대산 밀브릿지 숙소 메모가 있어요'},
+
+    {id:'t22', region:'강원', area:'강원 계절 메모', title:'강원은 계절로 고르기',
+     summary:'겨울 자작나무숲·겨울 바다 / 여름 삼척 / 가을 정선·설악산',
+     time:'—', map:'인제 자작나무숲',
+     spots:[
+      '겨울: 인제 자작나무숲, 속초·강릉 겨울 바다',
+      '여름: 삼척',
+      '가을: 정선, 설악산'
+     ]},
+
+    /* ---------------- 충청 ---------------- */
+    {id:'t23', region:'충청', area:'충주·제천·단양', title:'충주 · 제천 · 단양',
+     summary:'호수 유람선, 청풍호 케이블카, 단양팔경과 카페산',
+     time:'1박 2일', map:'단양 도담삼봉',
+     spots:[
+      '충주: 수안보온천호텔, 충주호 유람선, 충주중앙탑사적공원, 활옥동굴',
+      '충주: 악어봉, 수주팔봉, 충주댐 겹벚꽃길',
+      '제천·청풍호: 청풍문화재단지, 청풍호반케이블카, 솟대문화공간, 청풍나루',
+      '제천: 의림지, 정방사, 송어회, 호반식당',
+      '단양: 단양팔경(도담삼봉·석문·선암계곡), 방곡 도깨비마을, 이끼터널',
+      '단양: 다리안관광지 카페, 만천하스카이워크, 새한서점, 구경시장 마늘만두',
+      '단양 코스: 소노벨 단양 숙박 → 구경시장 먹거리 → 카페산 전망'
+     ]},
+
+    {id:'t24', region:'충청', area:'천안·청주', title:'천안 벚꽃 드라이브',
+     summary:'봄 북면 벚꽃길 (청주는 추후 추가)',
+     time:'반나절', map:'천안 북면',
+     spots:[
+      '천안: 북면 벚꽃 드라이브',
+      '청주: 구체 장소 추후 추가'
+     ],
+     overlap:'데이트 탭에 천안 여행이 있어요'},
+
+    {id:'t25', region:'충청', area:'태안·서산', title:'태안 · 서산 서해안',
+     summary:'만리포·꽃지 해변, 간월암, 바다 보이는 카페',
+     time:'1박 2일', map:'태안 만리포해수욕장',
+     spots:[
+      '태안: 만리포해수욕장, 산두리해수욕장, 꽃지해수욕장, 운여해변',
+      '태안: 백사장항·꽃게다리, 간월암',
+      '카페: 바다보다카페, 느리게 걷기, 모켄뮤지엄 카페',
+      '서산: 유기방가옥(봄)'
+     ]},
+
+    {id:'t26', region:'충청', area:'아산·당진·예산·보령·서천', title:'아산 · 당진 · 서천',
+     summary:'외암민속마을, 삽교호 드라이브, 국립생태원',
+     time:'1박 2일', map:'아산 외암민속마을',
+     spots:[
+      '아산: 외암민속마을, 영인산 자연휴양림, 현충사, 아산 지중해마을, 시골밥상 마고',
+      '당진: 배·가짬뽕(고기짬뽕), 브리/스크/커피바(빙수), 삽교호 함상공원 산책 또는 방조제 드라이브',
+      '예산: 수덕사 산책과 주변 한식집, 예당호 출렁다리',
+      '보령: 대천해수욕장',
+      '서천: 국립생태원, 국립해양생물자원관, 장항스카이워크, 신성리갈대밭',
+      '서천 판교: 콩국수·수정냉면·도토리묵 (스카이워크는 무서웠음, 식사는 군산과 묶는 것도 추천)'
+     ]},
+
+    {id:'t27', region:'충청', area:'부여·공주', title:'부여 · 공주 사찰과 민박',
+     summary:'무량사·마곡사, 1~2인은 부여 한옥 민박',
+     time:'1박 2일', map:'부여 무량사',
+     spots:[
+      '무량사, 미암사, 고란사, 마곡사',
+      '숙소: 1~2인은 부여 한옥 민박, 가족은 롯데리조트 후보'
+     ]},
+
+    /* ---------------- 전라 ---------------- */
+    {id:'t28', region:'전라', area:'군산', title:'군산 근대 골목',
+     summary:'초원사진관·일본식 가옥, 선유도 노을, 이성당',
+     time:'1박 2일', map:'군산 초원사진관',
+     spots:[
+      '용궁칼국수, 초원사진관, 일본식 가옥, 근대미술관',
+      '선유도 바다 노을, 은파호수공원, 영화타운 맛집',
+      '구옥 느낌 게스트하우스',
+      '이성당, 한일옥, 지린성, 마리서사(독립서점), 월명동 휘겔리'
+     ]},
+
+    {id:'t29', region:'전라', area:'정읍·진안·무주·고창·전주', title:'내장산 · 마이산 · 덕유산',
+     summary:'단풍과 설경, 5~6월 고창 청보리밭',
+     time:'1박 2일', map:'내장산',
+     spots:[
+      '정읍: 내장산 단풍, 구절초(가을)',
+      '진안: 마이산',
+      '무주: 덕유산 설경·겨울 산 여행',
+      '고창: 청보리밭(5~6월)',
+      '전주: 추후 추가'
+     ]},
+
+    {id:'t30', region:'전라', area:'구례·남원', title:'구례 지리산 · 남원',
+     summary:'사성암·노고단·화엄사, 광한루원',
+     time:'1박 2일', map:'구례 화엄사',
+     spots:[
+      '구례: 사성암, 지리산 노고단, 화엄사 (2026.5.2~5.4 여행 기록 페이지 참고)',
+      '남원: 남원시립김병종미술관, 광한루원, 아담원'
+     ],
+     overlap:'데이트 탭에 구례 산수유축제·화엄사 매화가 있어요'},
+
+    {id:'t31', region:'전라', area:'순천·담양·보성·광주', title:'순천 · 담양 · 보성',
+     summary:'와온해변 일몰, 국가정원, 죽녹원, 녹차밭',
+     time:'1박 2일', map:'순천만국가정원',
+     spots:[
+      '순천: 와온해변 일몰, 국가정원',
+      '담양: 죽녹원',
+      '보성: 녹차밭',
+      '광주: 추후 추가'
+     ]},
+
+    /* ---------------- 경상 ---------------- */
+    {id:'t32', region:'경상', area:'경주', title:'경주 한 바퀴',
+     summary:'대릉원·황리단길·동궁과 월지·불국사·감포 바다까지',
+     time:'2박 3일', map:'경주 동궁과 월지',
+     spots:[
+      '대릉원·천마총, 황리단길, 첨성대, 계림, 월정교, 동궁과 월지',
+      '금장대 야경, 불국사, 석굴암, 문무대왕릉',
+      '관성솔밭해변, 양남 주상절리, 감은사지, 감포항, 전촌용굴, 송대말등대',
+      '보문호, 황룡원, 경북천년숲정원',
+      '경주 예술의전당 전시관, 숭문대 미디어아트',
+      '남산 열암곡·신선암·칠불암',
+      '2026.6.21~6.23 여행 기록 페이지 참고'
+     ],
+     overlap:'데이트 탭에 경주 벚꽃 마라톤이 있어요'},
+
+    {id:'t33', region:'경상', area:'청도·안동·청송·영덕·울진', title:'청도 숲체원 · 청송 · 영덕',
+     summary:'운문사→카페 가비→숲체원, 주왕산, 겨울 대게',
+     time:'1박 2일', map:'청도 숲체원',
+     spots:[
+      '청도: 운문사 → 카페 가비 → 청도 숲체원 (숲체원 강추, 주말 6만원 메모)',
+      '안동: 가을 여행 후보',
+      '청송: 주왕산국립공원, 주산지, 얼음골(가을 단풍·겨울 설경)',
+      '영덕·울진: 겨울 대게, 덕구온천'
+     ],
+     overlap:'데이트 탭에 영주·안동·예천 여행이 있어요'},
+
+    {id:'t34', region:'경상', area:'하동·남해·사천·거제', title:'하동 · 남해 · 사천',
+     summary:'차마실 예약, 다랭이마을, 바다 보는 메가박스',
+     time:'1박 2일', map:'하동 화개장터',
+     spots:[
+      '하동: 차마실(예약), 매암제다원, 쌍계사, 화개장터(5~6월 후보)',
+      '남해: 산수유·다랭이마을 유채꽃',
+      '사천: 바다가 보이는 메가박스, 바다케이블카, 실안낙조',
+      '진주: 세부 장소 추후 추가',
+      '거제: 여름 수국'
+     ]},
+
+    {id:'t35', region:'경상', area:'부산', title:'부산 흰여울마을 · 남천동',
+     summary:'바다 마을 산책과 남천동 빵집',
+     time:'1박 2일', map:'부산 흰여울문화마을',
+     spots:[
+      '흰여울마을, 아레아식스',
+      '남천동 빵집: 순쌀나라, 무슈뱅상, 홍옥당, 메트르아티정, 바닷마을과자점'
+     ]},
+
+    {id:'t36', region:'경상', area:'울릉도', title:'울릉도 (여름 후보)',
+     summary:'여름 여행 후보로만 메모되어 있어요',
+     time:'2박 3일', map:'울릉도',
+     spots:['울릉도: 여름 여행 후보']},
+
+    /* ---------------- 제주 ---------------- */
+    {id:'t37', region:'제주', area:'제주도', title:'제주도',
+     summary:'가파도·송악산, 비자림·세화, 한담·협재',
+     time:'2박 3일', map:'제주 협재해수욕장',
+     spots:[
+      '가파도, 송악산 둘레길',
+      '비자림, 세화민속오일시장, 세화해수욕장',
+      '아르떼뮤지엄, 한담해안산책로, 협재해수욕장, 오설록 티스톤',
+      '법원 숙소: 탐라헌',
+      '제주도 상세 여행 기록 페이지 참고'
+     ]},
+
+    /* ---------------- 메모·숙소 ---------------- */
+    {id:'t38', region:'메모', area:'숙소', title:'법원 숙소와 숙소 후보',
+     summary:'전국 법원 숙소 목록, 숙소 후보, 항공권 팁',
+     time:'—', map:'',
+     spots:[
+      '법원 숙소: 탐라헌(제주), 솔가람(강릉), 설악재(속초), 해월당(통영), 가인연수관(순창), 사법역사문화교육관(태안)',
+      '정시 추첨 예약 건은 예약 3일 전까지 취소 가능하다는 메모',
+      '숙소 후보: 속초·고성 델피노(온천), 을왕리 호텔',
+      '숙소 후보: 국립횡성숲체원 3인실 3만원, 부여 한옥 민박(1~2인)·롯데리조트(가족)',
+      '숙소 후보: 단양 소노벨, 평창·정선 육백마지기 + 파크로쉬',
+      '항공권: 최소 출발 60일 전 예약, 화요일 오후에 확인, 쿠키 삭제·시크릿 모드로 수시 확인'
+     ]},
+
+    {id:'t39', region:'메모', area:'드라이브', title:'최애 드라이브 코스',
+     summary:'파주 닭칼국수 → 손탁커피 드립커피',
+     time:'반나절', map:'파주 손탁커피',
+     spots:[
+      '파주 닭칼국수에서 텐더랑 닭칼국수 먹고 → 손탁커피에서 드립커피',
+      '노션 메모: "내 최애코스거든"'
+     ]},
+
+    {id:'t40', region:'메모', area:'버킷리스트', title:'여행 버킷리스트',
+     summary:'둘이서 해보고 싶은 것들',
+     time:'—', map:'',
+     spots:[
+      '양모펠트 서로 만들어주기',
+      '글램핑 가서 불멍하고 폭죽 가지고 놀기',
+      '자전거 타기(뒤에 태우기)',
+      '서로 코디해서 옷 입혀주기',
+      '프라하 가기',
+      '보드 배워보기',
+      '같이 헬스장 근력운동 하기',
+      '따로 책 읽고 같이 랩업하기',
+      '아낌없이 사랑 주기'
+     ]}
+  ];
+
+  var DATE = [
+    /* ---------------- 서울 ---------------- */
+    {id:'d1', region:'서울', area:'종로·북촌·서촌·광화문', title:'궁투어 + 서촌 · 북촌',
+     summary:'덕수궁·서순라길·익선동, 서촌 한옥 골목, 북촌 숲속도서관',
+     time:'반나절~하루', map:'서촌',
+     spots:[
+      '덕수궁 또 가기',
+      '궁투어 + 서순라길',
+      '종로 익선동',
+      '전태일기념관',
+      '광화문 대한민국역사박물관 가볍게 둘러보기 → 5층 옥상 루프탑에서 경복궁·인왕산 전경',
+      '북촌: 과거와 현재가 만나는 동네, 양반이 모여 살던 주택가',
+      '서촌: 전문직 지식인들이 살던 동네',
+      '서촌 코스: 상촌재, 대오서점, 보안1942, 그라운드시소, 서촌 한옥마을, 수성동 계곡',
+      '북촌 코스: 삼청공원 숲속도서관, 정독도서관',
+      '갤러리 투어: 안국 국제갤러리·현대갤러리·금호갤러리·학고재',
+      '서울 미술관·전시: 국립현대미술관, 예술의전당 한가람미술관, 서울시립미술관'
+     ],
+     overlap:'여행 탭에도 같은 동네 장소 목록이 있어요'},
+
+    {id:'d2', region:'서울', area:'양천·용왕산', title:'용왕산 스카이워크 노을 코스',
+     summary:'신목동역 16:30 시작 → 노을 → LED 조명길 야경 (시간표 그대로)',
+     time:'3시간', map:'용왕산 스카이워크',
+     steps:[
+      {t:'16:30~17:00 신목동역 도착·산책 시작', d:'1·2번 출구에서 주택가 길을 따라 용왕산 입구까지 도보 약 10~15분'},
+      {t:'17:00~17:40 용왕산 스카이워크·용왕정', d:'완만한 무장애 경사로 숲길, 지상 최대 10m 공중 데크에서 성산대교·월드컵대교·한강 전망'},
+      {t:'17:40~18:30 숲속카페로 이동', d:'따뜻한 음료와 노을 감상'},
+      {t:'18:30~19:30 LED 조명길·한강 야경 산책', d:'약 390m LED 조명길'}
+     ],
+     note:'겨울엔 해가 빨리 져서 16:00 출발이 안전해요.'},
+
+    {id:'d3', region:'서울', area:'홍대·마포·한강', title:'홍대 · 망원 · 한강',
+     summary:'경의선숲길, 한강 선셋카약, VR, 하늘공원 핑크뮬리',
+     time:'반나절', map:'홍대 경의선숲길',
+     spots:[
+      '홍대 경의선숲길 ~ 땡땡거리',
+      '한강 선셋카약: 서울수상레포츠센터에서 카약 (성인 13,000원으로 기록해 둔 정보)',
+      '하늘공원 핑크뮬리',
+      '홍대 오큘러스에서 비트세이버 VR 체험'
+     ],
+     overlap:'여행 탭에 하늘공원(가을 억새)이 있어요'},
+
+    {id:'d4', region:'서울', area:'용산·한남·해방촌', title:'해방촌 루프탑 · 한남 갤러리',
+     summary:'루프탑에서 한강, 한남동 미술관·편집숍 투어',
+     time:'반나절', map:'해방촌',
+     spots:[
+      '해방촌 루프탑',
+      '해방촌에서 마음에 드는 레스토랑에 들어가 보기(대체로 맛이 보장되어 있다는 메모)',
+      '한남동 미술관·편집숍 투어',
+      '한남동 갤러리: 리만머핀, 페이스, 바톤, 타데우스 로팍, 파운드리'
+     ]},
+
+    {id:'d5', region:'서울', area:'성북·중구·도심', title:'한양도성길 · 인왕산 야간 등산',
+     summary:'북악산·남산·낙산, 인왕산, 윤동주문학관',
+     time:'반나절', map:'인왕산',
+     spots:[
+      '한양도성길 걷기',
+      '북악산·남산·낙산(동쪽) 코스',
+      '인왕산 야간 등산',
+      '인왕산 주변: 윤동주문학관, 더숲초소책방',
+      '채석장(보문)·낙산 쪽 둘러보기',
+      '데이트 아이디어 메모: "서울의 산과 동네 — 북악산·남산·낙산, 인왕산, 북촌·서촌"'
+     ],
+     overlap:'여행 탭에 초소책방 야경 메모가 있어요'},
+
+    {id:'d6', region:'서울', area:'잠실·송파·강동', title:'석촌호수 · 송리단길',
+     summary:'석촌호수 산책 + 송리단길 + 롯데월드타워',
+     time:'반나절', map:'석촌호수',
+     spots:[
+      '석촌호수 + 송리단길 + 롯데월드타워 즐기기',
+      '고덕 평지 산책'
+     ],
+     overlap:'여행 탭에 잠실 롯데월드→석촌호수 코스가 있어요'},
+
+    {id:'d7', region:'서울', area:'강남·관악·신림', title:'신림순대타운 · 관악산',
+     summary:'순대 먹고 도림천 산책, 관악산 후 과천 경마공원',
+     time:'반나절', map:'신림순대타운',
+     spots:[
+      '강남에서 삼성역 쪽으로 중심이 옮겨오는 중이라는 동네 변화 살펴보기',
+      '신림순대타운에서 먹고 도림천 산책',
+      '관악산 등산 후 과천 경마공원'
+     ]},
+
+    {id:'d8', region:'서울', area:'그 외', title:'비 오는 날 · 주류 박람회',
+     summary:'서울 주류 박람회 시음, 실내 배드민턴·탁구',
+     time:'2~3시간', map:'',
+     spots:[
+      '서울 주류 박람회에서 시음하고 근처에서 해장하기',
+      '비 오는 날 실내 배드민턴장 또는 탁구장 가기'
+     ]},
+
+    /* ---------------- 경기·인천 ---------------- */
+    {id:'d9', region:'경기·인천', area:'고양·하남·파주', title:'스포츠몬스터 · 파주 헤이리',
+     summary:'고양·하남 스포츠몬스터, 일산 스파, 헤이리 청음카페',
+     time:'반나절~하루', map:'파주 헤이리',
+     spots:[
+      '고양 스타필드 스포츠 몬스터',
+      '일산 24시간 스파아일랜드(찜질방, 주엽역 근처)',
+      '하남 스타필드 스포츠 몬스터',
+      '파주 헤이리 청음카페',
+      '파주 카메라타, GU vintage shop, 모티프원(숙박)',
+      '파주 뮤지엄헤이',
+      '두물머리·세미원 가기 (5~6월이 가장 예쁨)'
+     ],
+     overlap:'여행 탭에 고양·일산 빵집과 파주 마장호수가 있어요'},
+
+    {id:'d10', region:'경기·인천', area:'여주·이천·양평', title:'여주 · 이천 아울렛',
+     summary:'여주 신세계, 이천 프리미엄 아울렛(도자기 축제 기간)',
+     time:'반나절', map:'여주 신세계프리미엄아울렛',
+     spots:[
+      '여주 신세계 아울렛',
+      '이천 프리미엄 아울렛 (도자기 축제 기간에 함께 가면 좋음)'
+     ],
+     overlap:'여행 탭에 여주 신륵사·세종대왕릉이 있어요'},
+
+    {id:'d11', region:'경기·인천', area:'영종도·송도·차이나타운', title:'영종도 · 송도 · 차이나타운',
+     summary:'힐링해수방, 베토벤하우스, 송도 쇼핑, 차이나타운',
+     time:'하루', map:'영종도',
+     spots:[
+      '영종도 힐링해수방, 베토벤하우스',
+      '송도 쇼핑·구경 데이트',
+      '차이나타운 구경'
+     ],
+     overlap:'여행 탭에 인천 개항장 코스가 자세히 있어요'},
+
+    /* ---------------- 근교·1박 ---------------- */
+    {id:'d12', region:'근교·1박', area:'충청권', title:'천안 · 온양 · 대전 1박',
+     summary:'온양민속박물관, 논산 딸기축제, 대전 1박',
+     time:'1박 2일', map:'온양민속박물관',
+     spots:[
+      '천안 여행',
+      '충남 온양민속박물관',
+      '논산 딸기축제',
+      '대전 1박 여행 (수목원, 미술관 등)'
+     ],
+     overlap:'여행 탭에 천안 벚꽃 드라이브가 있어요'},
+
+    {id:'d13', region:'근교·1박', area:'강원·경북·전라·서해', title:'당일치기에서 1박까지',
+     summary:'춘천·강릉 당일치기, 영주·안동, 구례, 서해 섬 백패킹',
+     time:'당일~1박', map:'춘천',
+     spots:[
+      '춘천 당일치기: 감자빵 먹기 → 닭갈비 → 호수에서 자전거 타기',
+      '강릉 당일치기: 북카페 + 바다',
+      '경북 영주·안동·예천 여행: 한우가 저렴하고 맛있다는 메모, KTX 이동',
+      '구례 산수유축제 + 화엄사 매화 구경',
+      '서해 섬 백패킹: 굴업도, 자월도, 시도 등',
+      '여름 계곡 트레킹: 아침가리'
+     ],
+     overlap:'여행 탭에 춘천·강릉·구례·경주 항목이 있어요'},
+
+    {id:'d14', region:'근교·1박', area:'숙소·휴식', title:'쉬는 여행 (숙소 중심)',
+     summary:'제천 리솜, 설해원, 파크로쉬, 밀브릿지, 찜질방',
+     time:'1박 2일', map:'제천 리솜',
+     spots:[
+      '유유자적 쉬는 여행',
+      '제천 리솜(가을)',
+      '설해원',
+      '파크로쉬',
+      '오대산 밀브릿지(겨울)',
+      '춘천 나무향기 찜질방'
+     ],
+     overlap:'여행 탭에 파크로쉬·오대산 숙소 메모가 있어요'},
+
+    /* ---------------- 테마 ---------------- */
+    {id:'d15', region:'테마', area:'전시·문화·취향', title:'전시 · 문화 · 취향',
+     summary:'최애 영화 같이 보기, 갤러리, 숨은 맛집, 임장',
+     time:'—', map:'',
+     spots:[
+      '최애 영화 같이 보기: 《가타카》',
+      '미술관만 가지 말고 갤러리도, 음악 페스티벌: 서재페, 뷰민라 등',
+      '너네만 아는 숨은 맛집 찾기 (예: 노량진 톰스키친 + 옆 카페)',
+      '예비부부 빙의해서 아파트 보러 다니기: 살고 싶은 동네 임장'
+     ]},
+
+    {id:'d16', region:'테마', area:'먹고 마시기', title:'먹고 마시는 데이트',
+     summary:'칵테일바, 굴보쌈·빈대떡에 막걸리, 어묵에 정종, 방어에 소주',
+     time:'—', map:'',
+     spots:[
+      '칵테일바 가기',
+      '굴보쌈이나 빈대떡에 막걸리',
+      '어묵에 데운 정종',
+      '방어에 소주'
+     ]},
+
+    {id:'d17', region:'테마', area:'스포츠·체험·놀이', title:'몸 쓰는 데이트',
+     summary:'스키·보드, 비수기 캐리비안베이, 비움플레이스 대관, 마라톤',
+     time:'—', map:'',
+     spots:[
+      '스키·보드 타기',
+      '비수기 캐리비안베이 가기 (눈 오는 날 스파가 정말 좋았다는 메모)',
+      '신도림 비움플레이스 대관해서 게임·탁구·다트하기',
+      '지역 마라톤 + 여행: 경주 벚꽃 마라톤, 군산 새만금 마라톤 등'
+     ],
+     overlap:'여행 탭에 경주·군산 여행지가 있어요'},
+
+    {id:'d18', region:'테마', area:'계절·날씨', title:'계절 맞춰 가기',
+     summary:'산수유·매화, 두물머리(5~6월), 핑크뮬리, 눈 오는 날 스파',
+     time:'—', map:'',
+     spots:[
+      '구례 산수유축제와 화엄사 매화 구경',
+      '두물머리·세미원 (5~6월)',
+      '하늘공원 핑크뮬리',
+      '여름 계곡 트레킹',
+      '비 오는 날 실내 배드민턴·탁구',
+      '눈 오는 날 캐리비안베이 스파'
+     ],
+     overlap:'여행 탭에 양평 두물머리·상암 하늘공원이 있어요'},
+
+    /* ---------------- 다녀온 데이트 ---------------- */
+    {id:'d19', region:'다녀옴', area:'데이트 기록', title:'용마산 · 아차산',
+     summary:'2026-11-14 다녀온 데이트 · 산책·등산 · 용마산역, 아차산 전망대',
+     time:'반나절', map:'용마산역',
+     doneAt:'2026-11-14',
+     spots:[
+      '장소: 용마산, 아차산, 용마산역, 아차산 전망대',
+      '데이트 유형: 산책·등산',
+      '노션 `데이트 기록` 데이터베이스에 저장된 기록'
+     ]}
+  ];
+
+  /* ============================================================
+     저장소 (이 기기)
+     ============================================================ */
+  var K_FAV='wk.fav.v1', K_DONE='wk.done.v1', K_CUSTOM='wk.custom.v1';
+
+  function readList(key){
+    try{
+      var raw = localStorage.getItem(key);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function writeList(key, arr){
+    try{ localStorage.setItem(key, JSON.stringify(arr)); }catch(e){}
+  }
+
+  var fav = readList(K_FAV);
+  var done = readList(K_DONE);
+  var custom = readList(K_CUSTOM);
+
+  function has(list, id){ return list.indexOf(id) > -1; }
+  function toggle(list, id){
+    var i = list.indexOf(id);
+    if(i > -1) list.splice(i,1); else list.push(id);
+    return list;
+  }
+
+  /* ============================================================
+     상태
+     ============================================================ */
+  var state = { tab:'travel', region:'전체', q:'', favOnly:false };
+
+  var REGIONS = {
+    travel: ['전체','서울','경기북부','경기 근교','인천','강원','충청','전라','경상','제주','메모'],
+    date:   ['전체','서울','경기·인천','근교·1박','테마','다녀옴']
+  };
+  var NOTES = {
+    travel: '가족끼리, 친구와, 혼자서도 가는 <b>여행지</b>예요. 노션 <b>여행</b> 페이지의 지역별 목록을 그대로 옮겼어요.',
+    date: '둘이 가는 <b>데이트</b> 코스예요. 노션 <b>데이트</b> 페이지와 <b>데이트 기록</b> 데이터베이스 기준이에요.'
+  };
+
+  function allItems(tab){
+    var base = (tab === 'travel') ? TRAVEL : DATE;
+    var mine = custom.filter(function(c){ return c.tab === tab; });
+    return base.concat(mine);
+  }
+  function itemById(id){
+    var all = TRAVEL.concat(DATE).concat(custom);
+    for(var i=0;i<all.length;i++){ if(all[i].id === id) return all[i]; }
+    return null;
+  }
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  var $ = function(id){ return document.getElementById(id); };
+  var listEl = $('list'), chipsEl = $('chips'), segEl = $('seg'),
+      qEl = $('q'), favBtn = $('favOnly'), noteEl = $('tabnote'),
+      footEl = $('pagefoot');
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function enc(t){ return encodeURIComponent(t); }
+
+  function mapLinks(item){
+    if(!item.map) return '';
+    var q = item.map;
+    return '<div class="maplinks">' +
+      '<a href="https://map.kakao.com/?q=' + enc(q) + '" target="_blank" rel="noopener">카카오맵</a>' +
+      '<a href="https://map.naver.com/p/search/' + enc(q) + '" target="_blank" rel="noopener">네이버지도</a>' +
+      '</div>';
+  }
+
+  function cardHTML(item, isCustom){
+    var h = '<article class="card" data-id="' + esc(item.id) + '">';
+    h += '<div class="card-top">';
+    h += '<span class="badge' + (state.tab === 'date' ? ' rose' : '') + '">' + esc(item.region) + '</span>';
+    if(item.time && item.time !== '—') h += '<span class="badge gray">' + esc(item.time) + '</span>';
+    if(item.doneAt) h += '<span class="badge green">' + esc(item.doneAt) + ' 다녀옴</span>';
+    if(item.overlap) h += '<span class="badge amber">🔁 ' + esc(item.overlap) + '</span>';
+    h += '</div>';
+    h += '<h2>' + esc(item.title) + '</h2>';
+    if(item.summary) h += '<p class="sum">' + esc(item.summary) + '</p>';
+
+    if(item.steps && item.steps.length){
+      h += '<ol class="steps">';
+      item.steps.forEach(function(s){
+        h += '<li><b>' + esc(s.t) + '</b>' + esc(s.d) + '</li>';
+      });
+      h += '</ol>';
+    }
+    if(item.spots && item.spots.length){
+      var open = item.spots.length <= 4;
+      h += '<ul class="spots' + (open ? ' open' : '') + '">';
+      item.spots.forEach(function(s){ h += '<li>' + esc(s) + '</li>'; });
+      h += '</ul>';
+      if(!open) h += '<button class="more" type="button" data-more="1">+' + (item.spots.length - 4) + '개 더 보기</button>';
+    }
+    if(item.note) h += '<p class="note">' + esc(item.note) + '</p>';
+
+    h += '<div class="foot">';
+    h += mapLinks(item);
+    if(item.links && item.links.length){
+      h += '<div class="maplinks">';
+      item.links.forEach(function(l){
+        h += '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="marks">';
+    var isFav = has(fav, item.id);
+    var isDone = has(done, item.id);
+    h += '<button class="mark heart' + (isFav ? ' on' : '') + '" type="button" data-fav="1" aria-pressed="' + (isFav ? 'true' : 'false') + '">' + (isFav ? '♥' : '♡') + ' 가보고 싶어요</button>';
+    h += '<button class="mark done' + (isDone ? ' on' : '') + '" type="button" data-done="1" aria-pressed="' + (isDone ? 'true' : 'false') + '">✓ 다녀왔어요</button>';
+    if(isCustom) h += '<button class="del" type="button" data-del="1">삭제</button>';
+    h += '</div></div></article>';
+    return h;
+  }
+
+  function filtered(){
+    var items = allItems(state.tab);
+    var q = state.q.trim().toLowerCase();
+    return items.filter(function(it){
+      if(state.region !== '전체' && it.region !== state.region) return false;
+      if(state.favOnly && !has(fav, it.id)) return false;
+      if(q){
+        var hay = [it.title, it.summary, it.area, it.region, it.map, it.note,
+                   (it.spots || []).join(' '),
+                   (it.steps || []).map(function(s){ return s.t + ' ' + s.d; }).join(' ')
+                  ].join(' ').toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function render(){
+    // 탭 상태
+    Array.prototype.forEach.call(segEl.querySelectorAll('button'), function(b){
+      var on = b.getAttribute('data-tab') === state.tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('cntTravel').textContent = TRAVEL.length + custom.filter(function(c){return c.tab==='travel';}).length;
+    $('cntDate').textContent = DATE.length + custom.filter(function(c){return c.tab==='date';}).length;
+
+    // 칩
+    var chips = REGIONS[state.tab];
+    chipsEl.innerHTML = chips.map(function(r){
+      return '<button class="chip' + (r === state.region ? ' on' : '') + '" type="button" data-region="' + esc(r) + '">' + esc(r) + '</button>';
+    }).join('');
+
+    noteEl.innerHTML = NOTES[state.tab];
+    favBtn.classList.toggle('on', state.favOnly);
+
+    var items = filtered();
+    if(!items.length){
+      listEl.innerHTML = '<div class="empty"><b>' +
+        (state.favOnly ? '찜한 곳이 아직 없어요' : '찾는 곳이 없어요') + '</b>' +
+        (state.favOnly ? '마음에 드는 카드에서 ♡를 눌러 두면 여기 모여요.' : '검색어나 지역 필터를 바꿔 보세요.') +
+        '</div>';
+    }else{
+      var html = '', last = null;
+      items.forEach(function(it){
+        if(state.region === '전체' && it.region !== last){
+          html += '<div class="group">' + esc(it.region) + '</div>';
+          last = it.region;
+        }
+        html += cardHTML(it, !!(it.custom));
+      });
+      listEl.innerHTML = html;
+    }
+
+    // foot
+    footEl.innerHTML = '노션 <a href="https://app.notion.com/p/34bca14be96845108ae82a5c9f44da73" target="_blank" rel="noopener">여행</a>' +
+      ' · <a href="https://app.notion.com/p/3b0b156d283f8086ba42fb47fc68c2b6" target="_blank" rel="noopener">데이트</a>' +
+      ' 페이지에서 2026-12-03에 불러왔어요. 노션에 새로 적은 곳은 여기 아직 안 보일 수 있어요.';
+  }
+
+  /* ============================================================
+     이벤트
+     ============================================================ */
+  segEl.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]');
+    if(!b) return;
+    state.tab = b.getAttribute('data-tab');
+    state.region = '전체';
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  chipsEl.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-region]');
+    if(!b) return;
+    state.region = b.getAttribute('data-region');
+    render();
+  });
+
+  qEl.addEventListener('input', function(){
+    state.q = qEl.value;
+    render();
+  });
+
+  favBtn.addEventListener('click', function(){
+    state.favOnly = !state.favOnly;
+    render();
+  });
+
+  listEl.addEventListener('click', function(e){
+    var card = e.target.closest('.card');
+    if(!card) return;
+    var id = card.getAttribute('data-id');
+
+    if(e.target.closest('[data-more]')){
+      var ul = card.querySelector('.spots');
+      var btn = e.target.closest('[data-more]');
+      var item0 = itemById(id);
+      var total = (item0 && item0.spots) ? item0.spots.length : 0;
+      if(!ul) return;
+      var openNow = ul.classList.toggle('open');
+      btn.textContent = openNow ? '접기' : '+' + Math.max(0, total - 4) + '개 더 보기';
+      return;
+    }
+    if(e.target.closest('[data-fav]')){
+      toggle(fav, id); writeList(K_FAV, fav);
+      var b = e.target.closest('[data-fav]');
+      var on = has(fav, id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = (on ? '♥' : '♡') + ' 가보고 싶어요';
+      toast(on ? '♡ 가보고 싶은 곳에 담았어요' : '찜을 풀었어요');
+      if(state.favOnly) render();
+      return;
+    }
+    if(e.target.closest('[data-done]')){
+      toggle(done, id); writeList(K_DONE, done);
+      var d = e.target.closest('[data-done]');
+      var on2 = has(done, id);
+      d.classList.toggle('on', on2);
+      d.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+      toast(on2 ? '✓ 다녀온 곳으로 표시했어요' : '다녀온 표시를 풀었어요');
+      return;
+    }
+    if(e.target.closest('[data-del]')){
+      var it = itemById(id);
+      if(!it) return;
+      if(!window.confirm('"' + it.title + '"을(를) 이 기기 목록에서 지울까요?')) return;
+      custom = custom.filter(function(c){ return c.id !== id; });
+      writeList(K_CUSTOM, custom);
+      fav = fav.filter(function(f){ return f !== id; }); writeList(K_FAV, fav);
+      done = done.filter(function(f){ return f !== id; }); writeList(K_DONE, done);
+      render();
+      toast('목록에서 지웠어요');
+      return;
+    }
+  });
+
+  /* ---------------- toast ---------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1600);
+  }
+
+  /* ---------------- 직접 추가 ---------------- */
+  var scrim = $('scrim'), sheet = $('sheet'), fTab = $('fTab'), fCat = $('fCat');
+
+  function fillCats(){
+    var t = fTab.value;
+    fCat.innerHTML = REGIONS[t].filter(function(r){ return r !== '전체'; })
+      .map(function(r){ return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
+  }
+  function openSheet(){
+    fTab.value = state.tab;
+    fillCats();
+    if(state.region !== '전체') fCat.value = state.region;
+    scrim.classList.add('on');
+    sheet.classList.add('on');
+    setTimeout(function(){ $('fTitle').focus(); }, 260);
+  }
+  function closeSheet(){
+    scrim.classList.remove('on');
+    sheet.classList.remove('on');
+  }
+
+  $('addBtn').addEventListener('click', openSheet);
+  $('cancelBtn').addEventListener('click', closeSheet);
+  scrim.addEventListener('click', closeSheet);
+  fTab.addEventListener('change', fillCats);
+
+  $('saveBtn').addEventListener('click', function(){
+    var title = $('fTitle').value.trim();
+    if(!title){ toast('이름을 적어 주세요'); $('fTitle').focus(); return; }
+    var item = {
+      id: 'c' + Date.now().toString(36),
+      tab: fTab.value,
+      region: fCat.value || '메모',
+      title: title,
+      summary: $('fMemo').value.trim(),
+      time: '',
+      map: title,
+      spots: [],
+      custom: true
+    };
+    var link = $('fLink').value.trim();
+    if(link){
+      if(!/^https?:\/\//i.test(link)) link = 'https://' + link;
+      item.links = [{label:'링크 열기', url:link}];
+    }
+    custom.push(item);
+    writeList(K_CUSTOM, custom);
+
+    $('fTitle').value = ''; $('fMemo').value = ''; $('fLink').value = '';
+    closeSheet();
+    state.tab = item.tab; state.region = item.region; state.q = ''; state.favOnly = false;
+    qEl.value = '';
+    render();
+    toast('추가했어요');
+  });
+
+  /* 접힌 목록이 있는 카드는 더 보기 버튼 유지 */
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeSheet();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
