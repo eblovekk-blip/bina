@@ -3,7 +3,7 @@
    전략: 네트워크 우선 → 실패할 때만 캐시. 항상 최신 페이지가 뜬다.
    보관함 데이터(Apps Script API 응답)는 캐시하지 않는다 — 사용 체크가 어긋나지 않도록.
    가계부(/bina/)의 서비스워커와는 캐시를 공유하지 않는다(경로가 다르면 서로 관여하지 않음). */
-var CACHE = 'gifticon-app-v9';
+var CACHE = 'gifticon-app-v10';
 var SHELL = [
   './',
   './index.html',

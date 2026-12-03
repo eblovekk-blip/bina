@@ -1688,7 +1688,6 @@ function openShow(id) {
   if (it.image_data) {
     img = '<div class="show-img" id="show-img-box" data-zoom="1">' +
         '<img src="' + esc(it.image_data) + '" alt="기프티콘 사진(바코드)">' +
-        '<span class="show-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>확대</span>' +
       '</div>';
   } else {
     img = '<div class="show-img is-empty"><span class="b-badge">' + brandBadge(it.brand, 20) + '</span>' +
@@ -1782,7 +1781,6 @@ function openDetail(id) {
   var visual = it.image_data
     ? '<div class="detail-visual is-photo" id="detail-photo" data-zoom="1" role="button" tabindex="0" aria-label="기프티콘 사진 크게 보기">' +
         '<img class="big" src="' + esc(it.image_data) + '" alt="기프티콘 이미지(바코드)">' +
-        '<span class="show-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>확대</span>' +
       '</div>' +
       '<p class="detail-zoom-hint">사진을 누르면 전체화면으로 커져요</p>'
     : '<div class="detail-visual"><div class="placeholder"><span class="p-badge">' + brandBadge(it.brand, 18) + '</span></div></div>';
