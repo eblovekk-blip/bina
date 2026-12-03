@@ -628,7 +628,7 @@
     if(state.region !== '전체') parts.push(state.region);
     if(state.kind !== '전체') parts.push(state.kind);
     noteEl.innerHTML = parts.length
-      ? '<b>' + esc(parts.join(' · ')) + '</b>으로 보고 있어요.'
+      ? '<b>' + esc(parts.join(' · ')) + '</b> — 이 조건만 보고 있어요.'
       : '노션 <b>맛집</b> 19곳 · <b>콩국수</b> 5곳에 여행 메모의 식당·카페를 더했어요.';
 
     var items = filtered();
