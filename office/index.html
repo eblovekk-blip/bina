@@ -208,6 +208,22 @@
     font-size:11.8px;font-weight:600;color:#8B9CA8;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  /* 날짜 바꾸기 — 날짜 글자 옆의 작은 달력 아이콘(누르면 날짜 피커) */
+  .date-edit{
+    display:inline-flex;align-items:center;gap:4px;
+    min-width:0;max-width:100%;
+    margin:-4px 0 -4px -4px;padding:4px 5px 4px 4px;
+    border-radius:8px;text-align:left;
+    transition:background .15s ease,color .15s ease;
+  }
+  .date-edit .item-date{min-width:0}
+  .date-edit .cal-ico{flex:0 0 auto;width:12.5px;height:12.5px;color:#AFC2D0;transition:color .15s ease}
+  .date-edit:hover{background:#F2FAFF}
+  .date-edit:hover .item-date{color:#5C6D7B}
+  .date-edit:hover .cal-ico{color:#38BDF8}
+  .date-edit:active{background:var(--sky-soft)}
+  .date-edit:active .item-date{color:var(--sky-deep)}
+  .date-edit:active .cal-ico{color:var(--sky-deep)}
   .status-pill{
     flex:0 0 auto;
     font-size:10.7px;font-weight:800;letter-spacing:-.01em;
@@ -377,6 +393,19 @@
     transition:background .15s ease,color .15s ease,box-shadow .15s ease;
   }
   .cat-chip[aria-pressed="true"]{background:var(--sky-soft);color:var(--sky-deep);box-shadow:inset 0 0 0 1px rgba(14,165,233,.26)}
+  .sheet-sub{
+    margin:-4px 0 10px;font-size:11.6px;font-weight:650;color:#8A9AA8;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .cal-quick{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 2px}
+  .cal-quick .qchip{
+    flex:0 0 auto;padding:8px 11px;border-radius:10px;
+    background:#F5F8FC;color:#728491;
+    font-size:11.4px;font-weight:750;letter-spacing:-.02em;
+    transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  .cal-quick .qchip[aria-pressed="true"]{background:var(--sky-soft);color:var(--sky-deep);box-shadow:inset 0 0 0 1px rgba(14,165,233,.26)}
+  .cal-quick .qchip:active{transform:scale(.97)}
   .sheet .field-row{display:flex;gap:7px;margin-bottom:7px}
   .sheet input,.sheet textarea{
     display:block;width:100%;min-width:0;
@@ -487,6 +516,27 @@
   </div>
 </form>
 
+<div class="sheet-bg" id="dateBg"></div>
+<form class="sheet" id="dateSheet" aria-hidden="true" aria-labelledby="dateSheetTitle" autocomplete="off">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="dateSheetTitle">날짜 바꾸기</h2>
+  <p class="sheet-sub" id="dateSheetSub"></p>
+  <div class="field-row">
+    <input id="datePick" type="date" aria-label="날짜 (비우면 상시)">
+  </div>
+  <div class="cal-quick" id="calQuick" role="group" aria-label="빠른 날짜">
+    <button class="qchip" type="button" data-off="0">오늘</button>
+    <button class="qchip" type="button" data-off="1">내일</button>
+    <button class="qchip" type="button" data-off="2">모레</button>
+    <button class="qchip" type="button" data-off="7">일주일 뒤</button>
+    <button class="qchip" type="button" data-off="none">상시(날짜 없음)</button>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-ghost" id="dateCancel" type="button">취소</button>
+    <button class="btn-primary" id="dateSubmit" type="submit">저장</button>
+  </div>
+</form>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -552,12 +602,15 @@
   }
 
   // 화면에 보이는 배지. targetDate가 없으면 ITEMS의 status 그대로.
+  // 대기(todo) 항목은 무얼 기다리는지가 배지라서, 날짜를 골라도 그 글자를 그대로 둔다
+  // (날짜는 묶음 순서에만 쓰인다). 일정·기록 항목만 상대 날짜를 배지로 쓴다.
   function statusOf(item) {
+    if (item.cat === "todo") return item.status || (item.targetDate && relLabel(item.targetDate)) || "";
     return (item.targetDate && relLabel(item.targetDate)) || item.status;
   }
 
   function toneOf(item) {
-    if (item.targetDate && relLabel(item.targetDate) === "오늘") return "today";
+    if (item.cat !== "todo" && item.targetDate && relLabel(item.targetDate) === "오늘") return "today";
     return item.tone;
   }
 
@@ -905,6 +958,25 @@
   var RESTORED = loadRestored();
   var restoreOpen = false;
 
+  /* 사용자가 달력 아이콘으로 고친 날짜 중 아직 시트에 못 올린 것 (id → status·date·targetDate)
+     연결되기 전에도 화면은 바로 바뀌고, 시트를 읽을 때 이 값으로 다시 덮어써서 되돌아가지 않는다. */
+  var EDITS_KEY = "pitja.office.dateEdits.v1";
+
+  function loadEdits() {
+    try {
+      var raw = localStorage.getItem(EDITS_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveEdits() {
+    try { localStorage.setItem(EDITS_KEY, JSON.stringify(EDITS)); } catch (e) {}
+  }
+
+  var EDITS = loadEdits();
+
   function isDismissed(item) {
     return Object.prototype.hasOwnProperty.call(DISMISSED, sigOf(item));
   }
@@ -1044,6 +1116,21 @@
     });
   }
 
+  /* 날짜 글자 + 작은 달력 아이콘. 문을 누르면 날짜 피커가 열린다.
+     실손처럼 여러 건을 묶은 카드(members)는 건별 날짜가 달라서 아이콘 없이 글자만 보여 준다. */
+  function dateEditHtml(item) {
+    var label = item.date || "상시";
+    if (item.members) return '<span class="item-date">' + esc(label) + "</span>";
+    return '<button class="date-edit" type="button" data-date-for="' + esc(item.id) + '" ' +
+      'aria-label="' + esc("날짜 바꾸기 · " + label) + '" title="날짜 바꾸기">' +
+      '<span class="item-date">' + esc(label) + "</span>" +
+      '<svg class="cal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="3.4" y="4.9" width="17.2" height="16" rx="3.4"></rect>' +
+      '<path d="M8.1 2.8v3.7M15.9 2.8v3.7M3.4 10.1h17.2"></path></svg>' +
+      "</button>";
+  }
+
   function renderItem(item) {
     var wrap = document.createElement("article");
     wrap.className = "item";
@@ -1066,7 +1153,7 @@
         "</div>" +
         '<div class="item-meta">' +
           '<span class="status-pill s-' + toneOf(item) + '">' + esc(statusOf(item)) + "</span>" +
-          '<span class="item-date">' + esc(item.date) + "</span>" +
+          dateEditHtml(item) +
         "</div>" +
       "</div>" +
       '<span class="chev" aria-hidden="true">⌄</span>' +
@@ -1092,11 +1179,11 @@
     detail.innerHTML = inner;
 
     head.addEventListener("click", function (e) {
-      if (e.target.closest("a") || e.target.closest(".tick")) return; // 링크·체크 버튼은 그대로
+      if (e.target.closest("a") || e.target.closest(".tick") || e.target.closest(".date-edit")) return; // 링크·체크·날짜 버튼은 그대로
       toggle(item.id);
     });
     head.addEventListener("keydown", function (e) {
-      if (e.target.closest(".tick")) return;
+      if (e.target.closest(".tick") || e.target.closest(".date-edit")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggle(item.id);
@@ -1109,6 +1196,16 @@
         e.preventDefault();
         e.stopPropagation();
         dismiss(item);
+      });
+    }
+
+    // 날짜 옆 달력 아이콘 — 아코디언과 겹치지 않게 여기서 멈추고 피커를 연다
+    var dateBtn = $(".date-edit", head);
+    if (dateBtn) {
+      dateBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDateSheet(item);
       });
     }
 
@@ -1716,6 +1813,16 @@
       .filter(function (it) { return it && it.id && it.title && !onSheet[it.id]; });
     if (extra.length) parsed = extra.concat(parsed);
 
+    // 아직 시트에 못 올린 날짜 수정은 시트 값 위에 다시 덮어써 되돌아가지 않게 한다
+    parsed.forEach(function (it) {
+      var e = EDITS[it.id];
+      if (!e) return;
+      it.status = e.status || "";
+      it.date = e.date || "";
+      it.targetDate = e.targetDate || "";
+      it.updatedAt = e.updatedAt || it.updatedAt;
+    });
+
     if (JSON.stringify(parsed) === JSON.stringify(ITEMS)) return false;
     ITEMS = parsed;
     saveItemsCache(ITEMS);
@@ -1846,8 +1953,8 @@
   function gsRunSync(attempt) {
     return gsEnsureToken().then(function (ok) {
       if (!ok) return { ok: false, needLogin: true };
-      // 연결 전에 화면에만 넣어 둔 항목을 먼저 시트로 올린다
-      return gsFlushPending().then(function () { return gsReadBoth(); }).then(function (data) {
+      // 연결 전에 화면에만 넣어 둔 항목을 먼저 시트로 올리고, 기다리던 날짜 수정도 같이 올린다
+      return gsFlushPending().then(function () { return gsFlushEdits(); }).then(function () { return gsReadBoth(); }).then(function (data) {
         // 지운 항목 범위를 실제로 받았을 때만 병합한다(빠졌는데 병합하면 시트에 같은 줄이 또 붙는다)
         var res = data.hasDismissed ? gsMerge(data.dismissed)
           : { changes: [], localChanged: false, hasHeader: true };
@@ -2182,6 +2289,234 @@
     });
   })();
 
+  /* =========================================================
+     날짜 바꾸기 — 항목 카드의 작은 달력 아이콘
+       · 누르면 바텀시트에서 날짜를 고르거나 비운다(상시).
+       · 화면(ITEMS·localStorage)은 바로 바뀌고 묶음·상대 날짜 배지가 다시 계산된다.
+       · office_items의 그 행 F(status)·G(date)·J(updated_at)·K(target_date)를 고친다.
+         연결 전에는 이 기기에 큐로 남겨 두고(EDITS) 다음 연결 때 올린다.
+     ========================================================= */
+  var editingId = "";
+  var dateEls = null;
+  var dateDirty = false;   // 사용자가 날짜를 직접 고른 뒤에만 저장한다(그냥 열고 누르면 그대로)
+
+  function dateDom() {
+    if (dateEls) return dateEls;
+    dateEls = {
+      bg: $("#dateBg"), sheet: $("#dateSheet"),
+      sub: $("#dateSheetSub"), pick: $("#datePick"), quick: $("#calQuick")
+    };
+    return dateEls;
+  }
+
+  /* 2026-12-05 → 12/5 (금) */
+  function ymdShort(ymd) {
+    var d = parseYmd(ymd);
+    if (!d) return "";
+    return (d.getMonth() + 1) + "/" + d.getDate() + " (" + "일월화수목금토".charAt(d.getDay()) + ")";
+  }
+
+  /* 기존 날짜에 시간이 하나만 적혀 있으면 그 시간(과 바로 뒤 한 단어)은 그대로 따라간다.
+     (예: "오늘 19:30" → "12/5 (금) 19:30", "12/18 09:30 알림" → "12/5 (금) 09:30 알림")
+     여러 개거나 매일 루틴이면 붙이지 않는다. */
+  function timeSuffixOf(item) {
+    if (String(item.status || "") === "매일") return "";
+    var s = String(item.date || "");
+    var m = s.match(/\d{1,2}:\d{2}/g);
+    if (!m || m.length !== 1) return "";
+    var tail = s.slice(s.search(/\d{1,2}:\d{2}/) + m[0].length).trim();
+    if (/\d/.test(tail) || tail.length > 8) tail = "";
+    return " " + m[0] + (tail ? " " + tail : "");
+  }
+
+  function dateFieldsOf(item, ymd) {
+    var keepStatus = item.cat === "todo" && item.status && item.status !== "상시" && item.status !== "매일";
+    var status, date, tone;
+    if (ymd) {
+      date = ymdShort(ymd) + timeSuffixOf(item);
+      status = relLabel(ymd) || (item.cat === "todo" ? item.status : "예정");
+      tone = ymd === todayYmd() ? "today" : (item.tone === "today" ? "plan" : item.tone);
+    } else {
+      date = "상시";
+      status = "상시";
+      tone = item.tone === "today" ? "plan" : item.tone;
+    }
+    if (keepStatus && ymd) status = item.status;   // 대기 계열은 무엇을 기다리는지 그대로
+    return { status: status, date: date, tone: tone, targetDate: ymd };
+  }
+
+  function markQuick() {
+    var d = dateDom();
+    if (!d.quick) return;
+    var v = String(d.pick.value || "");
+    Array.prototype.forEach.call(d.quick.querySelectorAll(".qchip"), function (b) {
+      var off = b.getAttribute("data-off");
+      var hit = off === "none" ? !v : (!!v && quickYmd(off) === v);
+      b.setAttribute("aria-pressed", String(!!hit));
+    });
+  }
+
+  function quickYmd(off) {
+    var d = ymdOf(new Date());
+    d.setDate(d.getDate() + Number(off || 0));
+    return d.getFullYear() + "-" + gsPad2(d.getMonth() + 1) + "-" + gsPad2(d.getDate());
+  }
+
+  function openDateSheet(item) {
+    var d = dateDom();
+    if (!d.sheet || !item) return;
+    editingId = item.id;
+    dateDirty = false;
+    d.sub.textContent = item.title;
+    d.pick.value = item.targetDate || "";
+    markQuick();
+    d.bg.classList.add("on");
+    d.sheet.classList.add("on");
+    d.sheet.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDateSheet() {
+    var d = dateDom();
+    if (!d.sheet) return;
+    d.sheet.classList.remove("on");
+    d.bg.classList.remove("on");
+    d.sheet.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    editingId = "";
+  }
+
+  function submitDate(e) {
+    if (e) e.preventDefault();
+    var d = dateDom();
+    var v = String(d.pick.value || "").trim();
+    if (v && !parseYmd(v)) v = "";
+    var id = editingId;
+    var item = null;
+    ITEMS.forEach(function (it) { if (it.id === id) item = it; });
+    closeDateSheet();
+    if (!item) return;
+    if (!dateDirty && (item.targetDate || "") === v) { showToast("날짜는 그대로예요"); return; }
+    applyItemDate(item, v);
+  }
+
+  function applyItemDate(item, ymd) {
+    var f = dateFieldsOf(item, ymd);
+    item.status = f.status;
+    item.date = f.date;
+    item.tone = f.tone;
+    item.targetDate = f.targetDate;
+    item.updatedAt = new Date().toISOString();
+    saveItemsCache(ITEMS);
+
+    if (PENDING[item.id]) {
+      // 아직 시트에 못 올린 항목은 대기 항목 자체를 고쳐 두면 연결 때 이 값으로 올라간다
+      PENDING[item.id] = item;
+      savePending();
+    } else {
+      EDITS[item.id] = {
+        status: item.status, date: item.date, targetDate: item.targetDate,
+        updatedAt: item.updatedAt, ts: Date.now()
+      };
+      saveEdits();
+    }
+
+    refreshAll();
+
+    // 날짜에 따라 묶음이 바뀌었을 수 있으니 그 항목으로 따라가 펼쳐 둔다
+    var el = document.getElementById(item.id);
+    if (el) {
+      var top = el.getBoundingClientRect().top + window.scrollY - 96;
+      try { window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (e) {}
+      toggle(item.id, true);
+    }
+
+    showToast(ymd ? "날짜를 " + ymdShort(ymd) + "로 바꿨어요" : "날짜를 비웠어요 · 상시");
+    pushItemDate();
+  }
+
+  /* 고친 날짜를 시트 행에 반영한다. 연결이 안 됐으면 큐에 남겨 두고 다음 연결 때 다시 시도한다. */
+  function pushItemDate() {
+    gsEnsureToken().then(function (ok) {
+      if (!ok) { gsRender(); return; }
+      gsFlushEdits().then(function (n) {
+        if (n > 0) {
+          showToast("시트에도 저장했어요");
+          gsQueueSync(700);
+        }
+      }).catch(function (err) {
+        gs.lastError = gsErrText(err);
+        gsRender();
+      });
+    });
+  }
+
+  /* 기다리는 수정을 시트에 올린다. 시트에 그 id가 없으면 큐에 그대로 둔다. */
+  function gsFlushEdits() {
+    var ids = Object.keys(EDITS);
+    if (!ids.length) return Promise.resolve(0);
+    if (!gsHasToken()) return Promise.resolve(0);
+    var url = gsApiUrl("/values/" + gsRange(ITEMS_TAB + "!" + ITEMS_TAB_RANGE) +
+      "?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE");
+    return gsApiFetch(url, { method: "GET" }).then(function (data) {
+      var rows = (data && data.values) || [];
+      var at = {};
+      rows.forEach(function (row, i) {
+        var id = gsText(row && row[0]);
+        if (id && !at[id]) at[id] = { row: i + 1, cells: row };
+      });
+      var dataOut = [], done = [];
+      ids.forEach(function (id) {
+        var hit = at[id];
+        if (!hit) return;                          // 이 시트에 없는 항목은 다음 연결 때
+        var e = EDITS[id];
+        var r = hit.row;
+        var curStatus = gsText(hit.cells[5]);
+        var curDate = gsText(hit.cells[6]);
+        var curTarget = gsParseTarget(hit.cells[10]);
+        if (gsText(e.status) !== curStatus) dataOut.push({ range: ITEMS_TAB + "!F" + r, values: [[gsText(e.status)]] });
+        if (gsText(e.date) !== curDate) dataOut.push({ range: ITEMS_TAB + "!G" + r, values: [[gsText(e.date)]] });
+        dataOut.push({ range: ITEMS_TAB + "!J" + r, values: [[gsText(e.updatedAt)]] });
+        if (gsText(e.targetDate) !== curTarget) dataOut.push({ range: ITEMS_TAB + "!K" + r, values: [[gsText(e.targetDate)]] });
+        done.push(id);
+      });
+      if (!dataOut.length) {
+        done.forEach(function (id) { delete EDITS[id]; });
+        if (done.length) saveEdits();
+        return 0;
+      }
+      return gsApiFetch(gsApiUrl("/values:batchUpdate"), {
+        method: "POST",
+        body: JSON.stringify({ valueInputOption: "RAW", data: dataOut })
+      }).then(function () {
+        done.forEach(function (id) { delete EDITS[id]; });
+        saveEdits();
+        return done.length;
+      });
+    });
+  }
+
+  (function bindDate() {
+    var d = dateDom();
+    if (!d.sheet) return;
+    d.bg.addEventListener("click", closeDateSheet);
+    $("#dateCancel").addEventListener("click", closeDateSheet);
+    d.sheet.addEventListener("submit", submitDate);
+    d.pick.addEventListener("input", function () { dateDirty = true; markQuick(); });
+    d.pick.addEventListener("change", function () { dateDirty = true; markQuick(); });
+    Array.prototype.forEach.call(d.quick.querySelectorAll(".qchip"), function (b) {
+      b.addEventListener("click", function () {
+        var off = b.getAttribute("data-off");
+        d.pick.value = off === "none" ? "" : quickYmd(off);
+        dateDirty = true;
+        markQuick();
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && d.sheet.classList.contains("on")) closeDateSheet();
+    });
+  })();
+
   /* ---------- init ---------- */
   renderTabs();
   renderSections();
@@ -2270,6 +2605,16 @@
     restored: function () { return RESTORED; },
     openAdd: openAddSheet,
     closeAdd: closeAddSheet,
+    openDate: openDateSheet,
+    closeDate: closeDateSheet,
+    setDate: function (id, ymd) {
+      var it = null;
+      ITEMS.forEach(function (x) { if (x.id === id) it = x; });
+      if (it) applyItemDate(it, ymd || "");
+      return it;
+    },
+    dateFields: dateFieldsOf,
+    edits: function () { return EDITS; },
     rowValues: itemRowValues,
     appendItems: gsAppendItems,
     pending: function () { return PENDING; }
@@ -2282,7 +2627,7 @@
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js', { scope: '/bina/office/' }).catch(function (err) {
+      navigator.serviceWorker.register('./sw.js', { scope: '/office/' }).catch(function (err) {
         console.warn('service worker 등록 실패', err);
       });
     });
