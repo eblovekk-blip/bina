@@ -195,7 +195,8 @@
   .meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
   /* 날짜 | 금액 사이 얇은 세로 구분선 */
   .meta-div{width:1px;height:11px;flex:0 0 auto;background:rgba(123,135,156,.38);margin:0 1px}
-  .card-actions{display:flex;align-items:center;gap:6px;margin-top:13px;position:relative;z-index:1}
+  /* 버튼은 카드 하단 오른쪽에 — 엄지로 누르기 편하게 (잔액 사용이 있으면 잔액 사용 왼쪽·사용하기 오른쪽) */
+  .card-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:13px;position:relative;z-index:1}
   .act{height:34px;border-radius:var(--r-pill);padding:0 12px;font-size:14px;font-weight:600;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0;transition:background .16s ease,transform .1s ease}
   .act:active{transform:scale(.985)}
   .act svg{width:14px;height:14px;flex:0 0 auto}
@@ -287,6 +288,7 @@
   /* 사용하기(바코드 크게 보기) — 이미지 최대 56vh, 탭하면 전체화면 */
   #sheet-show{max-height:96vh}
   #sheet-show .sheet-body{padding:8px 8px calc(14px + env(safe-area-inset-bottom))}
+  #show-foot .btn svg{width:18px;height:18px;flex:0 0 auto}
   .show-lead{margin:6px 4px 10px}
   .show-lead .b{font-size:12.5px;color:var(--muted);letter-spacing:-.02em;font-weight:400}
   .show-lead .t{font-size:16.5px;font-weight:600;color:var(--ink);letter-spacing:-.03em;margin-top:2px;line-height:1.3}
@@ -676,6 +678,7 @@
     <button class="sheet-x" data-close="sheet-show" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
   </div>
   <div class="sheet-body" id="show-body"></div>
+  <div class="sheet-foot" id="show-foot" hidden></div>
 </section>
 
 <!-- 전체화면 원본 뷰어 -->
@@ -1405,6 +1408,7 @@ function thumbHTML(item) {
 }
 
 var ICON_BARCODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5v14M8 5v14M12 5v10M16 5v14M20 5v10"/></svg>';
+var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.4l4.5 4.5L19 7.4"/></svg>';
 
 function amountText(it) {
   var hasAmount = num(it.amount) > 0;
@@ -1437,7 +1441,7 @@ function cardHTML(it) {
     meta += '<span class="dday over">기한 지남</span>';
   }
 
-  /* 하단 버튼: 사용하기 (+ 금액권이면 잔액 사용). 사용 완료는 우측 상단 작은 ✓ + 하단 삭제 */
+  /* 하단 버튼: 잔액 사용(금액권) 왼쪽 · 사용하기 오른쪽. 사용 완료는 바코드 화면 안에서 처리 */
   var actions;
   if (used) {
     actions = '<div class="card-actions">' +
@@ -1446,8 +1450,8 @@ function cardHTML(it) {
       '</div>';
   } else {
     actions = '<div class="card-actions">' +
-      '<button class="act act-show" data-show="' + esc(it.id) + '">' + ICON_BARCODE + '사용하기</button>' +
       (hasAmount && balNow > 0 ? '<button class="act act-bal" data-bal="' + esc(it.id) + '">잔액 사용</button>' : '') +
+      '<button class="act act-show" data-show="' + esc(it.id) + '">' + ICON_BARCODE + '사용하기</button>' +
       '</div>';
   }
 
@@ -1460,10 +1464,9 @@ function cardHTML(it) {
         '<div class="title">' + esc(it.title || '상품명 없음') + '</div>' +
         '<div class="meta">' + meta + '</div>' +
       '</div>' +
-      '<button class="chk' + (used ? ' is-on' : '') + '" data-toggle="' + esc(it.id) + '" aria-label="' +
-        (used ? '사용 완료 취소' : '사용 완료 체크') + '" title="' + (used ? '되돌리기' : '사용 완료') + '">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.4l4.5 4.5L19 7.4"/></svg>' +
-      '</button>' +
+      (used
+        ? '<button class="chk is-on" data-toggle="' + esc(it.id) + '" aria-label="사용 완료 취소" title="되돌리기">' + ICON_CHECK + '</button>'
+        : '') +
     '</div>' +
     actions +
   '</div>';
@@ -1667,6 +1670,7 @@ function persist(opts) {
 function openShow(id) {
   var it = state.items.find(function (x) { return x.id === id; });
   if (!it) return;
+  var used = it.status === 'used';
 
   var img;
   if (it.image_data) {
@@ -1701,6 +1705,25 @@ function openShow(id) {
 
   var zoomBox = $('#show-img-box');
   if (zoomBox) zoomBox.onclick = function () { openLightbox(it.image_data); };
+
+  /* 바코드 화면 하단: 사용 완료 처리 (금액권이면 잔액 사용도 함께) */
+  var hasAmount = num(it.amount) > 0;
+  var balNow = num(it.balance);
+  var foot = [];
+  if (!used) {
+    if (hasAmount && balNow > 0) foot.push('<button class="btn btn-soft" id="btn-show-bal" style="flex:0 0 38%">잔액 사용</button>');
+    foot.push('<button class="btn btn-primary" id="btn-show-done" style="flex:1">' + ICON_CHECK + '사용 완료 처리</button>');
+  }
+  var footBox = $('#show-foot');
+  footBox.innerHTML = foot.join('');
+  footBox.hidden = !foot.length;
+  var balBtn = $('#btn-show-bal');
+  if (balBtn) balBtn.onclick = function () { closeSheet('sheet-show'); openUse(it.id); };
+  var doneBtn = $('#btn-show-done');
+  if (doneBtn) doneBtn.onclick = function () {
+    closeSheet('sheet-show');
+    onCheckTap(it.id);       // 누가 사용했는지 선택 → 기존 사용 완료 흐름으로 이어진다
+  };
 
   openSheet('sheet-show');
   $('#sheet-show .sheet-body').scrollTop = 0;
@@ -2838,10 +2861,10 @@ function showOffline(silent) {
 
 boot();
 
-/* 홈 화면 앱(PWA) 설치용 서비스워커 — /bina/gifticon/ 범위에서만 동작 */
+/* 홈 화면 앱(PWA) 설치용 서비스워커 — /gifticon/ 범위에서만 동작 */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js', { scope: '/bina/gifticon/' }).catch(function () {});
+    navigator.serviceWorker.register('./sw.js', { scope: '/gifticon/' }).catch(function () {});
   });
 }
 </script>
