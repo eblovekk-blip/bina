@@ -128,12 +128,12 @@
   .brand-mark{width:42px;height:42px;border-radius:13px;background:var(--blue-soft);display:grid;place-items:center;flex:0 0 auto}
   .brand-mark svg{width:23px;height:23px}
   .brand-txt{min-width:0}
-  .brand-txt h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.04em;line-height:1.15;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .brand-txt p{margin:2px 0 0;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt h1{margin:0;font-size:23px;font-weight:600;letter-spacing:-.04em;line-height:1.15;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt p{margin:2px 0 0;font-size:13.5px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
   .icon-btn{width:40px;height:40px;border-radius:13px;background:var(--card);border:1px solid var(--hair);display:grid;place-items:center;color:var(--muted);box-shadow:0 1px 2px rgba(45,62,94,.04)}
   .icon-btn svg{width:19px;height:19px}
-  .mode-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink);background:var(--blue-soft);border:1px solid transparent;border-radius:999px;padding:7px 12px}
+  .mode-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink);background:var(--blue-soft);border:1px solid transparent;border-radius:999px;padding:7px 12px}
   .mode-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
   .mode-chip.demo{color:var(--ink);background:var(--blue-soft);border-color:transparent}
   .mode-chip.demo .dot{background:var(--blue)}
@@ -146,24 +146,24 @@
   .sum-cell{text-align:center;position:relative;z-index:1;padding:0 5px}
   .sum-cell:last-child{padding-right:44px}
   .sum-cell + .sum-cell::before{content:"";position:absolute;left:0;top:16%;height:68%;width:1px;background:rgba(123,135,156,.26)}
-  .sum-label{font-size:13.5px;font-weight:500;color:#5E6B84;letter-spacing:-.015em}
-  .sum-value{margin-top:7px;font-size:22px;font-weight:600;letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+  .sum-label{font-size:14.5px;font-weight:500;color:#5E6B84;letter-spacing:-.015em}
+  .sum-value{margin-top:7px;font-size:24px;font-weight:600;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.12;white-space:nowrap}
   .sum-value.urgent{color:var(--red)}
-  .sum-value small{font-size:13.5px;font-weight:500;margin-left:2px;color:#5E6B84}
+  .sum-value small{font-size:14px;font-weight:500;margin-left:2px;color:#5E6B84}
   .sum-value.urgent small{color:var(--red);opacity:.85}
 
   .filterbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
   .seg{display:flex;gap:3px;background:var(--card);border:1px solid var(--hair);border-radius:999px;padding:4px;flex:1}
-  .seg button{flex:1 1 0;min-width:0;padding:10px 6px;border-radius:999px;font-size:15px;font-weight:500;color:var(--muted);letter-spacing:-.025em;white-space:nowrap;transition:background .16s,color .16s}
-  .seg button .n{font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+  .seg button{flex:1 1 0;min-width:0;padding:11px 6px;border-radius:999px;font-size:16px;font-weight:500;color:var(--muted);letter-spacing:-.025em;white-space:nowrap;transition:background .16s,color .16s}
+  .seg button .n{font-size:13.5px;font-weight:500;color:var(--muted);margin-left:4px}
   .seg button[aria-selected="true"]{background:var(--blue);color:#FFFFFF;font-weight:600}
   .seg button[aria-selected="true"] .n{color:#FFFFFF;opacity:.82}
 
   /* 분류 칩 — 커피 / 편의점 / 기타 (사용 상태 탭과 구분되게 옅은 파랑으로) */
   .catbar{display:flex;flex-wrap:wrap;gap:7px;margin:-2px 0 11px;padding:0}
-  .cchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 15px;border-radius:999px;background:var(--card);border:1px solid var(--hair);font-size:15.5px;font-weight:500;color:var(--muted);letter-spacing:-.025em;white-space:nowrap;transition:background .16s,color .16s,border-color .16s}
-  .cchip .cico{font-size:15.5px;line-height:1;margin-top:-1px}
-  .cchip .cnum{font-size:13px;font-weight:600;color:var(--muted);opacity:.9;font-variant-numeric:tabular-nums}
+  .cchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 15px;border-radius:999px;background:var(--card);border:1px solid var(--hair);font-size:16.5px;font-weight:500;color:var(--muted);letter-spacing:-.025em;white-space:nowrap;transition:background .16s,color .16s,border-color .16s}
+  .cchip .cico{font-size:16.5px;line-height:1;margin-top:-1px}
+  .cchip .cnum{font-size:13.5px;font-weight:600;color:var(--muted);opacity:.9;font-variant-numeric:tabular-nums}
   .cchip[aria-pressed="true"]{background:var(--blue-soft);border-color:rgba(91,132,238,.38);color:var(--ink);font-weight:600}
   .cchip[aria-pressed="true"] .cnum{color:var(--blue-deep);opacity:1}
   .cchip:active{transform:scale(.98)}
@@ -171,69 +171,70 @@
   .searchrow{display:flex;gap:8px;margin-bottom:12px}
   .search{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-pill);padding:0 15px;height:46px}
   .search svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
-  .search input{flex:1;border:0;outline:0;background:transparent;font-size:15px;font-weight:400;letter-spacing:-.02em;min-width:0}
+  .search input{flex:1;border:0;outline:0;background:transparent;font-size:15.5px;font-weight:400;letter-spacing:-.02em;min-width:0}
   .search input::placeholder{color:var(--muted);font-weight:400}
   .search .clr{width:26px;height:26px;border-radius:50%;background:var(--soft);display:none;place-items:center;color:var(--ink-2);flex:0 0 auto}
   .search.has-text .clr{display:grid}
   .sortbox{position:relative;flex:0 0 auto;max-width:56%}
-  .sortbox select{appearance:none;-webkit-appearance:none;height:46px;max-width:100%;border:1px solid var(--hair);outline:0;background:var(--card);border-radius:var(--r-pill);padding:0 32px 0 15px;font-size:13px;font-weight:500;color:var(--ink);letter-spacing:-.03em}
+  .sortbox select{appearance:none;-webkit-appearance:none;height:46px;max-width:100%;border:1px solid var(--hair);outline:0;background:var(--card);border-radius:var(--r-pill);padding:0 32px 0 15px;font-size:13.5px;font-weight:500;color:var(--ink);letter-spacing:-.03em}
   .sortbox::after{content:"";position:absolute;right:14px;top:19px;width:7px;height:7px;border-right:1.6px solid var(--ink-2);border-bottom:1.6px solid var(--ink-2);transform:rotate(45deg);pointer-events:none}
 
   .list{display:flex;flex-direction:column;gap:8px}
   /* 컴팩트 카드: [로고][브랜드·상품명·만료일][사용하기] 한 줄 — 버튼을 오른쪽에 세워 카드 높이를 줄인다 */
-  .card{background:var(--card);border:1px solid rgba(123,135,156,.16);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;padding:12px 13px;position:relative;overflow:hidden;transition:box-shadow .16s ease,transform .1s ease}
+  .card{background:var(--card);border:1px solid rgba(123,135,156,.16);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:13px 12px;position:relative;overflow:hidden;transition:box-shadow .16s ease,transform .1s ease}
   .card:active{transform:scale(.996)}
   .card.is-used{background:#FAFBFE;border-color:rgba(123,135,156,.14);box-shadow:none}
   .card.is-used .title,.card.is-used .brand{color:var(--muted)}
   .card.is-used .thumb{filter:grayscale(.55);opacity:.62}
-  .thumb{width:44px;height:44px;border-radius:13px;flex:0 0 auto;overflow:hidden;background:var(--soft);display:block;position:relative;box-shadow:0 1px 2px rgba(30,37,54,.10)}
+  .thumb{width:46px;height:46px;border-radius:13px;flex:0 0 auto;overflow:hidden;background:var(--soft);display:block;position:relative;box-shadow:0 1px 2px rgba(30,37,54,.10)}
   .thumb svg{width:100%;height:100%;display:block}
   .thumb .logo-ring{position:absolute;inset:0;border-radius:13px;box-shadow:inset 0 0 0 1px rgba(30,37,54,.07);pointer-events:none}
   .card-body{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;text-align:left}
   .card-txt{flex:1;min-width:0}
-  .brand{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .title{margin:3px 0 0;font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.038em;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
+  .brand{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title{margin:4px 0 0;font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.038em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
   /* 날짜·금액은 스페이스로만 나눔 — 좁은 폭에서 줄바뀜 때 | 가 남지 않게 */
   .meta{display:flex;align-items:center;gap:3px 7px;margin-top:6px;flex-wrap:wrap}
-  /* 버튼 칸: 카드 오른쪽 세로 한 줄. 금액권이면 [사용하기] 위 · [잔액 사용] 아래로 작게 쌓는다 */
-  .card-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;width:86px;min-width:0;position:relative;z-index:1}
+  /* 버튼 칸: 카드 오른쪽 한 줄. 사용 가능 카드는 [✓] 하나만(누르면 바코드 화면),
+     사용 완료 카드만 [✓ 되돌리기] 아래 [삭제]를 작게 둔다 */
+  .card-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:46px;min-width:0;position:relative;z-index:1}
   .act{height:38px;border-radius:11px;padding:0 5px;font-size:14px;font-weight:600;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;min-width:0;transition:background .16s ease,transform .1s ease}
   .act:active{transform:scale(.985)}
   .act svg{width:11px;height:11px;flex:0 0 auto}
-  /* 사용하기 = 모든 카드 공통의 차분한 슬레이트 블루(--use)
-     잔액 사용 = 배경·테두리 없이 단정한 회색 글씨(#6B7280)만, 사용하기 위에 작게 */
-  .act-show{width:100%;background:var(--use);color:var(--use-ink);font-size:15px;font-weight:700;letter-spacing:-.035em}
-  .act-show svg{color:var(--use-ink);opacity:.95}
-  .act-show:active{background:var(--use-press)}
-  .act-bal{width:100%;height:28px;background:transparent;border:1px solid var(--hair-2);border-radius:9px;color:var(--muted);font-weight:500;font-size:13px;letter-spacing:-.025em;padding:0 2px}
-  .act-bal:active{background:var(--soft);border-color:var(--muted)}
+  /* 사용하기 = 모든 카드 공통의 차분한 슬레이트 블루(--use) 동그란 [✓] 버튼 하나
+     카드 본문을 누르면 상세, [✓]를 누르면 바코드 화면(잔액 사용·사용 완료 처리까지) */
+  .act-check{width:44px;height:44px;border-radius:50%;background:var(--use);color:var(--use-ink);display:grid;place-items:center;box-shadow:0 2px 7px rgba(110,135,184,.30);transition:background .16s ease,transform .1s ease}
+  .act-check svg{width:22px;height:22px;stroke-width:3;opacity:.98}
+  .act-check:active{background:var(--use-press);transform:scale(.94)}
   /* 사용 완료 카드의 슬림 삭제 버튼 */
-  .act-del{width:100%;height:28px;padding:0 4px;border-radius:9px;font-size:13px;font-weight:500;background:transparent;border:1px solid var(--hair-2);color:var(--muted)}
+  .act-del{width:44px;height:26px;padding:0;border-radius:9px;font-size:12.5px;font-weight:500;background:transparent;border:1px solid var(--hair-2);color:var(--muted)}
   .act-del:active{background:var(--soft);border-color:var(--muted)}
   /* 사용 완료 표시는 만료일 옆에 작은 라벨로 */
-  .used-by{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:6px;background:rgba(123,135,156,.11);font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .used-by{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:rgba(123,135,156,.11);font-size:13.5px;font-weight:500;color:var(--muted);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .chk{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--card);border:1.5px solid rgba(123,135,156,.36);color:rgba(123,135,156,.55);display:grid;place-items:center;margin-top:2px;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .1s ease}
-  .card-side .chk{width:28px;height:28px;margin:0 auto}
+  .card-side .chk{width:44px;height:44px;margin:0;background:rgba(123,135,156,.12);border-color:transparent;color:var(--muted)}
+  .card-side .chk svg{width:20px;height:20px}
+  .card-side .chk.is-on{background:rgba(123,135,156,.15);border-color:transparent;color:var(--ink-2)}
   .chk svg{width:15px;height:15px}
   .chk:active{transform:scale(.94);background:var(--soft)}
   .chk.is-on{background:rgba(123,135,156,.14);border-color:rgba(123,135,156,.30);color:var(--ink)}
   /* 유효기간 — 일반은 차분한 차콜, 7일 이내·기한 지남만 빨강 경고 */
-  .exp{display:inline-flex;align-items:center;font-size:15px;font-weight:600;letter-spacing:-.025em;color:var(--ink);line-height:1.3}
+  .exp{display:inline-flex;align-items:center;font-size:16px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.3}
   .exp.soon,.exp.over{color:var(--red);font-weight:700}
-  .exp.none{font-size:14px;font-weight:400;color:var(--muted)}
+  .exp.none{font-size:15px;font-weight:400;color:var(--muted)}
   .card.is-used .exp{color:var(--muted);font-weight:400}
-  .dday{display:inline-flex;align-items:center;font-size:12.5px;font-weight:500;letter-spacing:-.02em;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--muted)}
+  .dday{display:inline-flex;align-items:center;font-size:13.5px;font-weight:500;letter-spacing:-.02em;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--muted)}
   .dday.soon{background:rgba(223,72,98,.07);color:var(--red)}
   .dday.urgent{background:rgba(223,72,98,.10);color:var(--red);font-weight:600}
   .dday.over{background:rgba(223,72,98,.10);color:var(--red)}
   .dday.done{background:var(--soft);color:var(--muted)}
-  .amount{font-size:13.5px;font-weight:400;color:var(--gray);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .amount{font-size:15px;font-weight:500;color:var(--gray);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .amount b{color:var(--ink);font-weight:600}
 
   .empty{text-align:center;padding:52px 20px 40px;color:var(--muted)}
   .empty .ico{width:60px;height:60px;border-radius:18px;background:var(--soft);border:1px solid var(--hair);display:grid;place-items:center;margin:0 auto 16px;color:var(--muted)}
   .empty .ico svg{width:28px;height:28px}
-  .empty p{margin:0;font-size:15.5px;font-weight:400;line-height:1.65;color:var(--ink-2);white-space:pre-line}
+  .empty p{margin:0;font-size:16px;font-weight:400;line-height:1.65;color:var(--ink-2);white-space:pre-line}
   .empty .btn{margin-top:18px}
   .empty .ico .loading-dots{gap:5px}
   .empty .ico .loading-dots i{width:8px;height:8px;background:currentColor}
@@ -430,21 +431,25 @@
   @keyframes ld{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 
   @media (max-width:380px){
-    /* 아주 좁은 폭: 금액권 카드에서 날짜·금액이 한 줄에 들어가도록 날짜만 살짝 줄인다 */
-    .exp{font-size:14px}
-    .card{padding:11px 12px;gap:8px}
-    .card-side{width:84px}
+    /* 좁은 폭: 날짜는 살짝만 줄이고 카드 여백을 조금 조입니다 */
+    .exp{font-size:15px}
+    .title{font-size:19.5px}
+    .card{padding:12px 11px;gap:9px}
+    .card-side{width:46px}
   }
   @media (max-width:360px){
-    .seg button{font-size:14px;padding:10px 4px}
-    .title{font-size:16.5px}
-    .brand-txt h1{font-size:21px}
-    .act{padding:0 4px;font-size:13.5px}
-    .act-show{font-size:14.5px}
-    .thumb{width:42px;height:42px;border-radius:12px}
-    .card-side{width:80px}
-    .card{padding:11px}
-    .exp{font-size:14px}
+    .seg button{font-size:15px;padding:11px 4px}
+    .title{font-size:19px}
+    .brand{font-size:13.5px}
+    .brand-txt h1{font-size:22px}
+    .act{padding:0 4px;font-size:13px}
+    .thumb{width:44px;height:44px;border-radius:12px}
+    .act-check{width:42px;height:42px}
+    .act-check svg{width:20px;height:20px}
+    .act-del{width:42px}
+    .card-side{width:44px}
+    .card{padding:12px 10px}
+    .exp{font-size:15px}
     .summary{padding:13px 2px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -1430,8 +1435,6 @@ function amountText(it) {
 function cardHTML(it) {
   var lb = labelFor(it);
   var used = it.status === 'used';
-  var hasAmount = num(it.amount) > 0;
-  var balNow = num(it.balance);
 
   var meta = '';
   if (it.expiry) {
@@ -1453,7 +1456,8 @@ function cardHTML(it) {
     meta += '<span class="used-by">' + (it.used_by ? esc(it.used_by) + ' 사용' : '사용 완료') + '</span>';
   }
 
-  /* 오른쪽 버튼 칸: 사용하기(금액권이면 잔액 사용 위에) / 사용 완료는 되돌리기(✓)·삭제 */
+  /* 오른쪽 버튼 칸: 사용 가능 카드는 [✓] 하나(누르면 바코드 화면),
+     사용 완료 카드는 되돌리기(✓)·삭제 */
   var side;
   if (used) {
     side = '<div class="card-side">' +
@@ -1462,8 +1466,7 @@ function cardHTML(it) {
       '</div>';
   } else {
     side = '<div class="card-side">' +
-      '<button class="act act-show" data-show="' + esc(it.id) + '">사용하기</button>' +
-      (hasAmount && balNow > 0 ? '<button class="act act-bal" data-bal="' + esc(it.id) + '">잔액 사용</button>' : '') +
+      '<button class="act-check" data-show="' + esc(it.id) + '" aria-label="사용하기 - 바코드 열기" title="사용하기">' + ICON_CHECK + '</button>' +
       '</div>';
   }
 
