@@ -158,8 +158,13 @@
   }
   .card .note b{color:#42566A;font-weight:800}
 
-  .spots{margin:10px 0 0;padding:0;list-style:none;max-height:132px;overflow:hidden;position:relative}
-  .spots.open{max-height:none}
+  .spots{margin:10px 0 0;padding:0;list-style:none}
+  .spots:not(.open) li:nth-child(n+5){display:none}
+  .ovl{
+    display:inline-block;margin:7px 0 0;
+    font-size:10.9px;font-weight:750;color:#9A6B1E;
+    background:#FDF6E7;border-radius:7px;padding:3px 7px;
+  }
   .spots li{
     position:relative;padding-left:11px;margin:0 0 5px;
     font-size:12.2px;line-height:1.66;color:#3F5163;
@@ -235,10 +240,11 @@
     max-width:480px;margin:0 auto;
     background:var(--surface);border-radius:24px 24px 0 0;
     padding:8px 18px calc(18px + env(safe-area-inset-bottom));
-    transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.7,.3,1);
+    transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.7,.3,1),visibility .26s;
     box-shadow:0 -8px 30px rgba(13,58,88,.16);
+    visibility:hidden;
   }
-  .sheet.on{transform:translateY(0)}
+  .sheet.on{transform:translateY(0);visibility:visible}
   .sheet .grip{width:38px;height:4px;border-radius:99px;background:#DCE7F2;margin:6px auto 12px}
   .sheet h3{margin:0 0 4px;font-size:16px;font-weight:850;letter-spacing:-.03em}
   .sheet p.hint{margin:0 0 12px;font-size:11.8px;color:var(--muted);line-height:1.55}
@@ -842,7 +848,7 @@
      overlap:'여행 탭에도 같은 동네 장소 목록이 있어요'},
 
     {id:'d2', region:'서울', area:'양천·용왕산', title:'용왕산 스카이워크 노을 코스',
-     summary:'신목동역 16:30 시작 → 노을 → LED 조명길 야경 (시간표 그대로)',
+     summary:'신목동역 16:30 시작 → 스카이워크 노을 → LED 조명길 야경',
      time:'3시간', map:'용왕산 스카이워크',
      steps:[
       {t:'16:30~17:00 신목동역 도착·산책 시작', d:'1·2번 출구에서 주택가 길을 따라 용왕산 입구까지 도보 약 10~15분'},
@@ -1123,10 +1129,10 @@
     h += '<span class="badge' + (state.tab === 'date' ? ' rose' : '') + '">' + esc(item.region) + '</span>';
     if(item.time && item.time !== '—') h += '<span class="badge gray">' + esc(item.time) + '</span>';
     if(item.doneAt) h += '<span class="badge green">' + esc(item.doneAt) + ' 다녀옴</span>';
-    if(item.overlap) h += '<span class="badge amber">🔁 ' + esc(item.overlap) + '</span>';
     h += '</div>';
     h += '<h2>' + esc(item.title) + '</h2>';
     if(item.summary) h += '<p class="sum">' + esc(item.summary) + '</p>';
+    if(item.overlap) h += '<span class="ovl">🔁 ' + esc(item.overlap) + '</span>';
 
     if(item.steps && item.steps.length){
       h += '<ol class="steps">';
