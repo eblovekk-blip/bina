@@ -78,19 +78,32 @@
 
   /* ---------- 시트 동기화 상태 칩 ---------- */
   .syncrow{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin:-7px 2px 8px;min-height:22px}
-  .pillrow{display:flex;align-items:center;gap:6px;margin-right:auto;min-width:0}
-  .weekend-pill,.food-pill{
+  .pillrow{
+    display:flex;align-items:center;gap:6px;margin-right:auto;min-width:0;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .pillrow::-webkit-scrollbar{display:none}
+  .weekend-pill,.food-pill,.cycle-pill{
     flex:0 0 auto;
     display:inline-flex;align-items:center;gap:4px;
     padding:6px 11px 6px 9px;border-radius:999px;
     background:linear-gradient(135deg,#E0F2FE 0%,#F0F9FF 100%);
     box-shadow:0 2px 8px rgba(13,58,88,.05),inset 0 0 0 1px rgba(14,165,233,.18);
     font-size:11px;font-weight:800;color:#0284C7;letter-spacing:-.02em;
+    text-decoration:none;
     transition:transform .12s ease,box-shadow .16s ease;
   }
-  .weekend-pill .wp-ico,.food-pill .wp-ico{font-size:11.5px;line-height:1}
-  .weekend-pill .wp-arw,.food-pill .wp-arw{font-size:10px;color:#5BB4DE;margin-left:1px}
-  .weekend-pill:active,.food-pill:active{transform:scale(.96)}
+  /* 링크 밑줄은 어떤 상태에서도 나오지 않게 한다 */
+  .weekend-pill,.food-pill,.cycle-pill,
+  .weekend-pill:link,.food-pill:link,.cycle-pill:link,
+  .weekend-pill:visited,.food-pill:visited,.cycle-pill:visited,
+  .weekend-pill:hover,.food-pill:hover,.cycle-pill:hover,
+  .weekend-pill:focus,.food-pill:focus,.cycle-pill:focus,
+  .weekend-pill:active,.food-pill:active,.cycle-pill:active{
+    text-decoration:none;border-bottom:0;
+  }
+  .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico{font-size:11.5px;line-height:1}
+  .weekend-pill:active,.food-pill:active,.cycle-pill:active{transform:scale(.96)}
   .sync-chip{
     display:inline-flex;align-items:center;gap:5px;
     background:var(--surface);border-radius:999px;
@@ -444,8 +457,8 @@
     .date-pill{padding:7px 11px;font-size:11.4px}
     .syncrow{gap:6px}
     .pillrow{gap:5px}
-    .weekend-pill,.food-pill{padding:5px 9px 5px 8px;font-size:10.4px}
-    .weekend-pill .wp-ico,.food-pill .wp-ico{font-size:10.5px}
+    .weekend-pill,.food-pill,.cycle-pill{padding:5px 9px 5px 8px;font-size:10.4px}
+    .weekend-pill .wp-ico,.food-pill .wp-ico,.cycle-pill .wp-ico{font-size:10.5px}
     .sync-chip{padding:4px 8px 4px 7px;font-size:10px}
     .tab{padding:9px 6px;font-size:11.2px}
     .item-title{font-size:14.2px}
@@ -471,8 +484,9 @@
 
   <div class="syncrow">
     <div class="pillrow">
-      <a class="weekend-pill" href="./weekend/" aria-label="주말 뭐하지 — 지역별 여행지와 데이트 코스 보기"><span class="wp-ico" aria-hidden="true">🗺️</span>주말 뭐하지<span class="wp-arw" aria-hidden="true">›</span></a>
-      <a class="food-pill" href="./food/" aria-label="맛집 — 노션 맛집·카페를 지역과 종류로 보기"><span class="wp-ico" aria-hidden="true">🍽️</span>맛집<span class="wp-arw" aria-hidden="true">›</span></a>
+      <a class="weekend-pill" href="./weekend/" aria-label="주말 뭐하지 — 지역별 여행지와 데이트 코스 보기"><span class="wp-ico" aria-hidden="true">🗺️</span>주말 뭐하지</a>
+      <a class="food-pill" href="./food/" aria-label="맛집 — 노션 맛집·카페를 지역과 종류로 보기"><span class="wp-ico" aria-hidden="true">🍽️</span>맛집</a>
+      <a class="cycle-pill" href="./cycle/" aria-label="생리주기 — 달력으로 생리 예정일·가임기·배란일 보기"><span class="wp-ico" aria-hidden="true">🌸</span>생리주기</a>
     </div>
     <button class="sync-chip" id="syncChip" type="button">
       <span class="sc-dot" aria-hidden="true"></span><span class="sc-tx">시트 확인 중…</span>
@@ -1048,16 +1062,56 @@
     return "later";
   }
 
+  /* 항목에 적힌 시각을 분 단위로 뽑는다. "10:00" · "10:00쯤" · "오후 3시" · "9시 30분" 모두 읽고,
+     한 항목에 여러 시각이 있으면(예: "08:10 · 18:00 · 19:00") 가장 이른 시각을 쓴다. 없으면 null.
+     날짜(date)는 하루 순서를 정하고, 같은 날 안에서만 시각으로 줄을 세운다. */
+  function minutesOf(item) {
+    var text = [item.date, item.status, item.title].join(" · ");
+    var best = null;
+    function take(h, m) {
+      h = Number(h); m = Number(m == null ? 0 : m);
+      if (!(h >= 0 && h <= 23 && m >= 0 && m <= 59)) return;
+      var v = h * 60 + m;
+      if (best === null || v < best) best = v;
+    }
+    var t;
+    var reColon = /(\d{1,2}):(\d{2})/g;           // 10:00 · 10:00쯤 · 17:50
+    while ((t = reColon.exec(text))) take(t[1], t[2]);
+    var reKo = /(오전|오후)?\s*(\d{1,2})시(?!간)(?:\s*(\d{1,2})분)?/g;   // 오후 3시 · 9시 30분
+    while ((t = reKo.exec(text))) {
+      var h = Number(t[2]);
+      var m = t[3] ? Number(t[3]) : 0;
+      if (t[1] === "오후" && h < 12) h += 12;
+      if (t[1] === "오전" && h === 12) h = 0;
+      take(h, m);
+    }
+    return best;
+  }
+
+  /* 정렬 순서: ① 날짜(빠른 날 → 먼 날) ② 오늘 강조 항목 ③ 시각이 있는 항목을 이른 시각 순
+     ④ 같은 시각이면 기존 급한 순(tone) ⑤ 제목. 시각이 없는 항목은 같은 날 안에서 맨 뒤로 모인다. */
   function sortKey(item) {
     var d = daysTo(item);
-    return [TONE_RANK[toneOf(item)] === undefined ? 9 : TONE_RANK[toneOf(item)], d === null ? 999 : d, item.title];
+    var t = minutesOf(item);
+    var rank = TONE_RANK[toneOf(item)];
+    return [
+      d === null ? 999 : d,
+      toneOf(item) === "today" ? 0 : 1,
+      t === null ? 1 : 0,
+      t === null ? 1440 : t,
+      rank === undefined ? 9 : rank,
+      item.title
+    ];
   }
 
   function cmpItems(a, b) {
     var x = sortKey(a), y = sortKey(b);
-    if (x[0] !== y[0]) return x[0] - y[0];
-    if (x[1] !== y[1]) return x[1] - y[1];
-    return x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0;
+    for (var i = 0; i < x.length; i++) {
+      if (x[i] === y[i]) continue;
+      if (typeof x[i] === "number" && typeof y[i] === "number") return x[i] - y[i];
+      return x[i] < y[i] ? -1 : 1;
+    }
+    return 0;
   }
 
   // 화면용 목록: 지운 항목은 빼고, 같은 종류(실손 미청구 N건)는 카드 하나로 합친다
