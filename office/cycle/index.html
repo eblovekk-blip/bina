@@ -434,6 +434,9 @@
     var today = new Date();
     var guard = 0;
     while (diffDays(today, addDays(start, avg - 1)) < 0 && guard++ < 60) start = addDays(start, avg);
+    // 예정일이 2주 넘게 지났는데 기록이 없으면(기록을 잊은 경우) 다음 주기로 넘긴다
+    guard = 0;
+    while (diffDays(start, today) > 14 && guard++ < 60) start = addDays(start, avg);
     var end = addDays(start, per - 1);
     var ovu = addDays(start, avg - LUTEAL);
     return {
@@ -472,8 +475,10 @@
 
     if (rs.length) {
       var last = parseYmd(rs[rs.length - 1].start);
+      var now = new Date();
       for (var k = 1; k <= 14; k++) {
         var s2 = addDays(last, avg * k);
+        if (diffDays(s2, now) > 14) continue;   // 기록을 잊어 지난 예정일은 달력에 남기지 않는다
         fill(s2, addDays(s2, per - 1), "pred");
         var ovu2 = addDays(s2, avg - LUTEAL);
         fill(addDays(ovu2, -FERTILE_DAYS), ovu2, "fert");
