@@ -86,13 +86,14 @@
   .sum-date{font-size:22px;font-weight:850;line-height:1.3;letter-spacing:-.04em;color:#22303C}
   .sum-dday{
     flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
-    min-width:78px;padding:4px 13px 6px;border-radius:16px;
-    font-size:29px;font-weight:900;line-height:1.08;letter-spacing:-.05em;
-    color:var(--rose-deep);background:#fff;
-    box-shadow:0 5px 16px rgba(190,90,120,.18),inset 0 0 0 1.5px #FBD3DF;
+    min-width:88px;padding:8px 17px 9px;border-radius:999px;
+    font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.045em;
+    color:#fff;
+    background:linear-gradient(152deg,#F2789A 0%,#EF6D8E 52%,#E65378 100%);
+    box-shadow:0 7px 18px rgba(198,74,110,.26);
     font-variant-numeric:tabular-nums;
   }
-  .sum-dday.sm{min-width:0;font-size:18px;padding:9px 13px;letter-spacing:-.035em}
+  .sum-dday.sm{min-width:0;font-size:15.5px;padding:10px 15px 11px;letter-spacing:-.03em}
   .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
   .sum-cell{background:#fff;border-radius:14px;padding:9px 11px;box-shadow:0 2px 8px rgba(13,58,88,.05)}
   .c-lab{display:block;font-size:10.2px;font-weight:850;color:#93A3B1;letter-spacing:-.01em}
@@ -149,7 +150,12 @@
   .cell.fert .num{background:var(--green-soft);color:var(--green-ink);font-weight:750}
   .cell.ovu .num{background:var(--green);color:#fff;font-weight:850}
   .cell.today .num{box-shadow:0 0 0 2px #fff,0 0 0 3.4px var(--sky-mid)}
-  .cell.today::after{content:"";position:absolute;bottom:1px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--sky)}
+  .cell.sel .num{outline:2px solid var(--rose-line);outline-offset:2px}
+  .cell .mdot{
+    position:absolute;bottom:2px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;
+    background:var(--sky);box-shadow:0 0 0 1.5px #fff;
+  }
+  .cell.out .mdot{background:#A9C8DC}
   .legend{
     display:flex;flex-wrap:wrap;gap:5px 11px;
     list-style:none;margin:9px 3px 1px;padding:0;
@@ -161,6 +167,49 @@
   .sw.pp{background:var(--rose-soft);box-shadow:inset 0 0 0 1.5px var(--rose-line)}
   .sw.f{background:var(--green-soft);box-shadow:inset 0 0 0 1.5px #9ADCC8}
   .sw.o{background:var(--green)}
+
+  /* ---------- 컨디션·증상 메모 ---------- */
+  .memo-date{
+    flex:0 0 auto;font-size:10.8px;font-weight:850;color:var(--sky-deep);letter-spacing:-.01em;
+    background:var(--sky-soft);border-radius:999px;padding:6px 10px;
+  }
+  .memo-date:active{transform:scale(.96)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 1px 0}
+  .chip{
+    font-size:11.6px;font-weight:750;color:#4E6577;letter-spacing:-.015em;
+    background:#F5FAFE;border-radius:999px;padding:7px 11px;line-height:1.2;
+    box-shadow:inset 0 0 0 1px #E3EEF8;
+    transition:background .12s ease,color .12s ease,box-shadow .12s ease;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip.on{background:var(--rose-soft);color:#B4315A;box-shadow:inset 0 0 0 1.5px var(--rose-line);font-weight:850}
+  .memo-row{display:flex;gap:7px;margin-top:8px}
+  .memo-row input{
+    flex:1;min-width:0;border:1px solid #E3EDF6;border-radius:12px;
+    padding:10px 12px;font:inherit;font-size:13px;color:var(--ink);background:#FBFDFF;
+  }
+  .memo-row input:focus{outline:0;border-color:var(--sky-mid);background:#fff}
+  .memo-save{
+    flex:0 0 auto;font-size:12.2px;font-weight:850;color:#fff;background:var(--sky);
+    border-radius:12px;padding:0 15px;box-shadow:0 5px 14px rgba(14,165,233,.24);
+  }
+  .memo-save:active{transform:scale(.97)}
+  .memo-status{margin:6px 2px 0;min-height:13px;font-size:10.6px;font-weight:750;color:var(--sky-deep);letter-spacing:-.01em}
+  .notes{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .note{
+    display:block;width:100%;text-align:left;padding:9px 11px;
+    background:#FBFDFF;border-radius:13px;box-shadow:inset 0 0 0 1px #EAF2F9;
+  }
+  .note:active{transform:scale(.99)}
+  .note.on{background:#FFF7FA;box-shadow:inset 0 0 0 1.5px var(--rose-line)}
+  .note-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .note-top b{font-size:11.7px;font-weight:850;color:#22303C;letter-spacing:-.02em}
+  .note-top .nt{font-size:10.6px;font-weight:750;color:#8A727B}
+  .note p{margin:3px 0 0;font-size:11.9px;line-height:1.5;font-weight:650;color:var(--ink-2);word-break:break-word}
+  .memo-foot{display:flex;align-items:center;gap:8px;margin:10px 2px 1px}
+  .memo-rec{font-size:11px;font-weight:850;color:var(--sky-deep);letter-spacing:-.01em}
+  .memo-del{margin-left:auto;font-size:11px;font-weight:850;color:#C63A61}
+  .memo-foot button:active{transform:scale(.97)}
 
   /* ---------- 기록 목록 ---------- */
   .avg-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 3px 0}
@@ -235,8 +284,8 @@
     .wrap{padding-left:13px;padding-right:13px}
     .hd h1{font-size:23px}
     .sum-date{font-size:20px}
-    .sum-dday{min-width:68px;padding:3px 11px 5px;font-size:26px}
-    .sum-dday.sm{min-width:0;font-size:17px;padding:8px 11px}
+    .sum-dday{min-width:78px;padding:7px 14px 8px;font-size:23px}
+    .sum-dday.sm{min-width:0;font-size:14.5px;padding:9px 13px 10px}
     .cell .num{width:28px;height:28px;font-size:12px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -280,6 +329,33 @@
       <li><span class="sw f" aria-hidden="true"></span>예상 가임기</li>
       <li><span class="sw o" aria-hidden="true"></span>예상 배란일</li>
     </ul>
+  </section>
+
+  <section class="card" id="memoCard">
+    <div class="sec-head">
+      <h2>컨디션 · 증상 메모</h2>
+      <button class="memo-date" id="memoDate" type="button" title="오늘로 돌아가기">—</button>
+    </div>
+    <div class="chips" id="memoChips" role="group" aria-label="컨디션 빠른 선택">
+      <button class="chip" type="button" data-tag="flow_heavy" aria-pressed="false"><span aria-hidden="true">🩸</span> 양 많음</button>
+      <button class="chip" type="button" data-tag="flow_normal" aria-pressed="false"><span aria-hidden="true">💧</span> 보통</button>
+      <button class="chip" type="button" data-tag="flow_light" aria-pressed="false"><span aria-hidden="true">🌱</span> 적음</button>
+      <button class="chip" type="button" data-tag="cramp" aria-pressed="false"><span aria-hidden="true">😣</span> 생리통</button>
+      <button class="chip" type="button" data-tag="tired" aria-pressed="false"><span aria-hidden="true">😴</span> 피곤</button>
+      <button class="chip" type="button" data-tag="headache" aria-pressed="false"><span aria-hidden="true">🤕</span> 두통</button>
+      <button class="chip" type="button" data-tag="appetite" aria-pressed="false"><span aria-hidden="true">🍫</span> 식욕</button>
+      <button class="chip" type="button" data-tag="bloat" aria-pressed="false"><span aria-hidden="true">🫧</span> 붓기</button>
+    </div>
+    <div class="memo-row">
+      <input id="memoText" type="text" maxlength="120" autocomplete="off" placeholder="메모 (선택)" aria-label="컨디션 메모">
+      <button class="memo-save" id="memoSave" type="button">저장</button>
+    </div>
+    <p class="memo-status" id="memoStatus" aria-live="polite"></p>
+    <ul class="notes" id="noteList"></ul>
+    <div class="memo-foot">
+      <button class="memo-rec" id="memoRec" type="button">이 날짜로 생리 기록 추가</button>
+      <button class="memo-del" id="memoDel" type="button" hidden>메모 지우기</button>
+    </div>
   </section>
 
   <section class="card">
@@ -329,7 +405,7 @@
   var CLIENT_ID = "77594730795-59gjsnevseiubedp1pecppfn6tegeufl.apps.googleusercontent.com";
   var LOGIN_HINT = "eblovekk@gmail.com";
   var TAB = "office_cycle";
-  var TAB_HEADER = ["id", "start", "end", "updated_at", "deleted"];
+  var TAB_HEADER = ["id", "start", "end", "updated_at", "deleted", "type", "note", "tags"];
 
   /* 삼성 헬스 내보내기(2026-12-04) 기준 초기 기록 */
   var DEFAULT_DATA = {
@@ -396,6 +472,79 @@
 
   function saveState() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------- 컨디션·증상 메모 (날짜별 한 개) ----------
+     기록과 별도 저장소에 둔다. 기록을 고치거나 지워도 메모는 건드리지 않는다. */
+  var NOTE_LS_KEY = "pitja.office.cycle.notes.v1";
+  var CHIPS = [
+    { key: "flow_heavy", emoji: "🩸", label: "양 많음", group: "flow" },
+    { key: "flow_normal", emoji: "💧", label: "보통", group: "flow" },
+    { key: "flow_light", emoji: "🌱", label: "적음", group: "flow" },
+    { key: "cramp", emoji: "😣", label: "생리통" },
+    { key: "tired", emoji: "😴", label: "피곤" },
+    { key: "headache", emoji: "🤕", label: "두통" },
+    { key: "appetite", emoji: "🍫", label: "식욕" },
+    { key: "bloat", emoji: "🫧", label: "붓기" }
+  ];
+  var CHIP_MAP = {};
+  CHIPS.forEach(function (c) { CHIP_MAP[c.key] = c; });
+
+  function normalizeNotes(o) {
+    var out = { notes: [], tombstones: [] };
+    (o.notes || []).forEach(function (n) {
+      if (!n || !parseYmd(n.date)) return;
+      out.notes.push({
+        id: n.id || ("note-" + n.date),
+        date: String(n.date),
+        tags: Array.isArray(n.tags) ? n.tags.filter(function (k) { return !!CHIP_MAP[k]; }) : [],
+        text: n.text ? String(n.text) : "",
+        updated_at: n.updated_at ? String(n.updated_at) : ""
+      });
+    });
+    (o.tombstones || []).forEach(function (t) {
+      if (t && t.id) out.tombstones.push({ id: String(t.id), updated_at: t.updated_at ? String(t.updated_at) : "" });
+    });
+    return out;
+  }
+
+  function loadNotes() {
+    try {
+      var raw = localStorage.getItem(NOTE_LS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && Array.isArray(o.notes)) return normalizeNotes(o);
+      }
+    } catch (e) {}
+    return { notes: [], tombstones: [] };
+  }
+
+  function saveNotes() {
+    try { localStorage.setItem(NOTE_LS_KEY, JSON.stringify(notes)); } catch (e) {}
+  }
+
+  var notes = loadNotes();
+  var memo = { date: todayYmd(), tags: [], text: "" };
+
+  function noteId(date) { return "note-" + date; }
+
+  function noteFor(date) {
+    for (var i = 0; i < notes.notes.length; i++) {
+      if (notes.notes[i].date === date) return notes.notes[i];
+    }
+    return null;
+  }
+
+  function notesByDate() {
+    var m = {};
+    notes.notes.forEach(function (n) { m[n.date] = n; });
+    return m;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
 
   function sortedRecords() {
@@ -546,6 +695,7 @@
     var first = new Date(y, m, 1);
     var gridStart = addDays(first, -first.getDay());
     var marks = buildMarks();
+    var noteMap = notesByDate();
     var todayKey = todayYmd();
     var html = "";
     for (var i = 0; i < 42; i++) {
@@ -558,14 +708,17 @@
       else if (mk.pred) cls += " pred";
       else if (mk.ovu) cls += " ovu";
       else if (mk.fert) cls += " fert";
+      if (key === memo.date) cls += " sel";
       var lab = (d.getMonth() + 1) + "월 " + d.getDate() + "일";
       if (mk.period) lab += " · 생리 기록";
       else if (mk.pred) lab += " · 생리 예정";
       else if (mk.ovu) lab += " · 예상 배란일";
       else if (mk.fert) lab += " · 예상 가임기";
+      if (noteMap[key]) lab += " · 컨디션 메모 있음";
       if (key === todayKey) { cls += " today"; lab += " · 오늘"; }
       html += '<button class="' + cls + '" type="button" role="gridcell" data-ymd="' + key +
-        '" aria-label="' + lab + '"><span class="num">' + d.getDate() + "</span></button>";
+        '" aria-label="' + lab + '"><span class="num">' + d.getDate() + "</span>" +
+        (noteMap[key] ? '<span class="mdot" aria-hidden="true"></span>' : "") + "</button>";
     }
     $("calGrid").innerHTML = html;
   }
@@ -596,9 +749,155 @@
     host.innerHTML = html;
   }
 
+  /* ---------- 메모 화면 ---------- */
+  function renderMemo() {
+    var d = parseYmd(memo.date) || new Date();
+    var n = noteFor(memo.date);
+    $("memoDate").textContent = fmtMdow(d) + (memo.date === todayYmd() ? " · 오늘" : "");
+    var chips = $("memoChips").querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      var on = memo.tags.indexOf(chips[i].getAttribute("data-tag")) >= 0;
+      chips[i].classList.toggle("on", on);
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    if (document.activeElement !== $("memoText")) $("memoText").value = memo.text || "";
+    $("memoDel").hidden = !n;
+    $("memoRec").textContent = recordCovering(memo.date) ? "이 날짜 생리 기록 수정" : "이 날짜로 생리 기록 추가";
+    renderNotes();
+  }
+
+  function renderNotes() {
+    var host = $("noteList");
+    if (!notes.notes.length) {
+      host.innerHTML = '<li class="empty">아직 메모가 없어요.<br>오늘 컨디션이나 증상을 골라 두면 달력에 점으로 표시돼요.</li>';
+      return;
+    }
+    var list = notes.notes.slice().sort(function (a, b) {
+      return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+    });
+    var html = "";
+    list.slice(0, 30).forEach(function (n) {
+      var d = parseYmd(n.date);
+      if (!d) return;
+      var tags = n.tags.map(function (k) {
+        return CHIP_MAP[k] ? CHIP_MAP[k].emoji + " " + CHIP_MAP[k].label : "";
+      }).filter(function (s) { return !!s; }).join(" · ");
+      html += '<li><button class="note' + (n.date === memo.date ? " on" : "") + '" type="button" data-date="' +
+        n.date + '" aria-label="' + fmtMdow(d) + ' 메모 열기">' +
+        '<span class="note-top"><b>' + fmtMdow(d) + '</b>' +
+        (tags ? '<span class="nt">' + tags + '</span>' : "") + "</span>" +
+        (n.text ? "<p>" + esc(n.text) + "</p>" : "") + "</button></li>";
+    });
+    host.innerHTML = html;
+  }
+
+  function recordCovering(date) {
+    var d = parseYmd(date);
+    if (!d) return null;
+    var per = periodLen(), hit = null;
+    state.records.forEach(function (r) {
+      var s = parseYmd(r.start);
+      if (!s) return;
+      var e = r.end ? parseYmd(r.end) : addDays(s, per - 1);
+      if (!e || e < s) e = s;
+      if (d >= s && d <= e) hit = r;
+    });
+    return hit;
+  }
+
+  function selectMemoDate(key) {
+    var d = parseYmd(key) ? key : todayYmd();
+    memo.date = d;
+    var n = noteFor(d);
+    memo.tags = n ? n.tags.slice() : [];
+    memo.text = n ? n.text : "";
+    $("memoText").value = memo.text;
+    flashMemo("");
+    renderCalendar();
+    renderMemo();
+  }
+
+  var memoStatTimer = null;
+  function flashMemo(msg) {
+    var el = $("memoStatus");
+    el.textContent = msg || "";
+    if (memoStatTimer) clearTimeout(memoStatTimer);
+    if (!msg) return;
+    memoStatTimer = setTimeout(function () { el.textContent = ""; }, 1800);
+  }
+
+  function toggleTag(key) {
+    var c = CHIP_MAP[key];
+    if (!c) return;
+    var idx = memo.tags.indexOf(key);
+    if (idx >= 0) {
+      memo.tags.splice(idx, 1);
+    } else {
+      if (c.group) {
+        memo.tags = memo.tags.filter(function (k) { return !(CHIP_MAP[k] && CHIP_MAP[k].group === c.group); });
+      }
+      memo.tags.push(key);
+    }
+    persistMemo(false);
+  }
+
+  function persistMemo(announce) {
+    var date = memo.date;
+    var text = String(memo.text || "").trim();
+    var tags = memo.tags.slice();
+    var cur = noteFor(date);
+    if (cur && cur.text === text && cur.tags.join(",") === tags.join(",")) {
+      if (announce) flashMemo("메모를 저장했어요");
+      return;
+    }
+    if (!text && !tags.length) {
+      if (announce) flashMemo("칩을 고르거나 메모를 적어 주세요");
+      return;
+    }
+    var stamp = new Date().toISOString();
+    if (cur) {
+      cur.tags = tags;
+      cur.text = text;
+      cur.updated_at = stamp;
+    } else {
+      notes.notes.push({ id: noteId(date), date: date, tags: tags, text: text, updated_at: stamp });
+    }
+    notes.tombstones = notes.tombstones.filter(function (t) { return t.id !== noteId(date); });
+    memo.text = text;
+    saveNotes();
+    renderCalendar();
+    renderMemo();
+    flashMemo(announce ? "메모를 저장했어요" : "저장했어요");
+    queueSheetSave();
+  }
+
+  function deleteMemo() {
+    var n = noteFor(memo.date);
+    if (!n) return;
+    if (!window.confirm(fmtMd(parseYmd(memo.date)) + " 메모를 지울까요?")) return;
+    notes.notes = notes.notes.filter(function (x) { return x.id !== n.id; });
+    notes.tombstones = notes.tombstones.filter(function (t) { return t.id !== n.id; });
+    notes.tombstones.push({ id: n.id, updated_at: new Date().toISOString() });
+    memo.tags = [];
+    memo.text = "";
+    saveNotes();
+    renderCalendar();
+    renderMemo();
+    flashMemo("메모를 지웠어요");
+    queueSheetSave();
+  }
+
+  function syncDraftFromNote() {
+    var n = noteFor(memo.date);
+    memo.tags = n ? n.tags.slice() : [];
+    memo.text = n ? n.text : "";
+    $("memoText").value = memo.text;
+  }
+
   function renderAll() {
     renderSummary();
     renderCalendar();
+    renderMemo();
     renderRecords();
   }
 
@@ -725,6 +1024,11 @@
       if (!row || !row.length) return;
       var id = String(row[0] || "").trim();
       if (!id || id === TAB_HEADER[0]) return;
+      var type = String(row[5] || "").trim();
+      if (type === "note" || id.indexOf("note-") === 0) {
+        if (mergeNoteRow(row, id)) changed = true;
+        return;
+      }
       var rec = {
         id: id,
         start: String(row[1] || "").trim(),
@@ -751,13 +1055,52 @@
     return changed;
   }
 
+  /* 메모 행(id=note-날짜, type=note)만 따로 합친다 */
+  function mergeNoteRow(row, id) {
+    var date = String(row[1] || "").trim();
+    var updated = String(row[3] || "").trim();
+    var deleted = String(row[4] || "").trim() === "1";
+    var text = String(row[6] || "").trim();
+    var tags = String(row[7] || "").split(",").map(function (s) { return s.trim(); })
+      .filter(function (k) { return !!CHIP_MAP[k]; });
+    var cur = null, tomb = null;
+    notes.notes.forEach(function (n) { if (n.id === id) cur = n; });
+    notes.tombstones.forEach(function (t) { if (t.id === id) tomb = t; });
+    var curStamp = cur ? String(cur.updated_at || "") : "";
+    var tombStamp = tomb ? String(tomb.updated_at || "") : "";
+
+    if (deleted) {
+      if (tombStamp && tombStamp >= updated) return false;
+      if (cur && curStamp > updated) return false;
+      if (!cur && tomb) return false;
+      notes.notes = notes.notes.filter(function (n) { return n.id !== id; });
+      notes.tombstones = notes.tombstones.filter(function (t) { return t.id !== id; });
+      notes.tombstones.push({ id: id, updated_at: updated || new Date().toISOString() });
+      return true;
+    }
+    if (!parseYmd(date)) return false;
+    if (tombStamp && tombStamp > updated) return false;   // 기기에서 지운 것이 더 최근
+    if (cur && curStamp >= updated) return false;         // 기기 메모가 더 최근
+    if (cur) {
+      cur.date = date;
+      cur.tags = tags;
+      cur.text = text;
+      cur.updated_at = updated;
+    } else {
+      notes.notes.push({ id: id, date: date, tags: tags, text: text, updated_at: updated });
+    }
+    return true;
+  }
+
   function sheetLoad() {
     if (!sync.token) return Promise.resolve(false);
     return hasCycleTab().then(function (has) {
       if (!has) return false;
-      return api("/values/" + TAB + "!A1:E2000").then(function (res) {
+      return api("/values/" + TAB + "!A1:H2000").then(function (res) {
         if (!res.ok) return false;
-        return mergeRows(res.body.values || []);
+        var changed = mergeRows(res.body.values || []);
+        saveNotes();
+        return changed;
       });
     }).catch(function () { return false; });
   }
@@ -766,10 +1109,16 @@
     if (!sync.token) return Promise.resolve(false);
     var rows = [TAB_HEADER.slice()];
     state.records.forEach(function (r) {
-      rows.push([r.id, r.start, r.end || "", r.updated_at || "", "0"]);
+      rows.push([r.id, r.start, r.end || "", r.updated_at || "", "0", "period", "", ""]);
     });
     state.tombstones.forEach(function (t) {
-      rows.push([t.id, "", "", t.updated_at || "", "1"]);
+      rows.push([t.id, "", "", t.updated_at || "", "1", "period", "", ""]);
+    });
+    notes.notes.forEach(function (n) {
+      rows.push([n.id, n.date, "", n.updated_at || "", "0", "note", n.text || "", (n.tags || []).join(",")]);
+    });
+    notes.tombstones.forEach(function (t) {
+      rows.push([t.id, "", "", t.updated_at || "", "1", "note", "", ""]);
     });
     return hasCycleTab().then(function (has) {
       if (has) return true;
@@ -843,7 +1192,7 @@
         toast("비서실에서 구글 연결을 한 번 하면 이 기록도 시트에 함께 저장돼요");
         return Promise.resolve(false);
       }
-      return sheetLoad().then(function () { renderAll(); })
+      return sheetLoad().then(function () { syncDraftFromNote(); renderAll(); })
         .then(function () { return sheetSave(); });
     }).then(function (ok) {
       sync.quiet = false;
@@ -920,8 +1269,7 @@
       if (swipeMoved) { swipeMoved = false; return; }
       var btn = ev.target.closest(".cell");
       if (!btn) return;
-      var key = btn.getAttribute("data-ymd");
-      openSheet(null, key);
+      selectMemoDate(btn.getAttribute("data-ymd"));
     });
     $("recs").addEventListener("click", function (ev) {
       var btn = ev.target.closest(".rec");
@@ -934,6 +1282,33 @@
     $("delBtn").addEventListener("click", deleteRecord);
     $("sheet").addEventListener("submit", submitSheet);
     $("cloudBtn").addEventListener("click", pressCloud);
+
+    /* 컨디션·증상 메모 */
+    $("memoChips").addEventListener("click", function (ev) {
+      var b = ev.target.closest(".chip");
+      if (!b) return;
+      toggleTag(b.getAttribute("data-tag"));
+    });
+    $("memoText").addEventListener("input", function () {
+      memo.text = $("memoText").value;
+    });
+    $("memoText").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); persistMemo(true); }
+    });
+    $("memoText").addEventListener("blur", function () { persistMemo(false); });
+    $("memoSave").addEventListener("click", function () { persistMemo(true); $("memoText").blur(); });
+    $("memoDate").addEventListener("click", function () { selectMemoDate(todayYmd()); });
+    $("memoDel").addEventListener("click", deleteMemo);
+    $("memoRec").addEventListener("click", function () {
+      var rec = recordCovering(memo.date);
+      if (rec) openSheet(rec.id);
+      else openSheet(null, memo.date);
+    });
+    $("noteList").addEventListener("click", function (ev) {
+      var b = ev.target.closest(".note");
+      if (!b) return;
+      selectMemoDate(b.getAttribute("data-date"));
+    });
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && $("sheet").classList.contains("on")) closeSheet();
     });
@@ -941,6 +1316,7 @@
   }
 
   bindEvents();
+  syncDraftFromNote();
   renderAll();
 
   /* 열 때 유효한 토큰이 있으면 조용히 시트 기록을 합쳐 온다(없으면 기기 기록만) */
@@ -948,7 +1324,9 @@
   if (sync.token) {
     cloudLabel("시트 연결됨", true);
     sheetLoad().then(function (changed) {
-      if (changed) { renderAll(); toast("시트 기록을 불러왔어요"); }
+      syncDraftFromNote();
+      renderAll();
+      if (changed) toast("시트 기록을 불러왔어요");
     });
   }
 })();
