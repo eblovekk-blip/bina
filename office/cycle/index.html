@@ -72,29 +72,31 @@
   .cloud.on{color:var(--sky-deep);background:var(--sky-soft);box-shadow:none}
   .cloud:active{transform:scale(.97)}
   .hd h1{margin:15px 2px 0;font-size:26px;font-weight:850;letter-spacing:-.035em}
-  .hd-sub{margin:7px 2px 0;font-size:12.6px;line-height:1.6;color:var(--ink-2)}
-  .hd-sub b{font-weight:800;color:var(--rose-deep)}
 
   /* ---------- 요약 카드 ---------- */
   .sum{
-    margin-top:14px;padding:15px 15px 13px;
+    margin-top:16px;padding:15px 15px 14px;
     border-radius:var(--radius-xl);
     background:linear-gradient(158deg,#FFFFFF 0%,#FFF3F6 100%);
     border:1px solid #FBE3EA;
     box-shadow:0 8px 22px rgba(190,90,120,.09);
   }
-  .sum-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .sum-lab{font-size:11.5px;font-weight:850;color:#B4587A;letter-spacing:-.01em}
-  .sum-dday{font-size:11.5px;font-weight:850;color:#fff;background:var(--rose);border-radius:999px;padding:4px 10px;letter-spacing:-.01em}
-  .sum-date{margin-top:6px;font-size:22px;font-weight:850;letter-spacing:-.04em;color:#22303C}
-  .sum-sub{margin-top:3px;font-size:11.8px;font-weight:650;color:#8A727B}
-  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .sum-lab{display:block;font-size:11.6px;font-weight:850;color:#B4587A;letter-spacing:-.01em}
+  .sum-main{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:5px}
+  .sum-date{font-size:22px;font-weight:850;line-height:1.3;letter-spacing:-.04em;color:#22303C}
+  .sum-dday{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-width:78px;padding:4px 13px 6px;border-radius:16px;
+    font-size:29px;font-weight:900;line-height:1.08;letter-spacing:-.05em;
+    color:var(--rose-deep);background:#fff;
+    box-shadow:0 5px 16px rgba(190,90,120,.18),inset 0 0 0 1.5px #FBD3DF;
+    font-variant-numeric:tabular-nums;
+  }
+  .sum-dday.sm{min-width:0;font-size:18px;padding:9px 13px;letter-spacing:-.035em}
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
   .sum-cell{background:#fff;border-radius:14px;padding:9px 11px;box-shadow:0 2px 8px rgba(13,58,88,.05)}
   .c-lab{display:block;font-size:10.2px;font-weight:850;color:#93A3B1;letter-spacing:-.01em}
   .sum-cell b{display:block;margin-top:3px;font-size:13px;font-weight:850;color:#22303C;letter-spacing:-.025em}
-  .sum-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .mini{font-size:10.7px;font-weight:800;color:var(--green-ink);background:var(--green-soft);border-radius:999px;padding:4px 9px;letter-spacing:-.01em}
-  .sum-foot{margin:9px 1px 0;font-size:11.2px;line-height:1.55;color:#94808A;font-weight:600}
 
   /* ---------- 카드 공통 ---------- */
   .card{
@@ -161,6 +163,12 @@
   .sw.o{background:var(--green)}
 
   /* ---------- 기록 목록 ---------- */
+  .avg-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 3px 0}
+  .avg{
+    font-size:10.9px;font-weight:800;color:#4E6577;letter-spacing:-.01em;
+    background:#F1F7FB;border-radius:999px;padding:5px 10px;
+    box-shadow:inset 0 0 0 1px #E4EEF7;
+  }
   .recs{list-style:none;margin:6px 0 0;padding:0}
   .rec{
     display:flex;align-items:center;gap:10px;width:100%;text-align:left;
@@ -227,6 +235,8 @@
     .wrap{padding-left:13px;padding-right:13px}
     .hd h1{font-size:23px}
     .sum-date{font-size:20px}
+    .sum-dday{min-width:68px;padding:3px 11px 5px;font-size:26px}
+    .sum-dday.sm{min-width:0;font-size:17px;padding:8px 11px}
     .cell .num{width:28px;height:28px;font-size:12px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -241,28 +251,21 @@
       <button class="cloud" id="cloudBtn" type="button" aria-live="polite">기기에 저장</button>
     </div>
     <h1>🌸 생리주기</h1>
-    <p class="hd-sub">기록한 생리 시작일로 <b>다음 생리 예정일·예상 가임기·예상 배란일</b>을 계산해 달력에 표시해요.</p>
   </header>
 
   <section class="sum" id="sumCard" aria-live="polite">
-    <div class="sum-top">
-      <span class="sum-lab">다음 생리 예정일</span>
-      <span class="sum-dday" id="dday">D-0</span>
+    <span class="sum-lab">다음 생리 예정일</span>
+    <div class="sum-main">
+      <div class="sum-date" id="nextDate">—</div>
+      <div class="sum-dday" id="dday">D-0</div>
     </div>
-    <div class="sum-date" id="nextDate">—</div>
-    <div class="sum-sub" id="nextSub"></div>
     <div class="sum-grid">
       <div class="sum-cell"><span class="c-lab">예상 배란일</span><b id="ovuDate">—</b></div>
       <div class="sum-cell"><span class="c-lab">예상 가임기</span><b id="fertRange">—</b></div>
     </div>
-    <div class="sum-chips">
-      <span class="mini" id="avgCycleChip">평균 주기 30일</span>
-      <span class="mini" id="avgPeriodChip">평균 기간 7일</span>
-    </div>
-    <p class="sum-foot" id="pastFoot"></p>
   </section>
 
-  <section class="card">
+  <section class="card" id="calCard">
     <div class="cal-head">
       <button class="nav" id="prevM" type="button" aria-label="이전 달">‹</button>
       <div class="cal-title" id="calTitle">—</div>
@@ -283,6 +286,10 @@
     <div class="sec-head">
       <h2>생리 기록</h2>
       <button class="add" id="addBtn" type="button">＋ 기록 추가</button>
+    </div>
+    <div class="avg-row">
+      <span class="avg" id="avgCycleChip">평균 주기 30일</span>
+      <span class="avg" id="avgPeriodChip">평균 기간 7일</span>
     </div>
     <ul class="recs" id="recs"></ul>
     <p class="sec-note">기록이 2건 이상이면 평균 주기를 다시 계산해요. 예상일은 평균값으로 계산한 참고값이라 실제와 다를 수 있어요.</p>
@@ -504,13 +511,15 @@
 
   function renderSummary() {
     var p = predict();
+    var ddayEl = $("dday");
+    $("avgCycleChip").textContent = "평균 주기 " + cycleLen() + "일";
+    $("avgPeriodChip").textContent = "평균 기간 " + periodLen() + "일";
     if (!p) {
       $("nextDate").textContent = "기록 없음";
-      $("nextSub").textContent = "생리 시작일을 기록하면 예정일을 계산해요.";
-      $("dday").textContent = "—";
+      ddayEl.textContent = "—";
+      ddayEl.classList.add("sm");
       $("ovuDate").textContent = "—";
       $("fertRange").textContent = "—";
-      $("pastFoot").textContent = "";
       return;
     }
     var today = new Date();
@@ -523,21 +532,12 @@
       if (!s || !e) return;
       if (today >= s && today <= e) inPeriod = diffDays(s, today) + 1;
     });
-    $("dday").textContent = inPeriod ? "생리 " + inPeriod + "일째"
+    ddayEl.textContent = inPeriod ? "생리 " + inPeriod + "일째"
       : dday > 0 ? "D-" + dday : dday === 0 ? "D-DAY" : "D+" + Math.abs(dday);
+    ddayEl.classList.toggle("sm", !!inPeriod);
     $("nextDate").textContent = fmtMdow(p.start);
-    $("nextSub").textContent = fmtMd(p.start) + " ~ " + fmtMd(p.end).replace(/^\d+월 /, "") + " · " + p.per + "일 예정";
     $("ovuDate").textContent = fmtMdow(p.ovu);
     $("fertRange").textContent = fmtRange(p.fertileStart, p.fertileEnd);
-    $("avgCycleChip").textContent = "평균 주기 " + p.avg + "일";
-    $("avgPeriodChip").textContent = "평균 기간 " + p.per + "일";
-
-    var rs = sortedRecords();
-    var last = rs[rs.length - 1];
-    if (last) {
-      var lastOvu = addDays(p.start, -LUTEAL);
-      $("pastFoot").textContent = "이번 주기 기록 기준 — 가임기 " + fmtRange(addDays(lastOvu, -FERTILE_DAYS), lastOvu) + " · 배란 " + fmtMdow(lastOvu);
-    }
   }
 
   function renderCalendar() {
@@ -856,17 +856,60 @@
   }
 
   /* ================= 이벤트 ================= */
+  function shiftMonth(delta) {
+    view.m += delta;
+    if (view.m < 0) { view.m = 11; view.y--; }
+    else if (view.m > 11) { view.m = 0; view.y++; }
+    renderCalendar();
+  }
+
+  /* 달력에서 손가락으로 좌우로 밀면 이전·다음 달로 넘어간다 */
+  var swipeMoved = false;
+
+  function bindSwipe() {
+    var host = $("calCard");
+    if (!host) return;
+    var MIN = 45;                 // 이만큼(px) 밀었을 때만 달을 넘긴다
+    var sx = 0, sy = 0, axis = null, active = false;
+
+    host.addEventListener("touchstart", function (ev) {
+      if (ev.touches.length !== 1) { active = false; return; }
+      sx = ev.touches[0].clientX;
+      sy = ev.touches[0].clientY;
+      axis = null;
+      active = true;
+    }, { passive: true });
+
+    host.addEventListener("touchmove", function (ev) {
+      if (!active) return;
+      var dx = ev.touches[0].clientX - sx;
+      var dy = ev.touches[0].clientY - sy;
+      if (axis === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      // 가로로 밀 때만 화면 기본 동작(뒤로가기 제스처 등)을 막는다. 세로 스크롤은 그대로 둔다.
+      if (axis === "x" && ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+
+    host.addEventListener("touchend", function (ev) {
+      if (!active) return;
+      active = false;
+      var t = ev.changedTouches[0];
+      var dx = t.clientX - sx;
+      var dy = t.clientY - sy;
+      if (axis !== "x") return;
+      if (Math.abs(dx) < MIN || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      swipeMoved = true;          // 밀고 난 뒤 따라오는 탭은 무시한다
+      setTimeout(function () { swipeMoved = false; }, 500);
+      shiftMonth(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    host.addEventListener("touchcancel", function () { active = false; });
+  }
+
   function bindEvents() {
-    $("prevM").addEventListener("click", function () {
-      view.m--;
-      if (view.m < 0) { view.m = 11; view.y--; }
-      renderCalendar();
-    });
-    $("nextM").addEventListener("click", function () {
-      view.m++;
-      if (view.m > 11) { view.m = 0; view.y++; }
-      renderCalendar();
-    });
+    $("prevM").addEventListener("click", function () { shiftMonth(-1); });
+    $("nextM").addEventListener("click", function () { shiftMonth(1); });
     $("todayBtn").addEventListener("click", function () {
       var t = new Date();
       view.y = t.getFullYear();
@@ -874,6 +917,7 @@
       renderCalendar();
     });
     $("calGrid").addEventListener("click", function (ev) {
+      if (swipeMoved) { swipeMoved = false; return; }
       var btn = ev.target.closest(".cell");
       if (!btn) return;
       var key = btn.getAttribute("data-ymd");
@@ -893,6 +937,7 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && $("sheet").classList.contains("on")) closeSheet();
     });
+    bindSwipe();
   }
 
   bindEvents();
