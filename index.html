@@ -105,47 +105,51 @@
   }
   .icon-btn:active{ transform:scale(.94); background:var(--surface-3); }
 
-  /* ---------- month nav ---------- */
-  .monthbar{ display:flex; align-items:center; gap:10px; margin:20px 0 14px; flex-wrap:wrap; }
-  .month-title{ font-size:22px; font-weight:600; letter-spacing:-.03em; }
-  .month-title .y{ font-size:14px; font-weight:400; color:var(--muted); margin-right:6px; }
+  /* ---------- month nav: 달 이름 + 보기 전환을 한 줄에 (달력이 화면 주인공이 되도록) ---------- */
+  .monthbar{ display:flex; align-items:center; gap:8px; margin:14px 0 10px; flex-wrap:wrap; }
+  .month-title{ font-size:20px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; }
+  .month-title .y{ font-size:13px; font-weight:400; color:var(--muted); margin-right:5px; }
   .nav-btn{
-    width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+    width:32px; height:32px; flex:0 0 32px; border-radius:10px; display:grid; place-items:center;
     background:var(--surface); border:1px solid var(--line); color:var(--ink-2); font-size:15px;
     transition:transform .12s ease, background .12s ease;
   }
   .nav-btn:active{ transform:scale(.92); background:var(--surface-3); }
   .thismonth{
-    margin-left:2px; padding:7px 12px; border-radius:999px; background:var(--accent-weak);
-    font-size:12.5px; font-weight:400; color:var(--accent-ink);
+    padding:6px 10px; border-radius:999px; background:var(--accent-weak);
+    font-size:12px; font-weight:400; color:var(--accent-ink); white-space:nowrap;
   }
   .thismonth[hidden]{ display:none; }
+  .monthbar .view-seg{ margin-left:auto; gap:2px; padding:3px; border-radius:11px; }
+  .monthbar .view-seg button{ height:30px; padding:0 11px; border-radius:8px; font-size:12.5px; }
   .save-rate{
-    margin-left:auto; padding:7px 13px; border-radius:999px; background:var(--surface-2);
-    border:1px solid var(--line); font-size:12.5px; color:var(--sub); font-weight:400; white-space:nowrap;
+    padding:0; border:0; background:none; font-size:11.5px; color:var(--muted); font-weight:400; white-space:nowrap;
   }
   .save-rate b{ font-weight:500; color:var(--income-ink); }
 
-  /* ---------- summary ---------- */
-  .summary{ display:grid; grid-template-columns:1fr 1fr 1.15fr; gap:10px; }
-  .stat{
-    background:var(--card); border-radius:18px; padding:15px 15px 16px;
-    border:1px solid var(--line); display:flex; flex-direction:column; gap:7px; min-width:0;
-    box-shadow:var(--shadow-sm);
+  /* ---------- summary: 달력 위 슬림 한 줄 요약 ---------- */
+  .summary{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:var(--shadow-sm); padding:9px 14px 8px;
   }
-  .stat .lbl{ font-size:13px; font-weight:400; color:var(--sub); display:flex; align-items:center; gap:5px; }
-  .dot{ width:6px; height:6px; border-radius:50%; display:inline-block; }
+  .summary .sum-row{ display:grid; grid-template-columns:1fr 1fr 1.12fr; gap:8px; align-items:start; }
+  .stat{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .stat .lbl{ font-size:11.5px; font-weight:400; color:var(--sub); display:flex; align-items:baseline; gap:4px; white-space:nowrap; }
+  .dot{ width:6px; height:6px; border-radius:50%; display:inline-block; flex:0 0 6px; align-self:center; }
+  .stat .cnt{ font-size:10.5px; color:var(--muted); font-weight:400; }
   .stat .val{
-    font-size:clamp(17px,4.6vw,22px); font-weight:500; letter-spacing:-.03em; white-space:nowrap;
-    overflow:hidden; text-overflow:ellipsis; color:var(--ink);
+    font-size:clamp(14.5px,4vw,17px); font-weight:500; letter-spacing:-.03em; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; color:var(--ink); line-height:1.35;
   }
-  .stat.balance{
-    background:linear-gradient(135deg, rgba(236,72,153,.07), rgba(244,63,94,.03)), var(--surface);
-    border:1px solid rgba(236,72,153,.18);
-  }
+  .stat.balance{ border-left:1px solid var(--line); padding-left:10px; }
   .stat.balance .lbl{ color:var(--accent-ink); }
-  .stat .sub{ font-size:12.5px; color:var(--muted); font-weight:400; }
-  .stat.balance .sub{ color:#9F5E7E; }
+  .stat.balance .val.minus{ color:var(--expense-ink); }
+  .sum-foot{
+    display:flex; align-items:center; gap:8px; margin-top:6px; padding-top:6px;
+    border-top:1px solid var(--line); font-size:11.5px; color:var(--muted); font-weight:400;
+  }
+  .sum-foot .sum-note{ margin-left:auto; white-space:nowrap; }
+  .sum-foot .sum-note[hidden]{ display:none; }
 
   /* ---------- cards ---------- */
   .card{
@@ -844,14 +848,12 @@
     .card + .card{ margin-top:12px; }
     .sheet{ border-radius:24px; margin:auto; border-bottom:1px solid var(--line-strong); }
     .modal{ align-items:center; }
-    .stat{ padding:18px; }
-    .stat .val{ font-size:22px; }
+    .month-title{ font-size:22px; }
+    .summary{ padding:11px 18px 10px; }
+    .stat .val{ font-size:18px; }
   }
   @media (max-width:600px){
-    .summary{ grid-template-columns:1fr 1fr; }
-    .stat.balance{ grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 10px; }
-    .stat.balance .val{ font-size:23px; }
-    .stat .val{ font-size:clamp(17px,4.8vw,20px); }
+    .stat .val{ font-size:clamp(15px,4.1vw,17px); }
   }
   @media (max-width:560px){
     .donut-wrap{ flex-direction:column; align-items:stretch; gap:10px; }
@@ -861,8 +863,13 @@
   }
   @media (max-width:380px){
     .cat-chips{ grid-template-columns:repeat(3,1fr); }
-    .summary{ gap:8px; }
-    .stat{ padding:12px 11px; }
+    .summary{ padding:8px 11px 7px; }
+    .summary .sum-row{ gap:6px; }
+    .stat .val{ font-size:14px; }
+    .stat.balance{ padding-left:8px; }
+    .monthbar{ gap:6px; }
+    .month-title{ font-size:18px; }
+    .monthbar .view-seg button{ padding:0 9px; }
     .cal-cell{ padding:4px 3px; }
     .cal-cell .in, .cal-cell .out{ font-size:9.5px; }
   }
@@ -980,28 +987,6 @@
       <div class="month-title num" id="monthTitle"><span class="y">2026년</span>11월</div>
       <button class="nav-btn" id="nextMonth" aria-label="다음 달">›</button>
       <button class="thismonth" id="thisMonthBtn" hidden>이번 달</button>
-      <div class="save-rate num" id="saveRate">저축률 —</div>
-    </div>
-
-    <section class="summary" aria-label="이번 달 요약">
-      <div class="stat">
-        <div class="lbl"><i class="dot" style="background:#10B981"></i>수입</div>
-        <div class="val num" id="sumIncome">₩0</div>
-        <div class="sub" id="sumIncomeSub">0건</div>
-      </div>
-      <div class="stat">
-        <div class="lbl"><i class="dot" style="background:var(--expense)"></i>지출</div>
-        <div class="val num" id="sumExpense">₩0</div>
-        <div class="sub" id="sumExpenseSub">0건</div>
-      </div>
-      <div class="stat balance">
-        <div class="lbl">월간 수지</div>
-        <div class="val num" id="sumBalance">₩0</div>
-        <div class="sub" id="sumBalanceSub">수입 − 지출</div>
-      </div>
-    </section>
-
-    <div style="display:flex;justify-content:center;margin-top:14px">
       <div class="view-seg" id="bookViewSeg" role="group" aria-label="가계부 보기 전환">
         <button type="button" data-bv="cal">달력</button>
         <button type="button" data-bv="items">내역</button>
@@ -1009,9 +994,30 @@
       </div>
     </div>
 
+    <section class="summary" aria-label="이번 달 요약">
+      <div class="sum-row">
+        <div class="stat">
+          <div class="lbl"><i class="dot" style="background:#10B981"></i>수입<span class="cnt num" id="sumIncomeSub">0건</span></div>
+          <div class="val num" id="sumIncome">₩0</div>
+        </div>
+        <div class="stat">
+          <div class="lbl"><i class="dot" style="background:var(--expense)"></i>지출<span class="cnt num" id="sumExpenseSub">0건</span></div>
+          <div class="val num" id="sumExpense">₩0</div>
+        </div>
+        <div class="stat balance">
+          <div class="lbl">남은 돈</div>
+          <div class="val num" id="sumBalance">₩0</div>
+        </div>
+      </div>
+      <div class="sum-foot">
+        <span class="save-rate num" id="saveRate">저축률 —</span>
+        <span class="sum-note" id="sumBalanceSub">수입 − 지출</span>
+      </div>
+    </section>
+
     <!-- 달력 뷰 -->
     <div id="bookCal">
-      <div class="cal" style="margin-top:12px">
+      <div class="cal" style="margin-top:10px">
         <div class="cal-grid" id="calDow">
           <div class="cal-dow sun">일</div><div class="cal-dow">월</div><div class="cal-dow">화</div>
           <div class="cal-dow">수</div><div class="cal-dow">목</div><div class="cal-dow">금</div>
@@ -1019,7 +1025,7 @@
         </div>
         <div class="cal-grid" id="calGrid"></div>
       </div>
-      <div class="card" style="margin-top:12px">
+      <div class="card" style="margin-top:10px">
         <div class="day-detail-head"><span id="dayDetailTitle">—</span><span class="dd-sum num" id="dayDetailSum"></span></div>
         <div id="dayDetailBody"></div>
       </div>
@@ -2360,18 +2366,34 @@
     var t = totals(list);
     $('sumIncome').textContent = won(t.income);
     $('sumExpense').textContent = won(t.expense);
-    $('sumBalance').textContent = won(t.balance);
-    $('sumIncomeSub').textContent = t.nIncome ? t.nIncome + '건' : '아직 없음';
-    $('sumExpenseSub').textContent = t.nExpense ? t.nExpense + '건' : '아직 없음';
-    $('sumBalanceSub').textContent = t.nTransfer
-      ? '수입 − 지출 · 내부이동 ' + t.nTransfer + '건 제외'
-      : '수입 − 지출';
+    var bal = $('sumBalance');
+    bal.textContent = won(t.balance);
+    bal.classList.toggle('minus', t.balance < 0);
+    $('sumIncomeSub').textContent = (t.nIncome || 0) + '건';
+    $('sumExpenseSub').textContent = (t.nExpense || 0) + '건';
+    /* 내부이동 건수는 요약 아래 작은 줄에만 (달력이 주인공이 되도록) */
+    var note = $('sumBalanceSub');
+    if (t.nTransfer) {
+      note.hidden = false;
+      note.textContent = '내부이동 ' + t.nTransfer + '건 제외';
+      note.title = '계좌이체·카드대금처럼 소비가 아닌 돈의 이동은 수입·지출 합계에서 뺐어요';
+    } else {
+      note.hidden = true;
+      note.textContent = '';
+      note.title = '';
+    }
 
     var sr = $('saveRate');
     if (t.income > 0) {
       var rate = Math.round((t.income - t.expense) / t.income * 100);
-      sr.innerHTML = '저축률 <b>' + rate + '%</b>';
-      sr.title = '(수입 − 지출) ÷ 수입';
+      /* 수입이 아주 작으면 저축률이 만 단위로 튀어 숫자가 의미를 잃는다 → — 로 둔다 */
+      if (rate < -999 || rate > 999) {
+        sr.innerHTML = '저축률 <b style="color:var(--muted)">—</b>';
+        sr.title = '수입에 비해 지출 차이가 너무 커 저축률을 표시하지 않았어요';
+      } else {
+        sr.innerHTML = '저축률 <b>' + rate + '%</b>';
+        sr.title = '(수입 − 지출) ÷ 수입';
+      }
     } else {
       sr.innerHTML = '저축률 <b style="color:var(--muted)">—</b>';
       sr.title = '이 달은 수입 기록이 없어 저축률을 계산하지 않았어요';
