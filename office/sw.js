@@ -2,7 +2,7 @@
    목적: 홈 화면에 단독 PWA 앱(WebAPK)으로 설치되기 위한 최소 구성.
    전략: 네트워크 우선 → 실패할 때만 캐시로 연다. 그래서 항상 최신 index.html이 뜬다.
    가계부 본체(/bina/)의 서비스워커와는 캐시를 공유하지 않는다. */
-var CACHE = 'pitja-office-standalone-v16';
+var CACHE = 'pitja-office-standalone-v17';
 var SHELL = ['./', './index.html', './weekend/', './food/', './cycle/', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (event) {
