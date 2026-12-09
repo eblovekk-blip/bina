@@ -939,12 +939,18 @@
     var text = String(memo.text || "").trim();
     var tags = memo.tags.slice();
     var cur = noteFor(date);
-    if (cur && cur.text === text && cur.tags.join(",") === tags.join(",")) {
-      if (announce) flashMemo("메모를 저장했어요");
+    // 내용이 하나도 안 남았으면 메모를 지운다(칩을 다시 눌러 끄는 경우 포함)
+    if (!text && !tags.length) {
+      if (cur) {
+        removeNote(cur);
+        flashMemo(announce ? "메모를 지웠어요" : "");
+        return;
+      }
+      if (announce) flashMemo("칩을 고르거나 메모를 적어 주세요");
       return;
     }
-    if (!text && !tags.length) {
-      if (announce) flashMemo("칩을 고르거나 메모를 적어 주세요");
+    if (cur && cur.text === text && cur.tags.join(",") === tags.join(",")) {
+      if (announce) flashMemo("메모를 저장했어요");
       return;
     }
     var stamp = new Date().toISOString();
@@ -964,20 +970,26 @@
     queueSheetSave();
   }
 
-  function deleteMemo() {
-    var n = noteFor(memo.date);
-    if (!n) return;
-    if (!window.confirm(fmtMd(parseYmd(memo.date)) + " 메모를 지울까요?")) return;
+  /* 메모 한 건을 지우운다(화면·저장·시트까지) */
+  function removeNote(n) {
     notes.notes = notes.notes.filter(function (x) { return x.id !== n.id; });
     notes.tombstones = notes.tombstones.filter(function (t) { return t.id !== n.id; });
     notes.tombstones.push({ id: n.id, updated_at: new Date().toISOString() });
     memo.tags = [];
     memo.text = "";
+    $("memoText").value = "";
     saveNotes();
     renderCalendar();
     renderMemo();
-    flashMemo("메모를 지웠어요");
     queueSheetSave();
+  }
+
+  function deleteMemo() {
+    var n = noteFor(memo.date);
+    if (!n) return;
+    if (!window.confirm(fmtMd(parseYmd(memo.date)) + " 메모를 지울까요?")) return;
+    removeNote(n);
+    flashMemo("메모를 지웠어요");
   }
 
   function syncDraftFromNote() {
