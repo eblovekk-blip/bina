@@ -183,6 +183,44 @@
   .sw.i{background:var(--amber)}
   .sw.m{background:var(--sky)}
 
+  /* ---------- 날짜를 누르면 바로 뜨는 기록 패널 ---------- */
+  .day-panel{
+    margin:9px 2px 0;padding:11px 12px 12px;
+    background:linear-gradient(160deg,#FFF8FA 0%,#FFFFFF 62%);
+    border:1px solid #FBE3EA;border-radius:18px;
+    box-shadow:0 8px 20px rgba(190,90,120,.09);
+    animation:dpIn .16s ease;
+  }
+  @keyframes dpIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .day-panel[hidden]{display:none}
+  .dp-head{display:flex;align-items:flex-start;gap:8px}
+  .dp-date{min-width:0}
+  .dp-date b{display:block;font-size:13.2px;font-weight:850;letter-spacing:-.03em;color:#22303C}
+  .dp-state{display:block;margin-top:2px;font-size:10.8px;font-weight:750;line-height:1.4;color:#B4587A;letter-spacing:-.01em}
+  .dp-x{
+    margin-left:auto;flex:0 0 auto;width:27px;height:27px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    background:#F1F7FB;color:#8A9AA8;font-size:12px;font-weight:850;line-height:1;
+  }
+  .dp-x:active{transform:scale(.94)}
+  .dp-acts{display:flex;gap:6px;margin-top:10px}
+  .dp-btn{
+    flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:9px 3px 8px;border-radius:13px;
+    font-size:11.7px;font-weight:850;letter-spacing:-.025em;
+    background:#fff;color:#4E6577;box-shadow:inset 0 0 0 1px #E3EEF8;
+    transition:background .12s ease,color .12s ease,box-shadow .12s ease;
+  }
+  .dp-btn small{display:block;font-size:9.4px;font-weight:750;letter-spacing:-.01em;opacity:.72}
+  .dp-btn:active{transform:scale(.97)}
+  .dp-btn.rose{
+    background:linear-gradient(152deg,#F2789A 0%,#EF6D8E 52%,#E65378 100%);color:#fff;
+    box-shadow:0 6px 15px rgba(198,74,110,.24);
+  }
+  .dp-btn.rose small{opacity:.9}
+  .dp-btn.on{background:var(--rose-soft);color:#B4315A;box-shadow:inset 0 0 0 1.5px var(--rose-line)}
+  .dp-btn.on small{opacity:.85}
+
   /* ---------- 컨디션·증상 메모 ---------- */
   .memo-date{
     flex:0 0 auto;font-size:10.8px;font-weight:850;color:var(--sky-deep);letter-spacing:-.01em;
@@ -344,6 +382,12 @@
     .cell.out .mdot{background:#3E5468}
     .cell.pred .num{box-shadow:inset 0 0 0 1.5px var(--rose-line)}
     .sw.f{box-shadow:inset 0 0 0 1.5px #2F6E5C}
+    .day-panel{background:linear-gradient(160deg,#221A20 0%,#181F27 62%);border-color:#3B2A31;box-shadow:0 8px 20px rgba(0,0,0,.42)}
+    .dp-date b{color:#EAF1F8}
+    .dp-state{color:#E2A2B7}
+    .dp-x{background:#222D38;color:#93A5B4}
+    .dp-btn{background:#1E2731;color:#A9BAC8;box-shadow:inset 0 0 0 1px #2C3946}
+    .dp-btn.on{background:var(--rose-soft);color:#F6A2BA;box-shadow:inset 0 0 0 1.5px var(--rose-line)}
     .chip{background:#1E2731;color:#A9BAC8;box-shadow:inset 0 0 0 1px #2C3946}
     .chip.on{color:#F6A2BA;background:var(--rose-soft);box-shadow:inset 0 0 0 1.5px var(--rose-line)}
     .memo-row input{border-color:#2C3946;background:#151C24;color:var(--ink)}
@@ -409,6 +453,20 @@
     </div>
     <div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="cal-grid" id="calGrid" role="grid" aria-label="생리주기 달력"></div>
+    <div class="day-panel" id="dayPanel" hidden aria-live="polite">
+      <div class="dp-head">
+        <div class="dp-date">
+          <b id="dpDate">—</b>
+          <span class="dp-state" id="dpState">—</span>
+        </div>
+        <button class="dp-x" id="dpClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="dp-acts">
+        <button class="dp-btn rose" id="dpStart" type="button"><span>생리 시작</span><small id="dpStartSub">7일 자동 입력</small></button>
+        <button class="dp-btn" id="dpDay" type="button"><span id="dpDayT">생리일 입력</span><small id="dpDaySub">이 하루만</small></button>
+        <button class="dp-btn" id="dpMemo" type="button"><span>메모</span><small>이 날짜</small></button>
+      </div>
+    </div>
     <ul class="legend">
       <li><span class="sw p" aria-hidden="true"></span>생리 기록</li>
       <li><span class="sw pp" aria-hidden="true"></span>생리 예정</li>
@@ -523,6 +581,7 @@
   };
 
   var DAY_MS = 86400000;
+  var PER_DEFAULT = 7;      /* 종료일을 비웠을 때 잡는 기본 생리 기간 */
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -674,13 +733,44 @@
     });
   }
 
+  /* ---------- 기간(생리 한 번) 묶음 ----------
+     하루를 뺐다 넣다 하면 기록이 둘로 나뉠 수 있어서, 겹치거나 2일 안쪽으로
+     붙어 있는 기록은 같은 생리 기간으로 묶어 주기·예상일을 계산한다. */
+  function periodGroups() {
+    var per = PER_DEFAULT;
+    var groups = [];
+    sortedRecords().forEach(function (r) {
+      var s = parseYmd(r.start);
+      if (!s) return;
+      var e = r.end ? parseYmd(r.end) : addDays(s, per - 1);
+      if (!e || e < s) e = s;
+      var last = groups[groups.length - 1];
+      if (last && diffDays(parseYmd(last.end), s) <= 2) {
+        if (ymd(e) > last.end) last.end = ymd(e);
+        last.recs.push(r);
+      } else {
+        groups.push({ start: ymd(s), end: ymd(e), recs: [r] });
+      }
+    });
+    return groups;
+  }
+
+  /* 그 날짜가 들어 있는 생리 기간(없으면 null) */
+  function groupOf(date) {
+    var hit = null;
+    periodGroups().forEach(function (g) {
+      if (date >= g.start && date <= g.end) hit = g;
+    });
+    return hit;
+  }
+
   /* ================= 계산 ================= */
   function cycleLen() {
-    var rs = sortedRecords();
-    if (rs.length >= 2) {
+    var gs = periodGroups();
+    if (gs.length >= 2) {
       var sum = 0, n = 0;
-      for (var i = 1; i < rs.length; i++) {
-        var d = diffDays(parseYmd(rs[i - 1].start), parseYmd(rs[i].start));
+      for (var i = 1; i < gs.length; i++) {
+        var d = diffDays(parseYmd(gs[i - 1].start), parseYmd(gs[i].start));
         if (d >= 15 && d <= 60) { sum += d; n++; }
       }
       if (n) return Math.round(sum / n);
@@ -688,15 +778,16 @@
     return 30;
   }
 
+  /* 평균 기간은 기록(기간) 하나하나의 길이로 센다. 하루를 빼서 둘로 나뉜
+     기간도 사용자가 보는 "생리 며칠"과 같게 나오도록 기간 묶음 기준. */
   function periodLen() {
     var sum = 0, n = 0;
-    sortedRecords().forEach(function (r) {
-      if (!r.end) return;
-      var d = diffDays(parseYmd(r.start), parseYmd(r.end)) + 1;
+    periodGroups().forEach(function (g) {
+      var d = diffDays(parseYmd(g.start), parseYmd(g.end)) + 1;
       if (d >= 1 && d <= 14) { sum += d; n++; }
     });
     if (n) return Math.round(sum / n);
-    return 7;
+    return PER_DEFAULT;
   }
 
   /* 배란일은 다음 생리 시작 12일 전, 가임기는 배란일 포함 6일(배란 5일 전부터)로 계산한다.
@@ -704,10 +795,10 @@
   var LUTEAL = 12, FERTILE_DAYS = 5;
 
   function predict() {
-    var rs = sortedRecords();
-    if (!rs.length) return null;
+    var gs = periodGroups();
+    if (!gs.length) return null;
     var avg = cycleLen(), per = periodLen();
-    var start = addDays(parseYmd(rs[rs.length - 1].start), avg);
+    var start = addDays(parseYmd(gs[gs.length - 1].start), avg);
     var today = new Date();
     var guard = 0;
     while (diffDays(today, addDays(start, avg - 1)) < 0 && guard++ < 60) start = addDays(start, avg);
@@ -734,24 +825,22 @@
       for (var d = new Date(from); d <= to; d = addDays(d, 1)) mark(ymd(d), field);
     }
     var per = periodLen(), avg = cycleLen();
-    var rs = sortedRecords();
+    var gs = periodGroups();
 
-    rs.forEach(function (r, i) {
-      var s = parseYmd(r.start);
-      if (!s) return;
-      var e = r.end ? parseYmd(r.end) : addDays(s, per - 1);
-      if (!e || e < s) e = s;
+    gs.forEach(function (g, i) {
+      var s = parseYmd(g.start), e = parseYmd(g.end);
+      if (!s || !e) return;
       fill(s, e, "period");
       // 이 주기의 배란·가임기: 다음 생리가 시작하기 12일 전
-      var next = rs[i + 1] ? parseYmd(rs[i + 1].start) : addDays(s, avg);
+      var next = gs[i + 1] ? parseYmd(gs[i + 1].start) : addDays(s, avg);
       if (!next) return;
       var ovu = addDays(next, -LUTEAL);
       fill(addDays(ovu, -FERTILE_DAYS), ovu, "fert");
       mark(ymd(ovu), "ovu");
     });
 
-    if (rs.length) {
-      var last = parseYmd(rs[rs.length - 1].start);
+    if (gs.length) {
+      var last = parseYmd(gs[gs.length - 1].start);
       var now = new Date();
       for (var k = 1; k <= 14; k++) {
         var s2 = addDays(last, avg * k);
@@ -796,9 +885,8 @@
     var dday = diffDays(today, p.start);
     // 오늘이 기록된 생리 기간 안이면 D-day 대신 "생리 O일째"를 보여 준다
     var inPeriod = null;
-    sortedRecords().forEach(function (r) {
-      var s = parseYmd(r.start);
-      var e = r.end ? parseYmd(r.end) : addDays(s, p.per - 1);
+    periodGroups().forEach(function (g) {
+      var s = parseYmd(g.start), e = parseYmd(g.end);
       if (!s || !e) return;
       if (today >= s && today <= e) inPeriod = diffDays(s, today) + 1;
     });
@@ -851,22 +939,21 @@
   }
 
   function renderRecords() {
-    var rs = sortedRecords();
+    var gs = periodGroups();
     var host = $("recs");
-    if (!rs.length) {
-      host.innerHTML = '<li class="empty">아직 기록이 없어요.<br>＋ 기록 추가로 생리 시작일을 넣어 주세요.</li>';
+    if (!gs.length) {
+      host.innerHTML = '<li class="empty">아직 기록이 없어요.<br>달력에서 날짜를 눌러 바로 넣거나, ＋ 기록 추가로 생리 시작일을 넣어 주세요.</li>';
       return;
     }
-    var per = periodLen();
     var html = "";
-    rs.slice().reverse().forEach(function (r) {
-      var s = parseYmd(r.start);
-      var e = r.end ? parseYmd(r.end) : addDays(s, per - 1);
+    gs.slice().reverse().forEach(function (g, i) {
+      var s = parseYmd(g.start), e = parseYmd(g.end);
       var days = diffDays(s, e) + 1;
-      var idx = rs.indexOf(r);
-      var cyc = idx > 0 ? diffDays(parseYmd(rs[idx - 1].start), s) : null;
+      var idx = gs.length - 1 - i;
+      var cyc = idx > 0 ? diffDays(parseYmd(gs[idx - 1].start), s) : null;
       var sub = days + "일" + (cyc ? " · 주기 " + cyc + "일" : " · 첫 기록");
-      html += '<li><button class="rec" type="button" data-id="' + r.id + '" aria-label="' +
+      var first = g.recs[0];
+      html += '<li><button class="rec" type="button" data-id="' + first.id + '" aria-label="' +
         fmtMd(s) + " ~ " + fmtMd(e) + " 기록 수정" + '">' +
         '<span class="dot" aria-hidden="true"></span>' +
         '<span><span class="rt">' + fmtMd(s) + " ~ " + fmtMd(e) + "</span>" +
@@ -942,6 +1029,142 @@
     flashMemo("");
     renderCalendar();
     renderMemo();
+  }
+
+  /* ================= 달력 날짜 → 바로 기록 =================
+     날짜를 탭하면 달력 바로 아래에 패널이 뜨고, 거기서
+     생리 시작(그 날부터 7일 자동)·생리일 입력/해제를 바로 누를 수 있다. */
+  var panel = { date: "", open: false };
+
+  /* 기록을 기간 하나로 써 넣는다. 겹치거나 하루 붙은 기존 기록은 합쳐진다. */
+  function writeRange(sYm, eYm) {
+    var s = parseYmd(sYm), e = parseYmd(eYm);
+    if (!s || !e) return null;
+    if (e < s) { var t = s; s = e; e = t; }
+    var stamp = new Date().toISOString();
+    var per = periodLen();
+    var keep = [], hit = [], ms = s, me = e;
+    state.records.forEach(function (r) {
+      var rs = parseYmd(r.start);
+      if (!rs) return;
+      var re = r.end ? parseYmd(r.end) : addDays(rs, per - 1);
+      if (!re || re < rs) re = rs;
+      if (re < addDays(s, -1) || rs > addDays(e, 1)) { keep.push(r); return; }
+      hit.push(r);
+      if (rs < ms) ms = rs;
+      if (re > me) me = re;
+    });
+    var same = hit.length === 1 && hit[0].start === ymd(ms) && (hit[0].end || "") === ymd(me);
+    if (same) {
+      hit[0].updated_at = stamp;
+      state.records = keep.concat(hit);
+      state.tombstones = state.tombstones.filter(function (t) { return t.id !== hit[0].id; });
+    } else {
+      hit.forEach(function (r) {
+        state.tombstones = state.tombstones.filter(function (t) { return t.id !== r.id; });
+        state.tombstones.push({ id: r.id, updated_at: stamp });
+      });
+      state.records = keep.concat([{
+        id: "rec-" + ymd(ms) + "-" + Date.now().toString(36),
+        start: ymd(ms), end: ymd(me), updated_at: stamp
+      }]);
+    }
+    saveState();
+    return { start: ymd(ms), end: ymd(me) };
+  }
+
+  /* 그 하루만 기록에서 뺐다. 가운데 날이면 앞뒤 두 기간으로 나뉜다. */
+  function removeDay(key) {
+    var hit = recordCovering(key);
+    if (!hit) return false;
+    var d = parseYmd(key), rs = parseYmd(hit.start);
+    if (!d || !rs) return false;
+    var re = hit.end ? parseYmd(hit.end) : addDays(rs, periodLen() - 1);
+    if (!re || re < rs) re = rs;
+    var stamp = new Date().toISOString();
+    state.records = state.records.filter(function (r) { return r.id !== hit.id; });
+    state.tombstones = state.tombstones.filter(function (t) { return t.id !== hit.id; });
+    state.tombstones.push({ id: hit.id, updated_at: stamp });
+    if (d > rs) {
+      state.records.push({
+        id: "rec-" + hit.start + "-" + Date.now().toString(36) + "a",
+        start: ymd(rs), end: ymd(addDays(d, -1)), updated_at: stamp
+      });
+    }
+    if (d < re) {
+      var a = addDays(d, 1);
+      state.records.push({
+        id: "rec-" + ymd(a) + "-" + Date.now().toString(36) + "b",
+        start: ymd(a), end: ymd(re), updated_at: stamp
+      });
+    }
+    saveState();
+    return true;
+  }
+
+  function openDayPanel(key) {
+    panel.date = key;
+    panel.open = true;
+    $("dayPanel").hidden = false;
+    renderDayPanel();
+  }
+
+  function closeDayPanel() {
+    panel.open = false;
+    $("dayPanel").hidden = true;
+  }
+
+  function renderDayPanel() {
+    if (!panel.open || !panel.date) return;
+    var d = parseYmd(panel.date);
+    if (!d) return;
+    var g = groupOf(panel.date);
+    $("dpDate").textContent = fmtMdow(d) + (panel.date === todayYmd() ? " · 오늘" : "");
+    var st = $("dpState"), dayBtn = $("dpDay"), dayT = $("dpDayT"), daySub = $("dpDaySub");
+    if (g) {
+      var gs = parseYmd(g.start), ge = parseYmd(g.end);
+      var days = diffDays(gs, ge) + 1;
+      st.textContent = "🩸 " + fmtRange(gs, ge) + " · " + days + "일 기록 중";
+      dayT.textContent = "생리일 해제";
+      daySub.textContent = "이 하루만 빼기";
+      dayBtn.classList.add("on");
+    } else {
+      st.textContent = "아직 생리 기록이 없는 날이에요";
+      dayT.textContent = "생리일 입력";
+      daySub.textContent = "이 하루만";
+      dayBtn.classList.remove("on");
+    }
+  }
+
+  /* 생리 시작 — 그 날부터 7일(그 날 포함)을 달력에 자동으로 채운다 */
+  function onDayStart() {
+    if (!panel.date) return;
+    var s = parseYmd(panel.date);
+    if (!s) return;
+    var res = writeRange(ymd(s), ymd(addDays(s, 6)));
+    if (!res) return;
+    var rs = parseYmd(res.start), re = parseYmd(res.end);
+    renderAll();
+    renderDayPanel();
+    toast(fmtRange(rs, re) + " · " + (diffDays(rs, re) + 1) + "일 생리 기록을 채웠어요");
+    queueSheetSave();
+  }
+
+  /* 생리일 입력 / 해제 — 그 하루만 켜고 끈다 */
+  function onDayToggle() {
+    if (!panel.date) return;
+    var d = parseYmd(panel.date);
+    if (!d) return;
+    if (recordCovering(panel.date)) {
+      removeDay(panel.date);
+      toast(fmtMd(d) + " 생리일을 뺐어요");
+    } else {
+      writeRange(panel.date, panel.date);
+      toast(fmtMd(d) + " 생리일로 저장했어요");
+    }
+    renderAll();
+    renderDayPanel();
+    queueSheetSave();
   }
 
   var memoStatTimer = null;
@@ -1348,6 +1571,7 @@
     view.m += delta;
     if (view.m < 0) { view.m = 11; view.y--; }
     else if (view.m > 11) { view.m = 0; view.y++; }
+    closeDayPanel();
     renderCalendar();
   }
 
@@ -1402,13 +1626,26 @@
       var t = new Date();
       view.y = t.getFullYear();
       view.m = t.getMonth();
+      closeDayPanel();
       renderCalendar();
     });
     $("calGrid").addEventListener("click", function (ev) {
       if (swipeMoved) { swipeMoved = false; return; }
       var btn = ev.target.closest(".cell");
       if (!btn) return;
-      selectMemoDate(btn.getAttribute("data-ymd"));
+      var key = btn.getAttribute("data-ymd");
+      selectMemoDate(key);
+      // 같은 날짜를 한 번 더 누르면 패널을 접는다
+      if (panel.open && panel.date === key) { closeDayPanel(); return; }
+      openDayPanel(key);
+    });
+    $("dpStart").addEventListener("click", onDayStart);
+    $("dpDay").addEventListener("click", onDayToggle);
+    $("dpClose").addEventListener("click", closeDayPanel);
+    $("dpMemo").addEventListener("click", function () {
+      if (panel.date) selectMemoDate(panel.date);
+      var el = $("memoCard");
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("recs").addEventListener("click", function (ev) {
       var btn = ev.target.closest(".rec");
@@ -1450,7 +1687,9 @@
       selectMemoDate(b.getAttribute("data-date"));
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && $("sheet").classList.contains("on")) closeSheet();
+      if (ev.key !== "Escape") return;
+      if ($("sheet").classList.contains("on")) closeSheet();
+      else if (panel.open) closeDayPanel();
     });
     bindSwipe();
   }
