@@ -838,10 +838,19 @@
     var per = periodLen(), avg = cycleLen();
     var gs = periodGroups();
 
+    // 생리일 표시는 실제 기록 그대로 — 하루를 뻐 날은 비워 둔다
+    sortedRecords().forEach(function (r) {
+      var s = parseYmd(r.start);
+      if (!s) return;
+      var e = r.end ? parseYmd(r.end) : addDays(s, per - 1);
+      if (!e || e < s) e = s;
+      fill(s, e, "period");
+    });
+
+    // 배란·가임기는 같은 생리로 묶은 기간 기준
     gs.forEach(function (g, i) {
       var s = parseYmd(g.start), e = parseYmd(g.end);
       if (!s || !e) return;
-      fill(s, e, "period");
       // 이 주기의 배란·가임기: 다음 생리가 시작하기 12일 전
       var next = gs[i + 1] ? parseYmd(gs[i + 1].start) : addDays(s, avg);
       if (!next) return;
