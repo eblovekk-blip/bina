@@ -167,6 +167,7 @@
     position:absolute;bottom:2px;left:50%;margin-left:5px;width:5px;height:5px;border-radius:50%;
     background:var(--amber);box-shadow:0 0 0 1.5px #fff;
   }
+  .cell .idot.solo{left:50%;margin-left:-2.5px}
   .cell.out .idot{opacity:.5}
   .legend{
     display:flex;flex-wrap:wrap;gap:5px 11px;
@@ -180,6 +181,7 @@
   .sw.f{background:var(--green-soft);box-shadow:inset 0 0 0 1.5px #9ADCC8}
   .sw.o{background:var(--green)}
   .sw.i{background:var(--amber)}
+  .sw.m{background:var(--sky)}
 
   /* ---------- 컨디션·증상 메모 ---------- */
   .memo-date{
@@ -187,7 +189,11 @@
     background:var(--sky-soft);border-radius:999px;padding:6px 10px;
   }
   .memo-date:active{transform:scale(.96)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 1px 0}
+  .chip-groups{margin:9px 1px 0;display:flex;flex-direction:column;gap:9px}
+  .chip-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .chip-group + .chip-group{padding-top:9px;border-top:1px solid var(--line)}
+  .chip-lab{font-size:10.4px;font-weight:850;color:var(--muted);letter-spacing:.01em;padding-left:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
   .chip{
     font-size:11.6px;font-weight:750;color:#4E6577;letter-spacing:-.015em;
     background:#F5FAFE;border-radius:999px;padding:7px 11px;line-height:1.2;
@@ -196,9 +202,7 @@
   }
   .chip:active{transform:scale(.97)}
   .chip.on{background:var(--rose-soft);color:#B4315A;box-shadow:inset 0 0 0 1.5px var(--rose-line);font-weight:850}
-  .supp-row{display:flex;align-items:center;gap:6px;margin:8px 1px 0}
-  .supp-lab{flex:0 0 auto;font-size:10.5px;font-weight:850;color:var(--muted);letter-spacing:-.01em}
-  .chip.ino.on{background:var(--amber-soft);color:var(--amber-ink);box-shadow:inset 0 0 0 1.5px var(--amber-line);font-weight:850}
+  .chip.supp.on{background:var(--amber-soft);color:var(--amber-ink);box-shadow:inset 0 0 0 1.5px var(--amber-line);font-weight:850}
   .memo-row{display:flex;gap:7px;margin-top:8px}
   .memo-row input{
     flex:1;min-width:0;border:1px solid #E3EDF6;border-radius:12px;
@@ -410,7 +414,8 @@
       <li><span class="sw pp" aria-hidden="true"></span>생리 예정</li>
       <li><span class="sw f" aria-hidden="true"></span>예상 가임기</li>
       <li><span class="sw o" aria-hidden="true"></span>예상 배란일</li>
-      <li><span class="sw i" aria-hidden="true"></span>이노시톨 복용</li>
+      <li><span class="sw m" aria-hidden="true"></span>메모·증상</li>
+      <li><span class="sw i" aria-hidden="true"></span>영양제 복용</li>
     </ul>
   </section>
 
@@ -419,19 +424,33 @@
       <h2>컨디션 · 증상 메모</h2>
       <button class="memo-date" id="memoDate" type="button" title="오늘로 돌아가기">—</button>
     </div>
-    <div class="chips" id="memoChips" role="group" aria-label="컨디션 빠른 선택">
-      <button class="chip" type="button" data-tag="flow_heavy" aria-pressed="false"><span aria-hidden="true">🩸</span> 양 많음</button>
-      <button class="chip" type="button" data-tag="flow_normal" aria-pressed="false"><span aria-hidden="true">💧</span> 보통</button>
-      <button class="chip" type="button" data-tag="flow_light" aria-pressed="false"><span aria-hidden="true">🌱</span> 적음</button>
-      <button class="chip" type="button" data-tag="cramp" aria-pressed="false"><span aria-hidden="true">😣</span> 생리통</button>
-      <button class="chip" type="button" data-tag="tired" aria-pressed="false"><span aria-hidden="true">😴</span> 피곤</button>
-      <button class="chip" type="button" data-tag="headache" aria-pressed="false"><span aria-hidden="true">🤕</span> 두통</button>
-      <button class="chip" type="button" data-tag="appetite" aria-pressed="false"><span aria-hidden="true">🍫</span> 식욕</button>
-      <button class="chip" type="button" data-tag="bloat" aria-pressed="false"><span aria-hidden="true">🫧</span> 붓기</button>
-    </div>
-    <div class="supp-row" id="suppRow" role="group" aria-label="영양제">
-      <span class="supp-lab">영양제</span>
-      <button class="chip ino" type="button" data-tag="inositol" aria-pressed="false"><span aria-hidden="true">💊</span> 이노시톨</button>
+    <div class="chip-groups" id="memoGroups">
+      <div class="chip-group">
+        <span class="chip-lab">생리 양</span>
+        <div class="chips" role="group" aria-label="생리 양">
+          <button class="chip" type="button" data-tag="flow_heavy" aria-pressed="false"><span aria-hidden="true">🩸</span> 많음</button>
+          <button class="chip" type="button" data-tag="flow_normal" aria-pressed="false"><span aria-hidden="true">💧</span> 보통</button>
+          <button class="chip" type="button" data-tag="flow_light" aria-pressed="false"><span aria-hidden="true">🌱</span> 적음</button>
+        </div>
+      </div>
+      <div class="chip-group">
+        <span class="chip-lab">증상</span>
+        <div class="chips" role="group" aria-label="증상">
+          <button class="chip" type="button" data-tag="cramp" aria-pressed="false"><span aria-hidden="true">😣</span> 생리통</button>
+          <button class="chip" type="button" data-tag="tired" aria-pressed="false"><span aria-hidden="true">😴</span> 피곤</button>
+          <button class="chip" type="button" data-tag="headache" aria-pressed="false"><span aria-hidden="true">🤕</span> 두통</button>
+          <button class="chip" type="button" data-tag="appetite" aria-pressed="false"><span aria-hidden="true">🍫</span> 식욕</button>
+          <button class="chip" type="button" data-tag="bloat" aria-pressed="false"><span aria-hidden="true">🫧</span> 붓기</button>
+        </div>
+      </div>
+      <div class="chip-group">
+        <span class="chip-lab">영양제</span>
+        <div class="chips" role="group" aria-label="영양제">
+          <button class="chip supp" type="button" data-tag="inositol" aria-pressed="false"><span aria-hidden="true">💊</span> 이노시톨</button>
+          <button class="chip supp" type="button" data-tag="vitex" aria-pressed="false"><span aria-hidden="true">🌿</span> 바이텍스</button>
+          <button class="chip supp" type="button" data-tag="evening_primrose" aria-pressed="false"><span aria-hidden="true">🌼</span> 달맞이꽃</button>
+        </div>
+      </div>
     </div>
     <div class="memo-row">
       <input id="memoText" type="text" maxlength="120" autocomplete="off" placeholder="메모 (선택)" aria-label="컨디션 메모">
@@ -573,11 +592,24 @@
     { key: "headache", emoji: "🤕", label: "두통" },
     { key: "appetite", emoji: "🍫", label: "식욕" },
     { key: "bloat", emoji: "🫧", label: "붓기" },
-    { key: "inositol", emoji: "💊", label: "이노시톨", ino: true }
+    { key: "inositol", emoji: "💊", label: "이노시톨", supp: true },
+    { key: "vitex", emoji: "🌿", label: "바이텍스", supp: true },
+    { key: "evening_primrose", emoji: "🌼", label: "달맞이꽃", supp: true }
   ];
-  var INO = "inositol";
   var CHIP_MAP = {};
   CHIPS.forEach(function (c) { CHIP_MAP[c.key] = c; });
+
+  /* 영양제 태그(이노시톨·바이텍스·달맞이꽃)는 각각 따로 켜고 끈다.
+     하나라도 켜진 날은 달력에 노란 점 하나로 표시한다. */
+  function suppTagsOf(n) {
+    return n && Array.isArray(n.tags) ? n.tags.filter(function (k) { return !!(CHIP_MAP[k] && CHIP_MAP[k].supp); }) : [];
+  }
+  /* 메모 글씨나 영양제가 아닌 태그(양·증상)가 있는 날 — 파란 점 */
+  function memoOnlyOf(n) {
+    if (!n) return false;
+    if (String(n.text || "").trim()) return true;
+    return n.tags.some(function (k) { return !(CHIP_MAP[k] && CHIP_MAP[k].supp); });
+  }
 
   function normalizeNotes(o) {
     var out = { notes: [], tombstones: [] };
@@ -792,7 +824,9 @@
       var key = ymd(d);
       var mk = marks[key] || {};
       var nt = noteMap[key];
-      var ino = !!(nt && nt.tags.indexOf(INO) >= 0);
+      var supps = suppTagsOf(nt);
+      var hasSupp = supps.length > 0;
+      var hasMemo = memoOnlyOf(nt);
       var cls = "cell";
       if (d.getMonth() !== m) cls += " out";
       if (mk.period) cls += " period";
@@ -805,13 +839,13 @@
       else if (mk.pred) lab += " · 생리 예정";
       else if (mk.ovu) lab += " · 예상 배란일";
       else if (mk.fert) lab += " · 예상 가임기";
-      if (noteMap[key]) lab += " · 컨디션 메모 있음";
-      if (ino) lab += " · 이노시톨 복용";
+      if (hasMemo) lab += " · 컨디션 메모 있음";
+      if (hasSupp) lab += " · 영양제 복용(" + supps.map(function (k) { return CHIP_MAP[k].label; }).join(", ") + ")";
       if (key === todayKey) { cls += " today"; lab += " · 오늘"; }
       html += '<button class="' + cls + '" type="button" role="gridcell" data-ymd="' + key +
         '" aria-label="' + lab + '"><span class="num">' + d.getDate() + "</span>" +
-        (noteMap[key] ? '<span class="mdot" aria-hidden="true"></span>' : "") +
-        (ino ? '<span class="idot" aria-hidden="true"></span>' : "") + "</button>";
+        (hasMemo ? '<span class="mdot" aria-hidden="true"></span>' : "") +
+        (hasSupp ? '<span class="idot' + (hasMemo ? "" : " solo") + '" aria-hidden="true"></span>' : "") + "</button>";
     }
     $("calGrid").innerHTML = html;
   }
@@ -1394,8 +1428,7 @@
       if (!b) return;
       toggleTag(b.getAttribute("data-tag"));
     }
-    $("memoChips").addEventListener("click", onChipTap);
-    $("suppRow").addEventListener("click", onChipTap);
+    $("memoGroups").addEventListener("click", onChipTap);
     $("memoText").addEventListener("input", function () {
       memo.text = $("memoText").value;
     });
