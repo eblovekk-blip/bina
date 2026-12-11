@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#38BDF8">
+<meta name="theme-color" content="#0F151C" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="주말 뭐하지">
 <title>주말 뭐하지 · 핏자 비서실</title>
@@ -275,6 +276,67 @@
   }
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- 다크 모드 (폰 설정이 다크일 때 자동) ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#0F151C;
+      --surface:#181F27;
+      --ink:#E8EFF6;
+      --ink-2:#AAB9C7;
+      --muted:#8695A4;
+      --line:#27333F;
+      --sky-soft:#0F2C3C;
+      --sky-deep:#7CD3FA;
+      --rose-deep:#F79AB2;
+      --rose-soft:#3A2129;
+      --green:#5FD9B7;
+      --green-soft:#12332C;
+      --amber:#FFC978;
+      --amber-soft:#3A2E14;
+      --shadow:0 6px 20px rgba(0,0,0,.42);
+    }
+    html{color-scheme:dark}
+    .back{box-shadow:0 3px 10px rgba(0,0,0,.34)}
+    .hd-sub b{color:var(--sky-deep)}
+    .seg{background:#1F2934}
+    .seg button{color:#9BABBA}
+    .seg button .cnt{background:#2A3743;color:#93A3B1}
+    .seg button.on{background:#26313C;color:var(--sky-deep);box-shadow:0 3px 10px rgba(0,0,0,.34)}
+    .search svg{color:#6F8090}
+    .search input::placeholder{color:#6F8090}
+    .favonly{color:#93A3B1}
+    .favonly.on{background:var(--rose-soft);color:var(--rose-deep)}
+    .chip{color:#9BABBA;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .chip.on{background:var(--sky);color:#fff}
+    .tabnote b{color:#B0BFCC}
+    .group{color:#93A3B1}
+    .badge.rose{color:#F79AB2}
+    .badge.gray{background:#26313C;color:#A3B3C1}
+    .card .note{background:#1C2630;color:#9BABBA}
+    .card .note b{color:#C4D2DE}
+    .ovl{background:#3A3020;color:#E7C68A}
+    .spots li,.steps li{color:#A9B8C5}
+    .spots li::before{background:#44525F}
+    .spots li b,.steps li b{color:#DDE7F0}
+    .foot .maplinks a{background:#232E39;color:#A7B6C3}
+    .foot .maplinks a:active{background:#2A3742}
+    .mark{background:#232E39;color:#94A4B2}
+    .mark.heart.on{background:var(--rose-soft);color:var(--rose-deep)}
+    .del{color:#5F707D}
+    .pagefoot{color:#7E8D9B}
+    .pagefoot a{color:#7FB4D4}
+    .scrim{background:rgba(0,0,0,.62)}
+    .sheet{box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+    .sheet .grip{background:#39434F}
+    .field label{color:#93A3B1}
+    .sheet input,.sheet select,.sheet textarea{background:#151C24;color:var(--ink)}
+    .sheet select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2393A3B1' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>")}
+    .sheet input::placeholder,.sheet textarea::placeholder{color:#6F8090}
+    .sheet input:focus,.sheet select:focus,.sheet textarea:focus{background:#1B242E}
+    .btn-ghost{background:#222D38;color:#C3D0DC}
+    .toast{background:#2E3A46}
+  }
   @media (max-width:360px){
     .wrap{padding-left:13px;padding-right:13px}
     .hd h1{font-size:24.5px}
@@ -431,6 +493,21 @@
       '고명환 독립서점',
       '전시회와 서점은 위 지역별 장소에 함께 기록해 두었어요'
      ]},
+
+    {id:'t5b', region:'서울', area:'종로·행촌동', title:'딜쿠샤 (무료 전시 · 근대문화유산)',
+     summary:'3·1운동 알린 앨버트 테일러 가옥 — 화~일 09:00~18:00 무료 관람',
+     time:'1~2시간', map:'서울 종로구 사직로2길 17 딜쿠샤',
+     spots:[
+      '관람: 무료 자유관람 · 화~일 09:00~18:00 (입장 마감 17:30) · 월요일·1/1 휴관 (월요일이 공휴일이면 개관)',
+      '위치: 종로구 사직로2길 17 · 3호선 독립문역 3번 출구 도보 약 10분 (주차장 없음 — 대중교통 이용)',
+      '전시: 3·1운동·제암리 사건을 외신에 알린 테일러 부부 양옥 복원 (서울역사박물관 분관)',
+      '기획전: 개관 5주년 「딜쿠샤 앳 홈」 (2026.12.01~2027.06.27, 2층 기획전시실) — 후손 기증 유물 19건을 네 차례로 나눠 공개',
+      '전시해설은 서울시 공공서비스예약(yeyak.seoul.go.kr) 사전 예약, 서촌·인왕산 산책과 묶기 좋음'
+     ],
+     links:[
+      {label:'딜쿠샤 관람안내', url:'https://museum.seoul.go.kr/www/intro/annexIntro/annex_dilkusha/annex_dilkusha_01.jsp'}
+     ],
+     note:'1924년 테일러 부부가 지은 붉은 벽돌 양옥이에요. 무료라서 서촌·광화문 코스에 끼워 넣기 좋고, 월요일은 쉬어요.'},
 
     /* ---------------- 경기북부 ---------------- */
     {id:'t6', region:'경기북부', area:'고양·일산', title:'고양 · 일산 빵지순례',
@@ -629,7 +706,7 @@
       '삼척: 바다 여행, 여름 후보 / 태백·삼척: 산과 바다 드라이브',
       '정선: 파크로쉬 숙박, 가을 여행 후보',
       '평창: 육백마지기, 오대산 자연명상마을',
-      '대관령휴게소: 휴게소에서 내려 겨울산행, 눈 쌓였을 때 평평한 길 4시간 코스',
+      '선자령(대관령휴게소 출발): 휴게소에서 내려 겨울산행, 눈 쌓였을 때 평평한 길 왕복 4시간 코스',
       '인제: 자작나무숲(겨울)',
       '원주: 치악산보다 소금산(잔도·출렁다리·울렁다리)'
      ],
@@ -1236,7 +1313,7 @@
     // foot
     footEl.innerHTML = '노션 <a href="https://app.notion.com/p/34bca14be96845108ae82a5c9f44da73" target="_blank" rel="noopener">여행</a>' +
       ' · <a href="https://app.notion.com/p/3b0b156d283f8086ba42fb47fc68c2b6" target="_blank" rel="noopener">데이트</a>' +
-      ' 페이지에서 2026-12-03에 불러왔어요. 포천 코스는 12-04에 더했어요. 노션에 새로 적은 곳은 여기 아직 안 보일 수 있어요.';
+      ' 페이지에서 2026-12-03에 불러왔어요. 포천 코스는 12-04에, 딜쿠샤는 12-11에 더했어요. 노션에 새로 적은 곳은 여기 아직 안 보일 수 있어요.';
   }
 
   /* ============================================================
